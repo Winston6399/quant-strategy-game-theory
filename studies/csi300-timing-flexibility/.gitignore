@@ -1,0 +1,9 @@
+__pycache__/
+input/cache/
+input/sohu_cache/
+input/fetch_audit.csv
+input/fetch_drift.csv
+paper/*.aux
+paper/*.out
+paper/*.log
+formal/*.olean

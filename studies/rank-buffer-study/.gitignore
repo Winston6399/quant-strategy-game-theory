@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+cache/
+actions.csv
+cn_data.zip
+data_pipeline/generated/
+benchmark/local/
+results/trades.csv
+results/holdings.csv
+paper/*.aux
+paper/*.log
+paper/*.out

@@ -1,0 +1,214 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\D}{\Delta_d}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\opt}{\operatorname*{arg\,min}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\title{Local History Compression for Online Portfolios on Arbitrary Return Sequences}
+\author{}
+\date{Research draft, 26 November 2026}
+\begin{document}\maketitle
+\begin{abstract}
+For any fixed $0<\delta<1$, we give a deterministic online investor with
+$O(d\log(1+T))$ regret and worst-round arithmetic cost
+$C_\delta d^{O(1+1/\delta)} T^\delta\operatorname{polylog}(2+d+T)$
+on all nonnegative nonzero return sequences. The investor may retain its
+full history. The proof controls the motion of the minimizer of volumetric
+FTRL over a block, removes high-leverage observations from a local moment
+approximation, and constructs nested summaries on staggered schedules.
+A conditional lower bound concerns data structures queried at arbitrary
+portfolios. A uniform parameter choice gives
+$\exp(O(\sqrt{\log(1+d)\log(1+T)}))\operatorname{polylog}(2+T)$
+worst-round work for $2\le d\le T$. A polynomial bound in $d$ and $\log(1+T)$ on the actual
+prediction trajectory remains open.
+\end{abstract}
+\section{Setting and comparison}
+At round $t$ choose $w_t$ in the probability simplex $\Delta_d$ before observing a nonnegative nonzero vector $r_t$. Write
+$f_t(w)=-\log(r_t^\top w)$ with $-\log0=+\infty$.
+Regret is $\sum_t f_t(w_t)-\min_{u\in\Delta_d}\sum_t f_t(u)$.
+Normalize each row by its maximum without changing regret. The results are
+pathwise, include comparator portfolios on the boundary, and count comparisons,
+real arithmetic, logarithms and square roots with unit cost.
+Cover's mixture achieves logarithmic regret \cite{cover}. J\'ez\'equel,
+Ostrovskii and Gaillard (JOG) give the same order with a near-linear horizon
+factor per round \cite{jog}. BISONS trades a higher regret for fast updates
+\cite{bisons}. The specific log-barrier FTRL conjecture posed in
+\cite{vanerven} was refuted in \cite{bisons}. Damped online Newton
+steps with aggregation yield $O(d^2\log^5 T)$ regret \cite{dons}.
+Our improvement over the JOG guarantee concerns the horizon
+exponent, at the expense of the dimension dependence. No measured speedup
+is claimed. When $d>T$ play the uniform portfolio: its regret is at most
+$T\log d\le d\log(1+T)$. The case $d=1$ is immediate.
+
+The construction approximates the contribution of old observations
+only where a future optimizer can move. Polynomial sufficient statistics
+are used for other likelihood models in \cite{pass}. Here the same
+representation must approximate both the log loss and the tangent
+Hessian that enters the volumetric regularizer. The time to find an
+anchor is spread over the rounds before a summary becomes available.
+\section{A stability bound for weighted histories}
+Write $U$ for a matrix with orthonormal columns spanning
+$\mathbf1^\perp$, and $n=d-1$. For a positive weighted history
+$\mathcal H=\{(\alpha_j,r_j)\}$ of total mass $m$, add the $d$ artificial
+rows $(\lambda,e_i)$. In sums denoted by $\sum_j^+$ include these rows.
+Fix $(\lambda,\mu)=(16,7)$. Define
+\begin{align*}
+ L(w)&=-\sum_j^+\alpha_j\log(r_j^\top w),&
+ H(w)&=U^\top\nabla^2 L(w)U,\\
+ P(w)&=L(w)+\tfrac{\mu}{2}\log\det H(w),&
+ v_m&=\opt_{w\in\D} P(w).
+\end{align*}
+An arbitrary full-rank tangent basis changes $P$ only by an additive
+constant. With unit history weights this is precisely exact VB-FTRL in
+\cite[Theorem 2.1]{jog}, which plays $v_{t-1}$ and has regret at most
+$30(d-1)\log(T+16d)$.
+
+\begin{lemma}\label{lem:floor}
+$P$ is $\lambda$-strongly convex in Euclidean distance on the simplex.
+Its minimizer is unique, interior, and satisfies
+$v_{m,i}\ge\lambda/(m+\lambda d+\mu n)$ for all $i$.
+\end{lemma}
+\begin{proof}
+Cauchy--Binet expands $\det H$ as a sum over $n$ rows with nonzero
+tangent minor. Each summand is a positive constant times
+$\prod_{j\in S}(r_j^\top w)^{-2}$. Its logarithm is convex, and the
+log-sum-exp is convex and coordinatewise nondecreasing in its arguments.
+The barrier contributes $\lambda\diag(w_i^{-2})\succeq\lambda I$ on the
+simplex. In particular, $H\succeq\lambda I_n$ there. The barrier forces
+$P$ to infinity at the boundary, since all normalized data losses are
+nonnegative and $\log\det H$ is bounded below.
+
+For positive $w$, all ambient partial derivatives of $\log\det H$ are
+nonpositive by the same expansion. Thus $-\partial_iP\ge\lambda/w_i$.
+Extending the displayed definition to the positive orthant gives
+$P(cw)=P(w)-(m+\lambda d+\mu n)\log c$. Differentiation in $c$ gives
+$-w^\top\nabla P=m+\lambda d+\mu n$. At the simplex minimizer all
+partials coincide, proving the claim.
+\end{proof}
+
+Set, once for the specified horizon,
+\[
+ M=T+\lambda d+\mu n,\qquad
+ a=\lambda/(2M),\qquad
+ D_a=\{w\in\D:w_i\ge a\},\qquad
+ \epsilon=\frac{\lambda a^2}{12(T+1)^2}.
+\]
+Here both the exact and the compressed minimizers are in $D_{2a}$.
+For any nonnegative nonzero row, $\|\nabla f_t(w)\|_2\le 1/a$ on $D_a$,
+since $r_t^\top w\ge a\|r_t\|_1$. Suppose at every prefix a weighted
+potential $\widehat P$ satisfies $\sup_{D_a}|P-\widehat P|\le\epsilon$,
+and the algorithm finds $w\in D_a$ with
+$\widehat P(w)\le\min_{D_a}\widehat P+\epsilon$. Then
+\[
+ P(w)-P(v_m)\le 3\epsilon,\qquad
+ \norm{w-v_m}_2\le\sqrt{6\epsilon/\lambda},\qquad
+ f_{m+1}(w)-f_{m+1}(v_m)\le 1/(T+1).
+\]
+This comparison uses the true prefix at every round. Past approximation
+errors in the portfolio do not enter the next history.
+
+\begin{lemma}\label{lem:approx}
+For positive definite tangent Hessians $H_0,H_1\succeq\lambda I_n$ the
+absolute log-determinant difference is at most $(n/\lambda)\|H_0-H_1\|_{\rm op}$.
+\end{lemma}
+\begin{proof}Integrate $\operatorname{tr}(H^{-1}\,dH)$ on their line segment.\end{proof}
+\paragraph{Positive moment reduction.} For normalized features $g_i$, use all
+monomials of total degree at most $q+2$, including the constant monomial.
+Insert a new evaluation column of weight one. Upon linear dependence take a
+null vector $h$ and subtract $h\min_{h_i>0}\alpha_i/h_i$ from the weights.
+The constant row forces both signs, and at least one column disappears.
+Repeat until independent. The weighted monomial sums are invariant.
+The working matrix has at most one more column than its number of features.
+This is positive polynomial quadrature \cite{ct}.
+\paragraph{Cost of optimization.}
+A value and a gradient are computable in polynomially many operations
+in the number of representatives and $d$. Specifically, for
+$h_j=U^\top r_j/(r_j^\top w)$, form $H=\sum_j^+\alpha_jh_jh_j^\top$.
+The ambient gradient is
+\[
+ \nabla P(w)=-\sum_j^+
+ \left(\alpha_j+\mu\alpha_j h_j^\top H^{-1}h_j\right)
+ \frac{r_j}{r_j^\top w}.
+\]
+This uses $O((S+d)d^2+d^3)$ operations for $S$ stored data rows
+when the tangent coordinates of the rows are available or are computed
+by a dense matrix-vector product. The identity
+$-w^\top\nabla P=m+\lambda d+\mu n$ and nonpositive partials
+give $\|\nabla P\|_2\le M/a$ on $D_a$.
+
+For completeness one may use the central-cut ellipsoid algorithm in
+orthonormal coordinates in the affine hull \cite{ellipsoid}. Start
+with the unit ball about $\mathbf1/d$, which contains $\D$. At an
+infeasible center cut by a violated floor constraint, otherwise cut by
+the gradient and keep the best feasible center. A zero tangent gradient
+terminates the search. A ball about the weighted-history minimizer of radius
+$\rho=\min(a/2,\epsilon a/(2M))$ is feasible by Lemma~\ref{lem:floor}
+and has suboptimality at most $\epsilon/2$ throughout. If all feasible
+centers so far have suboptimality greater than $\epsilon$, every cut has
+retained this whole ball. Central cuts shrink volume by a factor at most
+$\exp(-1/[2(n+1)])$ per iteration for $n\ge2$; use bisection for $n=1$.
+More than $2n(n+1)\log(1/\rho)$ cuts contradict the volume of this ball.
+The best feasible center therefore suffices in $O(d^2\log(T+d))$ oracle
+calls. This cold-start bound includes the first and every subsequent round.
+
+\input{hierarchy-acceleration.tex}
+\section{An arbitrary-query obstruction}
+\input{query-hardness.tex}
+\section{Numerical scope and reproducibility}
+The reference implementation \texttt{hierarchy.py} uses a floating-point optimization oracle. It builds a summary at the birth of a job and exposes the summary at the deadline. This replays the information available at each decision. The worst-round theorem uses interruptible arithmetic operations for the builds. The implementation does not measure that worst-round guarantee.
+\texttt{benchmark\_block.py} checks stationarity and the block displacement inequality against full-history numerical optima.
+\texttt{benchmark\_query\_hardness.py} compares the directional derivative statistic on instances with and without an orthogonal pair.
+These computations supplement the proofs.
+\paragraph{Formal verification.}
+Lean 4.24 checks the movement algebra, the trace identity, the
+radius implication after peeling, local stability under quadratic growth,
+finite-sum error propagation, and the timestamp and work-quota calculations.
+It also checks the exponential positive-quadrature obstruction in asset
+coordinates. The log-determinant calculus, matrix peeling and
+operation count for the full online algorithm are paper proofs.
+\paragraph{Use of generative AI.} OpenAI Codex was used to derive the constructions and proofs from a user-supplied problem, search the literature, draft the text, and develop and test the software. The internal mathematical checks used AI assistance.
+\begin{thebibliography}{10}
+\bibitem{cover} T. M. Cover. Universal portfolios. \emph{Mathematical
+Finance}, 1(1), 1--29, 1991.
+\href{https://doi.org/10.1111/j.1467-9965.1991.tb00002.x}{doi:10.1111/j.1467-9965.1991.tb00002.x}.
+\bibitem{jog} R. J\'ez\'equel, D. M. Ostrovskii, and P. Gaillard.
+Efficient and near-optimal online portfolio selection. \emph{Mathematics
+of Operations Research}, 51(2), 1350--1384, 2026. Published online 2025.
+\href{https://doi.org/10.1287/moor.2023.0175}{doi:10.1287/moor.2023.0175}.
+\bibitem{vanerven} T. van Erven, D. van der Hoeven, W. Kot{\l}owski,
+and W. M. Koolen. Open problem: Fast and optimal online portfolio
+selection. \emph{COLT}, 2020.
+\href{https://proceedings.mlr.press/v125/van-erven20a.html}{PMLR 125}.
+\bibitem{bisons} J. Zimmert, N. Agarwal, and S. Kale. Pushing the
+efficiency-regret Pareto frontier for online learning of portfolios and
+quantum states. \emph{COLT}, 2022.
+\href{https://proceedings.mlr.press/v178/zimmert22a.html}{PMLR 178}.
+\bibitem{dons} Z. Mhammedi and A. Rakhlin. Damped online Newton step for
+portfolio selection. \emph{COLT}, 2022.
+\href{https://proceedings.mlr.press/v178/mhammedi22b.html}{PMLR 178}.
+\bibitem{pass} J. H. Huggins, R. P. Adams, and T. Broderick.
+PASS-GLM: Polynomial approximate sufficient statistics for scalable
+Bayesian GLM inference. \emph{NeurIPS}, 2017.
+\href{https://arxiv.org/abs/1709.09216}{arXiv:1709.09216}.
+\bibitem{ct} F. Piazzon, A. Sommariva, and M. Vianello.
+Caratheodory--Tchakaloff subsampling. \emph{Dolomites Research Notes
+on Approximation}, 10, 2017.
+\href{https://arxiv.org/abs/1611.02065}{arXiv:1611.02065}.
+\bibitem{ellipsoid} M. Gr\"otschel, L. Lov\'asz, and A. Schrijver.
+\emph{Geometric Algorithms and Combinatorial Optimization}.
+Springer, 1988.
+\bibitem{ov} D. Kane and R. Williams. The Orthogonal Vectors Conjecture for Branching Programs and Formulas. ITCS 2019. \href{https://doi.org/10.4230/LIPIcs.ITCS.2019.48}{doi:10.4230/LIPIcs.ITCS.2019.48}.
+\end{thebibliography}
+\end{document}

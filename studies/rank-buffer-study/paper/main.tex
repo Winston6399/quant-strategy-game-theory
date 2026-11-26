@@ -1,0 +1,122 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,array,amsmath,graphicx,pgfplots}
+\usepackage[margin=24mm,top=21mm,bottom=23mm]{geometry}
+\usepackage[colorlinks=true,allcolors=teal]{hyperref}
+\usepackage{fancyhdr}
+\pgfplotsset{compat=1.18}
+\definecolor{ink}{HTML}{193345}
+\definecolor{accent}{HTML}{007A72}
+\definecolor{clay}{HTML}{A34D2B}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Earnings-yield portfolios in China}
+\fancyhead[R]{\small Research note}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.17}
+\newcommand{\sect}[1]{\section*{\color{ink}#1}}
+\newcommand{\subt}[1]{\par\medskip{\large\bfseries\color{ink}#1}\par}
+\newcommand{\tblnote}[1]{{\small #1}\par}
+% The submitting author can set the byline and affiliation here.
+\newcommand{\paperauthors}{}
+\hypersetup{pdftitle={When is one rank worth a trade? Exit thresholds for small earnings-yield portfolios in China}}
+\input{values}
+\begin{document}
+\thispagestyle{plain}
+{\large\color{accent} Quantitative finance \hfill November 2026}\par
+\vspace{10pt}
+{\LARGE\bfseries\color{ink} When is one rank worth a trade?}\par
+{\Large Exit thresholds for small earnings-yield portfolios in China}\par
+\ifx\paperauthors\empty\else\paperauthors\par\fi
+\vspace{6pt}
+\textbf{Abstract.} A stock ranked eleventh can be replaced by the stock ranked tenth, but the economic value of this move depends on their future returns and two executable orders. We study ten-stock portfolios formed each month from historical CSI 300 main-board constituents. At an all-in brokerage rate of 2.5 basis points (bp), a CNY 5 ticket minimum and a 10 bp full spread, a two-ticket switch costs approximately 65.2, 25.2 and 20.2 bp of the amount replaced in CNY 20,000, 100,000 and 500,000 accounts under the post-August-2023 tax schedule. All three accounts selected a rank-10 exit in 2016--2020. In 2021--2025, the prespecified rank-20 rule earned more than rank 10 for all three accounts. The paired intervals for that advantage include zero. For rank-10 versus rank-11 pairs passing quote-availability and directional price-limit checks, the subsequent open-to-month-end advantage averaged \PairMean{} bp. The evidence supports a cost hurdle that varies with account size. It leaves substantial uncertainty about the best rank.
+
+\sect{1\quad From rank to an economic hurdle}
+Novy-Marx and Velikov \cite{nv} find that separating the conditions for buying and holding a stock reduces trading costs across anomaly strategies. Liu, Stambaugh and Yuan \cite{lsy} find that earnings yield captures the value effect in broad Chinese stock portfolios. Neither study measures the expected payoff from swapping two adjacent ranks in a ten-stock retail account. We test that narrower decision under mainland trading rules.
+
+For an old and a new position of equal reference value \(q\), let \(b\) denote proportional commission, \(m\) the ticket minimum, \(t\) the one-sided transfer fee, \(d\) sell-side stamp duty and \(s\) the full proportional spread. To first order, the immediate switching hurdle as a fraction of \(q\) is
+\[
+ h(q)\simeq 2\max(b,m/q)+2t+d+s .
+\]
+One bp equals 0.01\%. The holding-period expected advantage must exceed \(h(q)\) when all subsequent decisions are held fixed. Different ticket sizes require the two orders to be costed separately. At the baseline commission the floor binds below approximately CNY 20,000 per ticket. With an initial 10\% slot and round-lot purchases, the highest reference prices at which the accounts can buy 100 shares are CNY 19.93, 99.89 and 499.62, including purchase costs.
+
+If the holding-period expected return fell by a constant \(g>0\) bp per rank, the first old rank at which replacement by rank 10 strictly pays would be \(10+\lfloor h_{\mathrm{bp}}/g\rfloor+1\). At an assumed \(g=5\) bp this gives ranks 24, 16 and 15. The gradient is illustrative. A trailing earnings-yield difference measures past profits per yuan of equity value and does not identify \(g\).
+
+\newpage
+\sect{2\quad Data and executable policies}
+The sample contains \textbf{120 month-end ranking decisions} for execution from January 2016 to December 2025, starting with the December 2015 signal. The pinned public snapshot of TuShare-derived records contains membership intervals, daily market data and financial indicator vintages \cite{data}. We use the recorded CSI 300 constituency at the signal close and restrict to SH codes beginning with 60 and SZ codes beginning with 00. We exclude ST designations, zero signal-day trading volume, missing market values and nonpositive or unavailable earnings. Between 228 and 274 stocks pass each month. We continue to value positions after index removal until an executable exit. This design studies liquid large-cap stocks under round-lot rules.
+
+\subt{Information available at formation}
+Let \(F_{y,q}\) be cumulative net profit attributable to the parent through quarter \(q\), reconstructed as profit excluding nonrecurring items plus nonrecurring items. Only records with disclosure dates on or before the signal close date enter the calculation. At year-end the numerator is \(F_{y,4}\). Otherwise it is \(F_{y,q}+F_{y-1,4}-F_{y-1,q}\). Missing components or a latest period more than eight months old make the observation ineligible. We divide by total market capitalization in yuan and order positive yields from high to low, with code breaking ties. ICBC's reconstructed 2023 annual profit of CNY 363.993 billion agrees with its annual report \cite{icbc}. After the last trading day of December 2024, the tenth and eleventh stocks had yields of 18.156\% and 18.102\%. Both belonged to banks.
+
+\subt{Orders, cash and distributions}
+We rank at the prior month's last close, trade at the next month's first session and mark at month-end. We sell a holding if its rank exceeds \(K\) or it becomes ineligible. A suspension or an opening at the lower price limit blocks the sale until the next monthly decision. The upper limit blocks purchases. We fill vacancies in rank order from the first ten eligible stocks. Each new ticket receives the smaller of one tenth of opening equity and cash divided by the number of vacant slots immediately after sales. Orders round down to affordable lots of 100 shares. Positions retained within the band keep their shares. Unused cash earns zero. A running portfolio's ticket size therefore drifts with wealth and incumbents' returns.
+
+The execution reference is the daily opening print for stocks and the first 09:30 minute bar's open for the ETF. We apply a 5 bp penalty to each stock fill and 1 bp to each ETF fill. These are execution assumptions. Brokerage commission is 2.5 bp, minimum CNY 5, on each buy or sell. Stock transfers cost 0.2 bp per side until 28 April 2022, then 0.1 bp. Stamp duty on stock sales falls from 10 to 5 bp on 28 August 2023 \cite{fees}. No separate stock taxes apply to ETF orders.
+
+Cash dividends and bonus shares enter on ex-dates. The original holder receives an event on an opening date. Other events accrue to post-trade owners within the month. Cash is credited at entitlement, so payment delays are approximated. Personal dividend taxes are excluded. We assume no voluntary rights subscriptions. Terminal values mark open holdings to market. Drawdowns use monthly closes.
+
+\newpage
+\sect{3\quad What held up in the later five years?}
+We fixed five exit rules in advance of the portfolio calculations. Each capital level chooses the greatest terminal wealth over 2016--2020, with ties awarded to the smaller \(K\). Every strategy starts 2021 from cash. Training selected \(K=10\) at all three capital levels. The investor benchmark buys the exchange-traded CSI 300 ETF (510300) in whole lots and retains cash distributions. Its traded price reflects fund-level costs, including the change in management and custody fees in November 2024 \cite{etf}. We also evaluate reinvestment.
+
+\textbf{Table 1. Compounded annual growth, 2021--2025 (\%).}\par
+\begin{center}\begin{tabular}{r rrrrr r}\toprule
+Initial CNY & \(K=10\)&15&20&30&40&510300\\\midrule
+\PerfRows
+\bottomrule\end{tabular}\end{center}
+\tblnote{Annualized returns over five years after modeled execution costs, before investor-specific dividend tax. The selected policy is the first stock column. The five columns share a single market history.}
+
+\subt{The rank-20 advantage is uncertain}
+Rank 20 delivered the highest test-period wealth on the displayed grid at every capital level. Selecting it after observing these five years would overstate what an investor could have known. To estimate uncertainty for the prespecified 20-minus-10 contrast, we align the 60 monthly log-return differences and resample circular six-month blocks with replacement, truncating to 60 months. The 4,000 bootstrap means are annualized by multiplying by 12. Table 2 gives pointwise percentile intervals. These differ from a subtraction of two CAGRs. At five years of data, the interval is sensitive to the assumed dependence structure.
+
+\textbf{Table 2. Test-period portfolio contrasts and trading.}\par
+\begin{center}\begin{tabular}{r rr r rr}\toprule
+& \multicolumn{2}{c}{20 versus 10, log pp/year} &20 vs ETF & \multicolumn{2}{c}{Turnover/year}\\
+Initial CNY & Mean & 95\% interval & log pp/year & \(K=10\)& \(K=20\)\\\midrule
+\ContrastRows
+\bottomrule\end{tabular}\end{center}
+\tblnote{Turnover equals the monthly sum of absolute executed buy and sell amounts divided by twice beginning wealth, averaged and multiplied by 12. It includes initial purchases. Comparator intervals for the ETF and alternative block lengths are supplied with the results.}
+
+\subt{How much of the wealth gap came from charges?}
+At CNY 20,000 the rank-20 portfolio finished approximately CNY 3,771 ahead of rank 10. It spent CNY 326 on modeled execution against CNY 1,057 for rank 10. Holding both order histories fixed and rebating charges and spread losses as idle cash explains CNY 731 of the terminal gap. The balance reflects different holdings, quantities and cash exposure. Across the three capital levels this direct saving explains about 19--28\% of the observed difference. It is an accounting decomposition conditional on the orders.
+
+\newpage
+\sect{4\quad Path dependence and the marginal switch}
+\begin{center}
+\begin{tikzpicture}\begin{axis}[width=.96\linewidth,height=5.4cm,axis lines=left,
+     xmin=0,xmax=60,xtick={0,12,24,36,48,60},xticklabels={Start,2021,2022,2023,2024,2025},
+     ylabel={Wealth / starting capital},tick label style={font=\small},
+     grid=major,grid style={gray!18},legend style={draw=none,font=\small,at={(0.03,.97)},anchor=north west},
+     legend columns=3]
+  \addplot[accent,thick] table[x=month,y=rank20,col sep=comma]{paths.csv};\addlegendentry{Rank 20}
+  \addplot[ink,thick,dashed] table[x=month,y=rank10,col sep=comma]{paths.csv};\addlegendentry{Rank 10}
+  \addplot[clay,thick,dotted] table[x=month,y=etf,col sep=comma]{paths.csv};\addlegendentry{510300}
+\end{axis}\end{tikzpicture}
+\end{center}
+\tblnote{\textbf{Figure 1.} CNY 20,000 account, December 2020 start normalized to one. Ticks denote calendar year-ends. Paths share the observed market history and show marked wealth including idle cash.}
+
+\subt{One rank is a noisy signal}
+For each test month in which the opening quote and directional trading status allow a purchase at rank 10 and sale at rank 11, before ownership and lot-budget checks, we compare the two stocks' gross open-to-month-end holding returns. The 59 eligible pairs average \PairMean{} bp in favor of rank 10 (six-month block interval \PairLo{} to \PairHi{} bp). That point estimate is below each modeled switching hurdle and the interval spans all three. Only nine of these observations have the literal transition from rank 10 in the preceding month to rank 11. Their mean is \ExactMean{} bp. In four of the nine, the new tenth stock also entered the top ten. All three rank-10 ledgers made both trades on those four dates. The gross spread averaged $-17.7$ bp and cleared both modeled tickets only once. Four events provide little precision. Neither statistic includes trading after month-end. The portfolio experiment incorporates subsequent decisions and chooses among actual vacancies and eligible entrants.
+
+\subt{Other execution assumptions and starting dates}
+\RobustParagraph
+
+Starting the portfolios from cash every January gives a different view of timing. Rank 20 exceeds rank 10 in two of five one-year runs at every capital level. For CNY 20,000 its annual advantage ranges from \ResetLow{} to \ResetHigh{} percentage points. A long-lived portfolio carries incumbent shares across years, so the annual resets describe a different implementation. The cross-section is also concentrated. In the continuous CNY 20,000 rank-20 account, banks account for an average \BankWeight{}\% of month-end wealth. The ETF contrast includes this sector exposure, stock selection and cash. Its paired intervals also span zero.
+
+\newpage
+\sect{5\quad Interpretation and replication}
+For the three account sizes, the empirical case for a wider exit band is strongest as a way of reducing trade frequency. The training winner and the later winner disagree. In an exploratory paired interaction, the rank-20 log-growth advantage in the CNY 20,000 account exceeded that in the CNY 500,000 account by 1.74 points a year (pointwise 95\% block interval 0.82 to 2.73). The same contrast between the CNY 100,000 and 500,000 accounts was 0.02 points ($-0.27$ to 0.31). These compare fixed policies along one market path. The later fixed-band advantage is largest in the smallest account, but the five-year test cannot distinguish the best exit rank by account size. An implementer can calculate a two-order hurdle from actual ticket values, broker charges and executable quotes. Evidence about the expected return spread over the planned holding horizon is a separate input.
+
+The retrospective split was fixed within this project before computing the policy grid. The observations were already public. Our data come from a later vendor snapshot, so availability is filtered by recorded disclosure date and historical membership. Revisions absent from the archive, ordering of releases on the same date, errors in constituent history and omissions in corporate actions remain possible. Orders are modeled against the observed opening price and execution flags. Order size, queue position, opening-price uncertainty and impact could alter actual fills. Small-ticket commission floors and lot affordability can produce different cash weights even at a common nominal fee.
+
+The replication package includes the analysis protocol, panel builders, ledger tests, coverage checks, trade-level costs, paired returns, holdings, return paths and sensitivity results. The corporate-action cross-check compares dividends and bonus shares with changes in adjustment factors. The documented held exception in the baseline histories is a December 2020 rights issue for Bank of Jiangsu, for which the portfolio declines subscription. No baseline position reaches the modeled zero-recovery delisting event. The package records source identifiers and checksums so that a later data revision can be distinguished from a change in the model.
+
+{\small Draft preparation. OpenAI Codex assisted with implementation, analysis and writing.}\par
+\begin{thebibliography}{9}\small
+\bibitem{nv} R. Novy-Marx and M. Velikov (2016). A taxonomy of anomalies and their trading costs. \emph{Review of Financial Studies} 29, 104--147. \href{https://doi.org/10.1093/rfs/hhv063}{doi:10.1093/rfs/hhv063}.
+\bibitem{lsy} J. Liu, R. F. Stambaugh and Y. Yuan (2019). Size and value in China. \emph{Journal of Financial Economics} 134, 48--69. \href{https://doi.org/10.1016/j.jfineco.2019.03.008}{doi:10.1016/j.jfineco.2019.03.008}.
+\bibitem{data} Dataset publisher joshuaxql, \href{https://huggingface.co/datasets/joshuaxql/qlib_data}{Chinese equity market and financial snapshot (joshuaxql/qlib\_data)}. Eastmoney, \href{https://data.eastmoney.com/yjfp/}{implemented distributions}. Benchmark source and revision details are in the accompanying data manifests.
+\bibitem{icbc} Industrial and Commercial Bank of China (2024). \href{https://www.icbc-ltd.com/en/page/957353942105505792.html}{Annual report 2023}, consolidated income statement.
+\bibitem{fees} CSRC et al., \href{https://www.csrc.gov.cn/csrc/c100024/c1492350/1492350/files/928bdd362fa24b79bdadb0072d67acee.pdf}{commission notice (2002)}. ChinaClear, \href{https://www.chinaclear.cn/zdjs/editor_file/20220701154723234.pdf}{Shanghai market tariff}. Ministry of Finance and State Taxation Administration, \href{https://www.mof.gov.cn/jrttts/202308/t20230828_3904235.htm}{stamp duty notice 39 (2023)}. Historical fee links and assumptions are itemized in the replication package.
+\bibitem{etf} Huatai-PineBridge, \href{https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-11-20/510300_20241120_FOBE.pdf}{ETF fee amendment of November 2024}. Fund distributions from \href{https://fund.eastmoney.com/f10/fhsp_510300.html}{the 510300 cash distribution record}.
+\end{thebibliography}
+\end{document}

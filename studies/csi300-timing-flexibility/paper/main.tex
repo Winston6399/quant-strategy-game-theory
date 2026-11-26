@@ -1,0 +1,411 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,booktabs,longtable,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\input{numbers.tex}
+\title{When an Investor Can Wait One More Day:\\Calendar Returns and the Value of Conditioning on Public Information}
+\author{Shi-Fan Zhang}
+\hypersetup{pdfauthor={Shi-Fan Zhang}}
+\date{Working paper \quad November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A cheaper average execution date can make a timing signal look profitable
+even when the signal adds little. We separate the payoff from how often an
+investor delays a purchase from the payoff associated with which purchases
+are delayed. For CSI 300 deletions from 2013 to 2026, we compare identical
+retail-sized orders at the first two post-rebalance opens. Across \MainN{}
+stock events on \MainB{} main-sample dates, delaying after a negative return
+into rebalancing improves marked wealth by CNY \Policy{} per CNY 10,000
+relative to buying at the first open. Matching the frequency of delay without
+using a signal accounts for CNY \Mix{}. Selective delay contributes
+CNY \Sort{} (batch-bootstrap interval [\SortLo{}, \SortHi{}]).
+This association comes from variation across rebalances (\Between{}),
+with a within-rebalance contribution of \Within{}. The rule trails always
+waiting by CNY \GapAbs{}. Chronological comparisons against a learned
+calendar rule give information increments of both signs. Public daily data
+thus identify where the historical execution gains came from, while leaving
+the signal's prospective value uncertain.
+\end{abstract}
+
+\section{Question and contribution}
+Suppose a stock is leaving an index and a cash investor has already decided
+to buy it. A rule that waits after a down day might secure a better price
+than buying at the first opportunity. Two explanations have different
+implications for that investor. The second opening auction might generally be
+cheaper, or yesterday's return might identify particular orders worth delaying.
+Only the latter requires monitoring a signal. We estimate both components
+for the same orders, at the same horizon, in yuan per CNY 10,000.
+
+Grossman and Miller \cite{gm} model the supply of immediacy. Green and Jame
+\cite{gj} show that US index funds trade on both sides of addition dates.
+Chu et al.\ \cite{chu} document short-run price pressure and subsequent reversions
+around CSI 300 changes. Chang et al.\ \cite{chang} examine trading near MSCI
+reconstitutions and a long--short strategy. We study a different decision
+within this established setting: an unlevered account that already intends
+to buy the deleted stock, with a choice of two entry dates after implementation.
+All comparisons retain the same security, target share count and valuation date.
+Portfolio attribution has long separated timing from selectivity
+\cite{dgtw}. Here the security is held fixed and the decision is the
+execution date. We use three benchmarks: a date mix with the same delay
+frequency, the better of the two fixed dates, and a calendar policy learned
+from previous rebalances. They answer, respectively, where a rule's realized
+payoff came from, whether a fixed commitment would have sufficed, and what
+could have been chosen with past data. The appendix considers the further cost
+of obtaining cash by liquidating an existing holding.
+
+\section{Events and executable policies}
+The event manifest covers \First{} through \Last{}. Each entry records the
+public announcement, a source for the list and a source for the effective
+date. $D$ is the last session under the old basket. We use regular deletions
+only. The CSI 300 daily series determines market sessions, including holidays.
+Unadjusted daily bars from Tencent and Eastmoney, with Sohu as a fallback,
+provide opens, closes and volume. Sohu quotes also provide a separate check
+when the primary window comes from another vendor. Changes in the ex-date
+reference price are flagged.
+For \AuditOk{} of \AuditN{} stock windows, the two sources matched on both prices
+at all four audit dates ($D,D+1,D+2,D+5$). The repository lists individual
+discrepancies, unavailable feeds and exclusions. Public-source agreement
+does not establish an individual order's fill.
+
+Each observation is a separate hypothetical CNY 10,000 account. At $D$ close,
+we reserve a 25\% price buffer and set the order to the maximum allowable
+quantity within $10{,}000/(1.25 C_D)$, rounded down to a board-valid quantity.
+For ordinary stocks, we buy multiples of 100; for STAR stocks, the order must
+contain at least 200 shares. Let $W_1$ and $W_2$ denote terminal marked wealth
+if the assigned order is attempted at the first or second open after $D$.
+The two arms use the same target quantity. A modeled fill pays the opening
+price plus 5 basis points and a commission of 3 basis points (minimum CNY 5).
+We stress these assumptions with zero trading costs and with 20 basis points
+of adverse execution plus a 5-basis-point commission (same minimum).
+The remaining cash earns zero in this short window. Stock is marked at
+$D+5$ close and stays invested at valuation; no hypothetical liquidation
+charge is deducted. No short positions or margin are allowed.
+
+The signal rule uses the most recent publicly known close. If $C_D<C_{D-1}$
+it waits until $D+2$; otherwise it uses $D+1$. It tests whether a price decline
+into reconstitution predicts a cheaper entry one session later. Always buying
+on $D+2$ uses no signal and is an essential comparator for any claim of
+timing skill. Orders that exceed available cash or face the modeled upper
+opening price limit leave their cash invested at zero. No replacement order
+is submitted. For missing or invalid bars and corporate-action windows we
+use complete cases, with reasons logged, so the reported values condition on
+observable, comparable prices. These ex-post screens can affect the composition
+of the sample. A complete-case rule by itself is not a live eligibility signal.
+
+\section{Measuring the value of choice}
+For a policy $\pi$ using information observable by execution, our primary
+quantity is $E[W_\pi-W_1]$. We weight stocks equally within each rebalance
+and then give each rebalance equal weight. If both orders fill, both arms
+hold the same number of shares on the mark date. Their wealth difference
+is exactly the difference in acquisition cost, including modeled fees.
+Thus a positive number means a better entry relative to the specified benchmark;
+the underlying holding can still lose money.
+
+For the risk-neutral expected-wealth problem restricted to these two order
+choices, let $V^*=\sup_{\pi}E[W_\pi-W_1]$. The fixed and signal rules are
+feasible, while an oracle can select the larger realized outcome in every event:
+\[
+ \max\{0,E[W_2-W_1],E[W_{\rm signal}-W_1]\}
+ \ \leq V^* \leq E[(W_2-W_1)^+].
+\]
+The left inequality follows by inclusion in the policy set and the right one
+by pointwise domination. The plug-in estimates describe the historical
+sample. The maximum of sample means can favor a lucky policy; these values
+are not population confidence bounds. Execution policy, risk preferences
+and stock exposure are part of the definition of value.
+
+\subsection{Attributing realized execution gains}
+Let $A$ equal one if the return-sign rule waits and zero otherwise.
+For batch $b$, let $p_b$ be the fraction of delayed orders and $d_b$ the
+mean of $\Delta=W_2-W_1$. Write $E_b$ for equal weighting of dates and
+take equally weighted averages over stocks within each date. The following
+identity compares the observed decisions with two randomized date mixes:
+\begin{align*}
+ E[A\Delta]={}& E[A]E[\Delta]+\operatorname{Cov}_b(p_b,d_b)
+                 + E_b[\operatorname{Cov}(A,\Delta\mid b)].
+\end{align*}
+An independent coin with delay probability $E[A]$ earns the first term.
+Randomly permuting the actual wait decisions among stocks within each
+rebalance preserves $p_b$ exactly and adds the second term in expectation.
+The last term is the observed gain over that within-date permutation
+benchmark. These statements follow by adding and subtracting $E_b[p_b d_b]$.
+The two mixes are retrospective attribution devices; the full-sample wait
+frequency would be unknown to a trader at the start of the study. Company news
+and stock characteristics can contribute to the covariances. We resample
+whole dates and recompute all products in each draw.
+
+\subsection{Separating the calendar advantage from information value}
+Let $\Delta=W_2-W_1$ and let $X$ be the public sign indicator at the close of
+$D$. In the class of rules using only $X$, the optimal incremental payoff over
+early purchase is $E[(E[\Delta\mid X])^+]$. Both dates are also available to an
+investor who must commit without observing $X$. The extra value of conditioning
+on $X$ relative to that investor is therefore
+\[
+ J(X)=\tfrac12\{E|E[\Delta\mid X]|-|E\Delta|\}.
+\]
+To see this, use $z^+=(z+|z|)/2$ and iterated expectations. Thus $J(X)>0$
+requires positive-probability states on opposite sides of the optimal
+buy-now/wait threshold. A signal may predict the magnitude of the price
+change yet leave the optimal action unchanged. This specializes the standard
+expected-value-of-information criterion \cite{voi}; our contribution is its
+execution-specific benchmark and measurement with a fixed retail budget.
+Replacing $X$ by full knowledge of $\Delta$ gives the perfect-information
+increment above the better fixed date.
+
+We also simulate a sequential estimator. After six complete non-preview
+batches, fit each of the two sign-specific action choices using only preceding
+batches. Each earlier batch receives equal weight, each stock within that batch
+equal weight. Use the sign of the resulting historical mean gain for each
+state, choosing the early date at a tie. A competing investor updates one
+unconditional action by the same method. Freeze both rules for the entire
+next batch before observing outcomes. Repeat with a four- and eight-batch
+warm-up as a sensitivity check. This is historical walk-forward evaluation
+of an exploratory specification, not a prospective trial.
+
+\section{Results}
+Of the \Events{} listed cases, \Rejected{} are excluded and \Usable{} enter
+the paired comparison. The June and December 2025 batches were inspected
+during development and are shown separately. The other \MainB{} historical
+batches form the main comparison. All analyses are retrospective, with
+no public preregistration or live holdout. Table~\ref{tab:results} gives
+currency differences per account, with positive numbers favoring the first
+named policy. The conditional rule waited in \NWait{} of \MainN{} events
+and improved on the early fixed date in \Pos{} of \MainB{} batch averages.
+The intervals resample whole rebalance dates with replacement (5,000 draws);
+they ignore serial dependence across batches and should be interpreted
+descriptively, particularly in small subsamples.
+
+\begin{table}[ht]
+\centering\small
+\caption{Where the realized gain over the first open came from. All values
+are CNY per CNY 10,000. Endpoints are descriptive batch-bootstrap percentiles.}
+\begin{tabular}{@{}lrr@{}}\toprule
+Component & Mean & 95\% interval\\\midrule
+Signal-free mix (\MixRate{}\% delayed) & \Mix & [\MixLo, \MixHi]\\
+Variation in delay rate across dates & \Between & [\BetweenLo, \BetweenHi]\\
+Selection of orders within a date & \Within & [\WithinLo, \WithinHi]\\\midrule
+Timing association (previous two rows) & \Sort & [\SortLo, \SortHi]\\
+Realized rule gain (mix plus association) & \AttribTotal & [\AttribTotalLo, \AttribTotalHi]\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\caption{Base-case differences in marked wealth, CNY per CNY 10,000.
+The final row uses future opens and fills.}\label{tab:results}
+\begin{tabular}{@{}lr@{}}\toprule
+Comparison or diagnostic & Equal-batch mean\\\midrule
+Conditional wait minus fixed first open & \Policy\\
+Fixed second open minus fixed first open & \Always\\
+Conditional wait minus fixed second open & \VsLate\\
+Conditional wait minus first open, broad-market adjusted & \Mkt\\
+Fixed second open minus first open, broad-market adjusted & \MktAlways\\
+Hindsight better of both dates minus first open & \Oracle\\\bottomrule
+\end{tabular}
+\end{table}
+
+At the rule's historical delay frequency, the independent coin earns
+\Mix{} yuan. Allowing the frequency to vary by date and randomly assigning
+orders within each date adds \Between{}; restoring the actual stock choices
+subtracts about two yuan. The overall signal association of \Sort{} has a
+batch interval spanning zero. The coin benchmark attributes the observed
+payoff at matched exposure to the second open. The best fixed-date benchmark
+asks whether the investor needed to observe the signal at all.
+
+The 95\% batch-bootstrap interval for the unconditional delay is
+[\AlwaysLow{}, \AlwaysHigh{}]. The signal-rule differences under zero and
+stressed costs are \NoCost{} and \HighCost{}. Since both arms usually buy the
+same quantity once, similar costs partly cancel. This exercise cannot
+recover time-varying spreads or queue position. As a chronological diagnostic,
+the rule averages \Early{} over \EarlyB{} pre-2023 batches and \Late{} over
+\LateB{} subsequent, non-preview batches. Its gains on the two preview dates
+are \June{} and \December{}, respectively.
+
+For the pooled main sample, the empirical optimal date coincides in both
+signal states. Its plug-in improvement above the best fixed date is
+\SignalInfo{} yuan, compared with \PerfectInfo{} under perfect foresight.
+Over \ForwardN{} sequential test dates the learned conditional policy
+earns \ForwardTotal{} relative to early purchase. This decomposes into
+\ForwardBase{} from the unconditional calendar choice and an increment of \Forward{}.
+The corresponding increments are \ShortBurn{} and \LongBurn{} for four-
+and eight-batch warm-ups. These warm-ups change the test dates. Keeping the
+same final 17 batches and varying the actual training history gives information
+increments of \SameFour{}, \SameSix{}, \SameEight{} and \SameAll{} using,
+respectively, the last four, six, eight and all previous batches. Each
+comparison refits both policies using the same training dates. Against the better fixed date selected after
+observing the six-batch-warm-up test period, its increment is \FixedTest{}.
+The zero plug-in value is a statement about the sample optimizers, not a
+proof of zero information value in the population. Restricting the baseline
+signal comparison to stock windows verified across vendors at all four
+audit dates yields \Dual{} relative to early purchase.
+
+Two diagnostics probe the source of entry-price differences. First, we apply
+the same signal to the same stocks 20 market sessions earlier. Across
+\PlaceboN{} matched cases on \PlaceboB{} main dates, the event-minus-earlier
+difference is \Diff{}. This is a retrospective comparison among future
+deletions and does not define a tradable selection rule on the earlier date.
+Second, the market diagnostic subtracts the corresponding one-day movement
+in CSI 300 ETF 510300 scaled to the stock order's reference notional, assuming
+a market beta of one. Neither diagnostic isolates exogenous index-fund
+transactions from company news, co-deletions or changes in risk.
+
+\section{Scope and reproducibility}
+This study quantifies an execution opportunity conditional on already wanting
+the target stocks. The always-late comparator distinguishes calendar exposure
+from the value extracted by the signal. The hindsight calculation puts an
+upper limit on these two modeled actions. Measuring a broader right to hold
+cash, abandon the purchase, change the stock or wait for another week would
+require specifying new actions and opportunities. Historical direction and
+timing of fund-level flows, the market price of risk and the profits earned by
+actual households remain open empirical questions.
+
+The public release contains source-linked event manifests, fetch and
+cross-check scripts, event-level differences, exclusion logs, batch summaries
+and these manuscript sources. Python's standard library suffices for the
+analysis. Raw vendor response caches stay local. The README documents
+retrieval and the offline arithmetic check. Generative AI assisted the
+research design, coding and drafting.
+
+\paragraph{Formal verification.}
+Starting from the released paired wealth ledger, Lean 4.24.0 checks the
+main attribution in exact integer arithmetic, the fixed-date and perfect-information
+comparisons, and the chronological signal increments. For two signal states
+it also proves that optimizing by state gives a strictly positive increment
+over the best fixed date exactly when the two weighted delay gains have
+strictly opposite signs. A separate Lean program reproduces the interval
+endpoints for selective delay from the 5,000 resampled date lists.
+These checks take the ledger as input. The market data, execution
+assumptions and statistical coverage require empirical assessment.
+
+\paragraph{Author contribution and AI use.}
+Drawing on the concept of initiative in the game of Go, Shi-Fan Zhang
+posed the question of timing flexibility for individual investors, set
+the research direction, and specified the use of public data. The author
+used OpenAI Codex to help refine the empirical design, organize the data,
+write and run the backtests, write the Lean proofs, and draft the paper.
+
+\begin{thebibliography}{9}\small
+\bibitem{dgtw} K. Daniel, M. Grinblatt, S. Titman and R. Wermers (1997).
+Measuring mutual fund performance with characteristic-based benchmarks.
+\emph{Journal of Finance} 52, 1035--1058.
+\href{https://doi.org/10.1111/j.1540-6261.1997.tb02724.x}{doi:10.1111/j.1540-6261.1997.tb02724.x}.
+\bibitem{lee} D. S. Lee (2009). Training, wages, and sample selection:
+estimating sharp bounds on treatment effects. \emph{Review of Economic Studies}
+76, 1071--1102. \href{https://www.nber.org/papers/w11721}{Working paper version}.
+\bibitem{voi} M. Strong, J. E. Oakley, A. Brennan and P. Breeze (2015).
+Estimating the expected value of sample information using the probabilistic
+sensitivity analysis sample: a fast, nonparametric regression-based method.
+\emph{Medical Decision Making}. \href{https://doi.org/10.1177/0272989X15575286}{doi:10.1177/0272989X15575286}.
+\bibitem{gm} S. J. Grossman and M. H. Miller (1988). Liquidity and Market
+Structure. \emph{Journal of Finance} 43, 617--633.
+\href{https://doi.org/10.1111/j.1540-6261.1988.tb04594.x}{doi:10.1111/j.1540-6261.1988.tb04594.x}.
+\bibitem{gj} T. C. Green and R. Jame (2011). Strategic trading by index funds
+and liquidity provision around S\&P 500 index additions.
+\emph{Journal of Financial Markets} 14, 605--624.
+\href{https://doi.org/10.1016/j.finmar.2011.02.004}{doi:10.1016/j.finmar.2011.02.004}.
+\bibitem{chu} G. Chu, J. W. Goodell, X. Li and Y. Zhang (2023).
+Understanding short-term price pressure from index reconstitutions: Evidence
+from the CSI 300. \emph{Accounting \& Finance} 63, 2421--2440.
+\href{https://doi.org/10.1111/acfi.12977}{doi:10.1111/acfi.12977}.
+\bibitem{chang} X. Chang, J. Luo, J. Peng, S. Qian and C. W. Tan (2025).
+Index-tracking rigidity and arbitrage opportunities in MSCI index
+reconstitutions. \emph{Pacific-Basin Finance Journal} 93, 102900.
+\href{https://doi.org/10.1016/j.pacfin.2025.102900}{doi:10.1016/j.pacfin.2025.102900}.
+\end{thebibliography}
+
+\appendix
+\section{Selling an existing holding to obtain cash}
+We model a fully specified alternative use of capital. With CNY 10,000 the
+account bought ETF 510300 at the close 20 sessions before $D$, in valid
+100-unit lots. The early-funding investor is committed beforehand to sell
+the ETF at $D$ close and buy the target stock at the first open. The
+just-in-time investor holds the ETF overnight and sells at the next open.
+We compare two execution conventions for this investor: same-open redeployment
+(an optimistic synchronization benchmark), or purchase at the following open.
+Daily bars do not reveal the outcome of an intraday sequence between those
+points. We treat these as scenarios rather than guaranteed best/worst prices.
+Old holdings qualify as underwater when the $D$ closing price is below the
+original closing purchase price. This mark classifies outcomes retrospectively;
+it does not trigger an impossible same-close sale. The simulations include the
+modeled costs of acquiring and selling the ETF, and exclude ambiguous ETF
+corporate actions, unfilled trades and pairs for which funding is not binding
+or any compared path cannot afford the target. Results concern that subset.
+
+Write $L_D,L_1$ for net sale proceeds from the old holding and $K_1,K_2$ for
+the cost of the same target order at the two opens. Against delayed
+redeployment the early-sale advantage in yuan is
+\[
+          (L_D-L_1) + (K_2-K_1).
+\]
+The first term is the overnight cost or gain from holding cash. The second
+is the price paid for waiting to acquire the target. Common target holdings
+cancel. The realized historical price paid for the old position does not
+appear as a separate cost today. An investor deciding \emph{before} the
+sale needs the conditional expectation of this sum (or risk-adjusted
+utility), not its realized sign.
+
+\begin{table}[ht]
+\centering\small
+\caption{Early sale minus just-in-time funding, CNY per CNY 10,000 of
+account wealth at $D$. Each rebalance has equal weight.}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Old ETF sample & Stock events & Dates & Same-open reuse & One-day delay\\\midrule
+All eligible & \FullFundN & \FullFundB & \FullFast & \FullFund\\
+Underwater & \LossN & \LossB & \LossFast & \LossSlow\\\bottomrule
+\end{tabular}
+\end{table}
+
+All stocks in one batch share the same old ETF path. The number of rebalance
+dates, especially the \LossB{} underwater dates, is therefore the informative
+sample size for the funding decision. An individual account history or a
+causal effect of its investor's loss aversion cannot be recovered from this
+design. The finding concerns a liquid prior holding; an illiquid old position
+can have materially different funding costs.
+
+\section{Partial identification with unobserved funding delays}
+Daily prices reveal both modeled purchase costs. They do not tell us on
+which occasions a particular account could have reused proceeds immediately.
+Let $A$ be the early-sale advantage versus immediate reuse, $B$ the early-sale
+advantage versus delayed reuse, and $Z=B-A$, all normalized by wealth at
+$D$. Let $H$ indicate delayed reuse, with marginal probability $p$ under
+the same equal-batch sampling distribution. Without assumptions on its
+dependence on prices, the expected early-sale advantage is bounded sharply by
+\[
+ E[A]+\int_0^p Q_Z(u)\,du \;\leq\; E[A+HZ]\;\leq\;
+ E[A]+\int_{1-p}^1 Q_Z(u)\,du ,
+\]
+where $Q_Z$ is the quantile function of $Z$. To prove sharpness, assign
+delay first to the lowest (highest) values of $Z$ up to total probability
+$p$, randomizing at a tied or indivisible boundary. Moving any delay mass
+from a lower to a higher $Z$ increases the objective by the transferred
+mass times the payoff difference. This proves both inequalities and
+constructs distributions attaining their endpoints. This reasoning
+uses the familiar tail-allocation argument behind trimming bounds
+\cite{lee}. It applies specifically to the two funding conventions here.
+
+For the underwater ETF subset, fixing $p=0.25$ gives an empirical
+range [\FundLo{}, \FundHi{}] yuan per CNY 10,000. If delay is independent
+of the payoff spread, the value is \FundInd{}, and the break-even delay
+probability is \Crossing{}\%. That crossing depends on the independence
+assumption. The empirical range permits dependence and has no sampling
+coverage interpretation. Only \LossB{} distinct underwater rebalance dates
+provide limited evidence for generalizing the signs. The released table
+evaluates every whole percentage point from zero to one hundred.
+
+
+\section{All rebalance dates}
+\footnotesize
+\renewcommand{\arraystretch}{0.91}
+\begin{longtable}{@{}lrrrrr@{}}
+\caption{Deletions, screened sample, signal waits and mean wealth differences
+per batch (CNY per account). The two 2025 batches are reported separately
+from the main estimates.}\\
+\toprule Last old session & Listed & Used & Wait signals & Signal $-$ early & Late $-$ early\\\midrule
+\endfirsthead
+\toprule Last old session & Listed & Used & Wait signals & Signal $-$ early & Late $-$ early\\\midrule
+\endhead
+\input{batch_rows.tex}
+\end{longtable}
+\end{document}

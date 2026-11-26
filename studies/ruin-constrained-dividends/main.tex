@@ -1,0 +1,181 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\DeclareMathOperator{\co}{co}
+\title{Dividends under an ultimate ruin constraint\\
+\large A sharp lump-sum criterion and a claim-epoch construction}
+\author{}
+\date{Research draft, 26 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study the precommitment dividend problem for a compound Poisson insurer with constant premium income. For exponential claims of rate $\beta$, premium rate $c$ and claim intensity $\lambda$, we obtain a sharp transition at discount rate $q=c\beta-\lambda$. For caps between the no-dividend ruin probabilities at the initial reserve and at zero, a single initial dividend exhausts the risk budget and is globally optimal above and at the transition. Below it, a two-payment perturbation strictly improves that rule whenever the initial dividend is positive. For arbitrary positive integrable claim sizes we give a set-valued recursion for the full problem on the natural claims filtration. Its decreasing compact iterates yield an attained maximum and a policy selected at claim epochs which can pay at any time between claims. Finite-depth inner and outer values at the same ruin cap differ by an explicit geometrically decaying bound.
+\end{abstract}
+
+\section{Problem and scope}
+From initial reserve $x\ge0$, write $S_t=\sum_{i=1}^{N_t}Y_i$ and $U_t=x+ct-S_t-D_t$ while the insurer is alive. Here $N$ is a Poisson process of intensity $\lambda>0$, the positive iid marks have law $F$ and are independent of $N$, and $c>\lambda\E Y_1$. We use the completed natural filtration of the marked process. Cumulative dividends $D$ are adapted, nondecreasing, right continuous, and $D_{0-}=0$. They may include lumps, continuous singular payments and premium-rate payouts. Between claims the reserve must stay nonnegative. At a claim settle the loss first. A deficit kills the company, freezes $D$, and forbids a dividend at that epoch. Upon surviving, any payment up to the remaining reserve is allowed. Equality to zero does not kill. Write $\tau$ for the first fatal claim, $q>0$ for the discount rate, and
+\[
+ J(D)=\E\int_{[0,\infty)}e^{-qt}\,dD_t,\qquad
+ V(x,\alpha)=\sup_{\Prob(\tau<\infty)\le\alpha}J(D).
+\]
+The cap is imposed at inception. Let $\psi(x)$ denote ultimate ruin without dividends and $\phi=1-\psi$. Coupling on the same claims gives feasibility exactly when $\psi(x)\le\alpha\le1$ for $\alpha\in[0,1]$. Integration by parts using $D_t\le x+ct$ gives $J(D)\le B(x):=x+c/q$.
+
+Dickson and Drekic \cite{dd} investigated threshold payouts. Hipp \cite{hipp18,hipp20} developed barrier and policy-improvement methods in continuous time and running risk allocations in discrete models. Albrecher, Garcia Flores and Hipp \cite{agh} optimize over dividend corridors for spectrally negative L\'evy surplus processes, identifying their unrestricted optimality as a separate question. Our general result is an implicit policy characterization for the finite-activity compound Poisson model. The optimized action includes an entire no-claim schedule. This makes the recursion more expensive than optimizing a few barriers. The exponential case yields a region where no recursion is necessary.
+
+In particular, Hipp's working paper \cite[Sec.~4.2]{hippwp} already allocates conditional ruin probabilities at jumps in the Lundberg model. The issue addressed here is attaining a joint survival and reward promise when the pre-claim action is an arbitrary payout measure. Compactness of the integrated continuation sets and explicit control of the reward remaining after many claims provide the passage to an infinite policy.
+
+\section{A sharp test for a single initial dividend}
+Suppose $Y_1$ has exponential rate $\beta$. Put $\rho=\lambda/(c\beta)$ and $R=\beta-\lambda/c$. Then $\psi(v)=\rho e^{-Rv}$ for $v\ge0$, with cemetery value one. Indeed this bounded function, extended by one on the negative half-line, solves
+\[
+ cf'(v)+\lambda\int_0^\infty[f(v-y)-f(v)]\beta e^{-\beta y}\,dy=0,\quad v\ge0 .
+\]
+Substitution verifies the equation. Stopping the resulting bounded martingale at ruin and sending time to infinity identifies $f$ as the ruin probability, since uncontrolled surplus tends to infinity on survival by the strong law.
+
+\begin{theorem}\label{th:explicit}
+For $q\ge cR$, every admissible policy satisfies
+\begin{equation}\label{risk}
+ \Prob(\tau<\infty)\ \ge\ \psi(x)\exp\{R J(D)\}.
+\end{equation}
+If $\psi(x)\le\alpha\le\rho$, the optimal policy pays
+$d=R^{-1}\log(\alpha/\psi(x))$ at inception and never pays again. Its value is $d$. If $q<cR$ and $\psi(x)<\alpha\le\rho$, the same single payment is strictly suboptimal.
+\end{theorem}
+\begin{proof}
+Consider the potential $f=\psi$ of the live reserve, set to one upon death. Let $A$ be the cumulative increase in $f$ caused by payouts alone, including the time-zero payout. For a lump use the exact difference in $f$ across the payment, after settling any simultaneous claim. For the continuous part use $-f'(U_t)\,dD^c_t$. For each deterministic $t$,
+\[
+ \E f(U_{t}^{\rm killed})=f(x)+\E A_t\le\Prob(\tau<\infty).
+\]
+For the identity, apply the finite-variation chain rule between claims and compensate the sum of claim-only jumps, evaluated at the predictable pre-claim reserve. Its drift cancels the premium drift by the displayed generator equation. On bounded time intervals the claim jumps are bounded and the payout variation is bounded by a constant times $x+ct$. For the inequality, condition at $t$ and compare future ruin with switching off dividends immediately. This argument includes the initial lump even when $x=0$.
+
+Write $S_t$ for claims settled by the instant a dividend is paid. Since $S_t\ge0$, the exact exponential increment at a lump, and its continuous counterpart, give the measure inequality
+\[
+ dA_t\ge \psi(x)e^{-Rct}\,d(e^{R D_t}),\qquad e^{R D_{0-}}=1 .
+\]
+Indeed the factor omitted from the right at a payout is $e^{RS_t}$. Take expectations and monotone limits in time. For $q\ge Rc$ we may replace $e^{-Rct}$ by $e^{-qt}$ in this lower bound. Independently sample $H\sim{\rm Exp}(q)$ as an integration device. Tonelli's theorem gives
+\[
+ 1+\E\int e^{-qt}d(e^{RD_t})=\E e^{R D_H},
+ \qquad \E D_H=J(D).
+\]
+Jensen's inequality proves \eqref{risk}. The stipulated cap gives $0\le d\le x$ and the proposed policy has ruin probability $\psi(x-d)=\alpha$. Its reward attains \eqref{risk}.
+
+For the converse fix $h>0$, put $y=x-d$, and reduce the first payment to $d-\varepsilon$. At $h$ pay
+\[
+ a_\varepsilon=R^{-1}\log[1+e^{(\lambda+Rc)h}(e^{R\varepsilon}-1)]
+\]
+only if there has been no claim, then stop paying on all paths. For small $\varepsilon>0$ this is affordable since $y+\varepsilon+ch>ch/2$ and $d>0$. Relative to the single payment $d-\varepsilon$, the added ruin probability is exactly
+$e^{-\lambda h}\psi(y+\varepsilon+ch)(e^{Ra_\varepsilon}-1)$, by conditioning on no claim. This restores the cap $\alpha$ exactly. The derivative at $\varepsilon=0$ of the new reward $d-\varepsilon+e^{-(\lambda+q)h}a_\varepsilon$ equals $e^{(Rc-q)h}-1>0$.
+\end{proof}
+
+For example, take $c=2$, $\lambda=\beta=x=1$, $\alpha=0.4$. Here $\psi(1)=e^{-1/2}/2$, $\rho=1/2$, and $q_{\rm crit}=1$. For $q\ge1$ the optimal dividend is $1+2\log(0.8)\simeq0.553713$. For $q=1/2$, $h=1$ and $\varepsilon=0.01$, the two-payment rule has reward about $0.560$ at the same cap. This comparison witnesses strict improvement at low discount. The next construction characterizes the optimum there as well.
+
+\section{One step of the general recursion}
+We use survival promises $s$ and reward promises $j$. A promise is a lower bound on a conditional expectation. All pairs have nonnegative coordinates. At a live claim epoch with reserve $u$ before the next dividend (or at inception), the action is a positive locally finite measure $m$ on $[0,\infty)$ with
+\[
+ M(t):=m([0,t])\le u+ct\quad(t\ge0).
+\]
+It prescribes cumulative payments until the next claim. Write $\mathcal M(u)$ for these measures. The disturbance $(t,z)$ consisting of the next waiting time and size has fixed law $\mu(dt,dz)=\lambda e^{-\lambda t}dt\,F(dz)$. The post-claim reserve before a new payout is $v=u+ct-M(t)-z$ almost surely. A scheduled atom and the next claim coincide with conditional probability zero. The expected discounted payment before that claim is
+\[
+ b(m)=\int_{[0,\infty)}e^{-(q+\lambda)t}m(dt).
+\]
+This parametrization covers the entire natural-filtration class up to null sets. Indeed, conditional on a finite marked history, the event of no new arrival up to a given elapsed time leaves just one possible additional observation. At each rational elapsed time the adapted cumulative payment on this event is a measurable function of the history alone (factorization through the stopped point configuration). A common full-measure set suffices for the countable rational times and monotonicity and affordability follow by testing on the positive-probability event of a sufficiently long wait. Right limits extend these values to a schedule, including its initial atom. Repeat after each surviving claim. Conversely such history-measurable schedules concatenate to an adapted rule since Poisson epochs do not accumulate in finite time.
+
+Let $K(u)$ be a compact downward closed subset of $[0,1]\times[0,B(u)]$ containing the origin. For negative $u$ extend it by $\{(0,0)\}$. For a schedule $m$ form the correspondence
+\[
+ C_K(u,m;t,z)=\{(a,e^{-qt}b):(a,b)\in K(v)\}.
+\]
+Define $TK(u)$ to be the set of nonnegative pairs $(s,j)$ for which there exist $m\in\mathcal M(u)$ and a measurable $w(t,z)\in C_K(u,m;t,z)$ $\mu$-almost everywhere with
+\begin{equation}\label{step}
+ (s,j)\ \le\ (0,b(m))+\int w(t,z)\,\mu(dt,dz)
+\end{equation}
+coordinatewise. On negative reserves always use the cemetery convention. Both components must use the same schedule and the same selection. In particular this prescription does not convexify the initial decision. The reserve bound $B(u)$ also holds for $TK$: along a waiting time $t$ the discounted schedule paid before $t$ plus $e^{-qt}B(v)$ on survival is bounded by $B(u)$. To see this, allow all claims to vanish, append immediate liquidation of the remaining reserve and pay future premiums as received. The resulting path has cumulative dividends bounded by $u+ca$ at each time $a$.
+
+\section{Compactness, selection and infinite concatenation}
+\begin{lemma}\label{compact}
+If $K$ has closed graph on live reserves, so does $TK$, with compact downward closed values containing zero. For a decreasing sequence $K_i$ of such correspondences,
+\[
+ T(\cap_i K_i)=\cap_i TK_i .
+\]
+Witnesses in \eqref{step} can be chosen measurably in the completed history law at each decision stage.
+\end{lemma}
+\begin{proof}
+Equip measures with vague convergence on $[0,\infty)$ (including its left endpoint). Schedules for bounded $u$ have uniform mass bounds on compacts, hence are relatively compact by diagonal extraction. If $u_i\to u$, vague convergence gives $M_i(t)\to M(t)$ at continuity times of $M$. Taking right limits yields $M(t)\le u+ct$ everywhere. The exponential tails in $b(m_i)$ are uniformly negligible by integration by parts with the same linear bound, so $b(m_i)\to b(m)$. The extended graph of $K$ is closed across zero since the origin belongs to $K(0)$.
+
+For fixed $u,m$, the integral of $C_K$ is the set of integrals of its measurable selections (the Aumann integral). Its graph as a correspondence in $(t,z)$ is Borel, by measurability of cumulative mass and the closed graph assumption on $K$. Sections are nonempty compact and bounded by $(1,e^{-qt}B(u+ct))$ coordinatewise. The law $\mu$ is atomless even if $F$ has atoms. Aumann's finite-dimensional integral theorems \cite{aum} therefore make this integral compact and convex. Its support function in direction $\ell$ is the integral of the pointwise maximum of $\ell\cdot w$: a measurable maximizing selection exists by the measurable maximum theorem.
+
+Take a converging sequence of input reserves and target pairs with witnesses, and pass to a subsequence with converging schedules and integral vectors. Outside the countable jump times of the limiting schedule, the residual reserves converge. Local boundedness and the extended closed graph put every cluster point of the pointwise sections in the limiting section (that is, every limit of vectors selected along a subsequence belongs to it). Reverse Fatou applied to the support functions gives, in each direction, the limiting integral vector's scalar product at most the support of the limiting integral. The uniform bound above applies for bounded input reserves. Separation now places the limit vector in that integral. Passing the inequalities to the limit proves graph closure. The elementary order and boundedness properties give the other fiber assertions. For decreasing $K_i$, use witnesses at index $i$ and extract in precisely the same spaces. For each fixed $k$, pointwise cluster points belong to the limiting section for $K_k$ by nesting. They thus belong to the section for $\cap_i K_i$. The same support argument proves the difficult inclusion. Monotonicity proves the reverse.
+
+For clarity about joint policy selection, encode $w$ as an element of the separable Banach space $L^1(\mu;\R^2)$. This space has a jointly Borel evaluation version: use a fixed sequence of refining finite Borel partitions generating the disturbance sigma field, take cell averages (zero on null cells), then their componentwise limit where it exists and zero elsewhere. Martingale convergence recovers each $L^1$ class almost everywhere. With this version the schedule constraint, the integrated indicator of membership failure in $C_K$ being zero, and \eqref{step} are Borel conditions on $(u,s,j,m,w)$. The schedule space of positive Radon measures is standard Borel and affordability can be checked at rational times. Jankov--von Neumann selection \cite{bs} gives a universally measurable witness on the projection. For a fixed initial state, at each epoch take a Borel version under the law of the current augmented state and use the Borel evaluation above with the fresh independent disturbance. Null failures can be assigned the zero-dividend rule. This constructs a policy on the completed natural filtration without any auxiliary random coin.
+\end{proof}
+
+Set
+\[
+ K_0(u)=[0,\phi(u)]\times[0,B(u)],\quad
+ L_0(u)=[0,\phi(u)]\times\{0\},\quad K_n=T^nK_0,\quad L_n=T^n L_0 .
+\]
+The function $\phi$ is upper semicontinuous because the uncontrolled survival event is closed in the initial reserve for each fixed path (strict deficit defines ruin). The initial graphs are closed. Also $TK_0\subset K_0$: following the schedule up to one claim and then switching off dividends achieves the expected continuation survival $\E[\ind_{\{v\ge0\}}\phi(v)]$, bounded above by $\phi(u)$ by coupling. The reward bound was shown above. Choosing the zero schedule proves $L_0\subset TL_0$.
+
+\begin{theorem}\label{general}
+Let $K_\infty(u)=\bigcap_{n\ge0}K_n(u)$. Exactly the pairs in $K_\infty(u)$ can be jointly guaranteed by admissible policies. In particular for any feasible cap
+\[
+ V(x,\alpha)=\max\{j:(1-\alpha,j)\in K_\infty(x)\}.
+\]
+An optimal policy starts with these two promises, selects any measurable witness in \eqref{step} for $K_\infty$, and executes its schedule up to the next claim. On a surviving outcome $(t,z)$ it resets the promises to $(w_1,e^{qt}w_2)$ at reserve $v$ and repeats.
+\end{theorem}
+\begin{proof}
+Every policy guarantees only pairs in $K_0$. Conditioning at the first claim on the full marked history shows inductively that its performance pair belongs to every $K_n$: its continuation is an admissible rule with that past fixed for almost every surviving outcome. Conditional rewards and survival probabilities have measurable versions by integration on the product space of future interarrival times and marks. Downward closure handles all smaller promises.
+
+Conversely Lemma~\ref{compact} and nesting give $TK_\infty=K_\infty$, so the proposed witness always exists. Let $T_n$ be the $n$th claim time, and $I_n$ the indicator of survival through it. Iterating the first inequality gives $s\le\E[I_n s_n]\le\Prob(I_n=1)$ at every $n$. These events decrease to ultimate survival. Iterating the second gives $j$ at most expected discounted payouts strictly before $T_n$ plus $\E[I_n e^{-qT_n}j_n]$. At $T_n$ a new lump belongs to the next stage. Since $j_n\le B(x+cT_n)$ on survival, the remainder is bounded by
+\begin{equation}\label{err}
+ E_n(x)=\left(\frac{\lambda}{\lambda+q}\right)^n
+ \left(x+\frac cq+\frac{cn}{\lambda+q}\right).
+\end{equation}
+This is the Laplace transform of the gamma waiting time and its negative derivative. It vanishes. Monotone convergence yields $j\le J(D)$. Finally the zero-dividend policy gives a nonempty slice at every feasible cap, and compactness attains its upper endpoint.
+\end{proof}
+
+\begin{corollary}\label{bounds}
+At a fixed feasible survival promise $s=1-\alpha$, denote the top of the $L_n$ and $K_n$ slices by $\ell_n$ and $k_n$. Then $\ell_n\uparrow V(x,\alpha)$, $k_n\downarrow V(x,\alpha)$, and $0\le k_n-\ell_n\le E_n(x)$.
+\end{corollary}
+\begin{proof}
+Use a finite chain of witnesses for the top outer pair and stop all dividends from $T_n$ onward. At that epoch the actual no-dividend continuation supplies at least the promised survival since $s_n\le\phi(v_n)$. Erasing the terminal reward loses at most \eqref{err}. The modified rule belongs to the inner recursion by conditioning backwards with its actual performance. Conversely inner witnesses are implementable by the same finite concatenation with no terminal dividends. Nesting gives monotonicity.
+\end{proof}
+
+\paragraph{Using the construction.}
+For an accuracy target $\eta$ first take $n$ with $E_n(x)\le\eta$. Starting with $L_0$, at each backward step compute, for each schedule, the two-dimensional continuation integral. Its support in direction $\ell$ is the expectation of the maximum of $\ell\cdot(a,e^{-qt}b)$ over the previous set at $v$. Recover the convex integral by intersecting supporting half-planes, translate by $(0,b(m))$, take the union over schedules and its downward closure. Store witnesses for the desired promises. A maximizer of the final inner slice produces an $\eta$-optimal policy at the original cap. For $\lambda=q=1$, $c=2$, $x=1$, depth 15 gives $E_{15}=18/32768<0.00055$. This certificate controls claim-depth truncation alone. Numerical quadrature, discretization of the schedules and reconstruction of selectors require their own error estimates.
+
+\begin{corollary}[Restricting the payout schedules]\label{finite}
+Fix a calendar cutoff $H>0$, a mesh $h>0$, a monetary unit $\delta>0$ and a claim depth $n\ge1$. Permit payments only before $T_n$, at calendar times at most $H$, in multiples of $\delta$, and at elapsed times $0,h,2h,\ldots$ since the last claim or inception. Keep exact observation of claim times and sizes. The loss in supremal value at the original cap is at most
+\[
+ E_n(x)+e^{-qH}B(x+cH)+(1-e^{-(q+\lambda)h})B(x)
+       +\delta\,\frac{\lambda+q}{q}.
+\]
+There are only finitely many possible stage schedules for this restricted problem at fixed $x,H,h,\delta$.
+\end{corollary}
+\begin{proof}
+On the same marked path run an internal copy of any admissible original rule. At each live epoch of the copy take its no-claim schedule and move each mass at elapsed time $t$ to $h\lceil t/h\rceil$. Unpaid masses are discarded when a claim intervenes. At every time the cumulative amount paid is at most the amount the copy has paid. Actual survival therefore contains survival of the copy. If the copy dies, cease all payments. Conditional expected discounted reward per stage after the move is at least $e^{-(q+\lambda)h} b(m)$ by the formula for $b$. Stages are visited according to the internal copy, so summing proves the multiplicative bound. Next round cumulative scheduled payments in each stage down to multiples of $\delta$. The discounted loss per stage in stage-time units is at most $\delta$: integrate the nonnegative cumulative discrepancy, bounded by $\delta$, against the exponential density of rate $q+\lambda$. The sum of expected calendar discount factors at stage starts is at most $\sum_{i\ge0}(\lambda/(\lambda+q))^i$. Suppress all payments on or after $T_n$ or after $H$. The tail at either cutoff is bounded by the discounted live reserve bound $B$ there, in expectation, yielding the first two terms. All modifications only reduce cumulative payments relative to the original and preserve the cap. The possible payment times per stage now number at most $1+\lfloor H/h\rfloor$, and total payments cannot exceed $x+cH$. This gives the finite menu. The same backwards recursion applies with the remaining calendar time carried as a state and $L_0$ used at the terminal claim.
+\end{proof}
+The finite menu can be very large. Claim outcomes still have a continuous-time law and the support-function integrations still require evaluation. Corollary~\ref{finite} bounds the decision-grid error independently of implementation and does not assign an error to a quadrature rule.
+
+\paragraph{Independent randomization.}
+If a private coin is permitted at inception, or an independent random tape throughout, condition on the entire tape. The randomized guarantee region becomes $\co K_\infty(x)$: conditional performance pairs are pure and lie in a compact planar set, and finite mixtures attain its convex hull (downward closure is preserved in the positive quadrant). At a maximal reward for a fixed survival promise the point on the upper boundary belongs to a supporting line. Carath\'eodory's theorem on that face gives a mixture of at most two pure guarantees, with their associated policies. Theorem~\ref{th:explicit} holds in either convention. For a broader L\'evy input with Brownian noise or infinite jump activity, the claim-free schedule representation would need replacement. The construction supplies no universal corridor or barrier geometry.
+
+\paragraph{Draft provenance and reproducibility.}
+This working draft and its mathematical arguments were developed with generative AI assistance. Independent mathematical review and a priority assessment are pending. The accompanying standard-library Python script reproduces the numerical example after Theorem~\ref{th:explicit} and the depth bound after Corollary~\ref{bounds}.
+
+\begin{thebibliography}{9}
+\bibitem{dd} D.~C.~M. Dickson and S. Drekic. Optimal dividends under a ruin probability constraint. \emph{Annals of Actuarial Science} 1 (2006), 291--306. \href{https://doi.org/10.1017/S1748499500000166}{doi:10.1017/S1748499500000166}.
+\bibitem{hipp18} C. Hipp. Company value with ruin constraint in Lundberg models. \emph{Risks} 6 (2018), 73. \href{https://doi.org/10.3390/risks6030073}{doi:10.3390/risks6030073}.
+\bibitem{hippwp} C. Hipp. Dividend payment with ruin constraint. Working paper, version 2 (2017). \href{https://doi.org/10.13140/RG.2.1.1660.0086/1}{doi:10.13140/RG.2.1.1660.0086/1}.
+\bibitem{hipp20} C. Hipp. Optimal dividend payment in de Finetti models: Survey and new results and strategies. \emph{Risks} 8 (2020), 96. \href{https://doi.org/10.3390/risks8030096}{doi:10.3390/risks8030096}.
+\bibitem{agh} H. Albrecher, B. Garcia Flores and C. Hipp. Dividend corridors and a ruin constraint. \emph{Insurance: Mathematics and Economics} 121 (2025), 1--25. \href{https://doi.org/10.1016/j.insmatheco.2024.11.010}{doi:10.1016/j.insmatheco.2024.11.010}.
+\bibitem{aum} R.~J. Aumann. Integrals of set-valued functions. \emph{J. Math. Anal. Appl.} 12 (1965), 1--12. \href{https://doi.org/10.1016/0022-247X(65)90049-1}{doi:10.1016/0022-247X(65)90049-1}.
+\bibitem{bs} D.~P. Bertsekas and S.~E. Shreve. \emph{Stochastic Optimal Control: The Discrete-Time Case}. Academic Press, 1978, Proposition 7.49.
+\end{thebibliography}
+\end{document}

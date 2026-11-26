@@ -1,0 +1,16 @@
+scenario,capital,training_winner
+base,20000,10
+base,100000,10
+base,500000,10
+narrow_spread,20000,10
+narrow_spread,100000,10
+narrow_spread,500000,10
+wide_spread,20000,10
+wide_spread,100000,10
+wide_spread,500000,10
+no_minimum,20000,10
+no_minimum,100000,10
+no_minimum,500000,10
+unit_lot,20000,10
+unit_lot,100000,10
+unit_lot,500000,10

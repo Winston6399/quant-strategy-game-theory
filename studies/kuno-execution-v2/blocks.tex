@@ -1,0 +1,102 @@
+\section{Endpoint blocks when the instantaneous cost vanishes}\label{sec:blocks}
+
+At zero instantaneous cost it is natural to allow trades described by
+finite signed Borel measures \(M\) on \([0,\tau]\), with total mass
+\(Q>0\). Suppose \(g\) is nonconstant, completely monotone on
+\((0,\infty)\), and \(g(0):=g(0+)<\infty\). The energy is
+\[
+ {\cal E}(M)=\tfrac12\iint_{[0,\tau]^2}
+       \big[g(|t-s|)+\kappa\min(t,s)\big]\,M(dt)\,M(ds),
+       \qquad \kappa\geq0 .
+\]
+For \(\kappa=0\), Gatheral, Schied and Slynko proved the endpoint
+blocks are present for finite initial slope \cite[Theorem~2.23]{gss}.
+Schied and Strehle obtained an interior density and raised the bounded
+kernel, infinite initial slope case explicitly
+\cite[Theorem~4(b) and Remark~6]{ss}.
+
+\begin{theorem}\label{thm:blocks}
+The unique minimizing measure \(M\) is nonnegative. Its restriction
+to \((0,\tau)\) has a density with the positive bilateral Laplace
+representation \eqref{eq:cont-bilateral}. Put \(c=-g'(0+)\).
+If \(c=\infty\), then \(M\) is absolutely continuous on the entire
+interval. If \(c<\infty\), then both endpoint masses are strictly
+positive, with
+\begin{align}
+ (c+\kappa)M(\{0\}) &=
+    \kappa Q+\int_{(0,\tau]} -g'(s)\,M(ds), \label{eq:left-block}\\
+ (c+\kappa)M(\{\tau\}) &=
+    \int_{[0,\tau)} -g'(\tau-s)\,M(ds). \label{eq:right-block}
+\end{align}
+\end{theorem}
+
+For example, \(g(t)=e^{-t}\) and \(g(t)=e^{-\sqrt{t}}\) both start
+at one. The former has two endpoint blocks. The latter is completely
+monotone by its Laplace density
+\(e^{-1/(4r)}/(2\sqrt{\pi}\,r^{3/2})\) on \(r>0\), and has
+infinite initial slope in magnitude. Its entire optimal program is
+absolutely continuous, for every \(\kappa\ge0\).
+
+\begin{proof}
+Take the minimizers \(y_\eta\) from Theorem~\ref{thm:continuum} with
+\(\eta\downarrow0\). Their nonnegative measures have fixed mass,
+hence have a weakly convergent subsequence on the closed interval.
+Denote its limit by \(M\). The kernel defining \({\cal E}\) is
+bounded and continuous. For each fixed feasible \(L^2\) density
+\(v\), optimality and convergence of the product measures imply
+\[
+ {\cal E}(M)=\lim {\cal E}(y_\eta\,dt)
+ \leq\limsup\big[{\cal E}(v\,dt)+\eta\|v\|_2^2/2\big]
+ ={\cal E}(v\,dt).
+\]
+Any finite signed competitor can be approximated weakly by densities
+that spread its mass on each cell of a fine partition uniformly over
+that cell. Their variation norms are uniformly bounded, so the
+energies converge by uniform continuity of the kernel. This proves
+optimality among signed measures. For any nonzero signed measure
+on the interval, the quadratic form for \(e^{-r|t-s|}\), \(r>0\),
+is strictly positive because its Fourier integral weights the squared
+modulus of the Fourier transform of the measure by the strictly
+positive density \(r/[\pi(r^2+\xi^2)]\). The Bernstein measure of
+\(g\) charges \((0,\infty)\), so \({\cal E}\) is strictly convex.
+
+The rates \(y_\eta\) are convex and have \(L^1\) norm \(Q\). The
+interior average bound and the secant estimate in the proof of
+Theorem~\ref{thm:continuum} give local uniform bounds and
+equicontinuity. A further subsequence converges locally uniformly to
+a density of \(M\) in the interior. The exponential-moment closure
+argument in that proof gives its bilateral Laplace representation.
+For signed zero-mass variations \(\delta_t-\delta_s\), stationarity
+shows the potential
+\[
+ P(t)=\int_{[0,\tau]}\big[g(|t-s|)+\kappa\min(t,s)\big]\,M(ds)
+\]
+is constant on the closed interval. The interior density has
+positive mass. Indeed, if \(M\) were supported on the two endpoints then
+\(P(t)=M(\{0\})g(t)+M(\{\tau\})[g(\tau-t)+\kappa t]\)
+would be strictly convex in the interior, since \(g''>0\).
+Thus the representing measure for the interior rate is nonzero.
+
+For \(c<\infty\), \(g\) is Lipschitz with constant \(c\). Taking
+one-sided derivatives in \(P\) under the integral at \(0\) and
+\(\tau\) gives \eqref{eq:left-block} and \eqref{eq:right-block},
+respectively. Since \(g'<0\) away from zero and the interior has
+positive mass, both right-hand sides are positive.
+
+For \(c=\infty\) define \(d(h)=g(0)-g(h)\), so \(d(h)/h\to\infty\)
+as \(h\downarrow0\). This increasing concave modulus with \(d(0)=0\)
+gives \(|g(v)-g(w)|\leq d(|v-w|)\) for \(v,w\geq0\).
+Fix \(x\in[0,\tau]\) and take \(x+h\in[0,\tau]\). For \(s\ne x\),
+\[
+ \frac{g(|x+h-s|)-g(|x-s|)}{d(|h|)}\ \longrightarrow\ 0 ,
+\]
+by local differentiability away from zero. For \(s=x\) the quotient
+is \(-1\), and the modulus bounds its absolute value by one for all
+\(s\). The inventory part of \(P\) is Lipschitz with constant
+\(\kappa Q\). Dominated convergence now gives
+\(
+ 0=\lim_{h\to0}[P(x+h)-P(x)]/d(|h|)=-M(\{x\}).
+\)
+In particular, the two endpoints carry no mass. Together with the
+interior density this proves absolute continuity.
+\end{proof}

@@ -1,0 +1,22 @@
+{
+  "years": {
+    "train": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020
+    ],
+    "test": [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "sha256": {
+    "stock_panel.csv.gz": "c194ab78c8f6dd0f4ec9b0a975721d4579929faff19a225fdaf749d7e1173f8a",
+    "etf_monthly.csv": "559962b8d558038fcfd1740a33e14e58d322d7bb7a8fce8bed014ae093ed9744"
+  }
+}

@@ -1,0 +1,3 @@
+# Preserve the exact bytes identified by the Lean ledger's SHA-256.
+results/pairs.csv -text
+*.pdf binary

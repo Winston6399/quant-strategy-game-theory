@@ -1,0 +1,163 @@
+\section{A sublinear worst-round bound on unrestricted markets}
+\label{sec:block-acceleration}
+Here the rows need neither sparsity nor low rank. The algorithm keeps
+the original history in memory. Computations on a frozen copy of a
+prefix are scheduled during subsequent rounds.
+
+\begin{theorem}\label{thm:block-acceleration}
+Fix $0<\gamma<1/2$. On every market there is a deterministic proper
+algorithm with $O(d\log(1+T))$ regret and worst-round arithmetic cost
+\[
+ d^{O(1+1/\gamma)}\operatorname{polylog}(T+d)\,
+ T^{(2+2\gamma)/3}.
+\]
+For $2\le d\le T$ its regret is at most
+$30(d-1)\log(T+16d)+1$. In particular, $\gamma=1/8$ gives exponent
+$3/4$. The guarantee is for an ideal real-arithmetic algorithm.
+\end{theorem}
+
+We use the notation $P_m,L_m,H_m,v_m,U,\lambda,\mu,n,a,M,\epsilon$
+above for a true prefix of length $m$, and write $V_m=\tfrac12\log\det
+H_m$. For tangent displacements $h$, write
+$|h|_{H_m(x)}^2=(U^\top h)^\top H_m(x)(U^\top h)$. The following bound
+allows a model built at one prefix to serve later prefixes.
+
+\begin{lemma}\label{lem:block-displacement}
+For $j\ge0$, set $v=v_m$, $w=v_{m+j}$, and $K=j+2\mu n$.
+Then $|w-v|_{H_m(v)}\le K+1$.
+\end{lemma}
+\begin{proof}
+On the old rows, including the artificial coordinate rows,
+put $u_i=r_i^\top w/(r_i^\top v)$. Write $\alpha_i$ for their weights.
+First-order stationarity on the simplex gives
+\begin{align*}
+ \sum_{\rm old}\alpha_i (u_i-1)^2/u_i
+ &=\langle\nabla L_m(w)-\nabla L_m(v),w-v\rangle\\
+ &=-\langle\nabla(L_{m+j}-L_m)(w),w-v\rangle
+   -\mu\langle\nabla V_{m+j}(w)-\nabla V_m(v),w-v\rangle .
+\end{align*}
+Every new row contributes at most one to the first term.
+The gradient of $V_m(x)$ is a sum
+$-\sum_i p_i(x)r_i/(r_i^\top x)$ with $p_i(x)\ge0$ and
+$\sum_i p_i(x)=n$, by the trace identity for leverage scores.
+Thus $-\langle\nabla V_{m+j}(w),w-v\rangle\le n$ and
+$\langle\nabla V_m(v),w-v\rangle\le n$. The sum on the left is at most
+$K$. In particular the coordinate rows, of weight $\lambda\ge1$, give
+$w_l/v_l\le K+2$ since $(z-1)^2/z\ge z-2$. Every $u_i$ is a convex
+combination of these coordinate ratios. Therefore
+\[
+ |w-v|_{H_m(v)}^2=\sum_{\rm old}\alpha_i (u_i-1)^2
+ \le (K+2)K\le(K+1)^2 .
+\]
+\end{proof}
+
+\paragraph{Preparing a frozen prefix.}
+Assume $2\le d\le T$. Set $N=M+2$, $B=\lceil
+T^{(1-2\gamma)/3}\rceil$, $K_0=2B+2\mu n$, and $R=8(K_0+2)$.
+The constant $N$ exceeds $T,d,1/a$. On each prefix of length $m$ that
+is a positive multiple of $B$, compute an anchor $z\in D_a$ with
+$P_m(z)-P_m(v_m)\le\lambda N^{-10}/2$. The full-history ellipsoid
+value-and-gradient construction above takes polynomially many operations
+in $d,\log N$ per stored row at this precision. Strong convexity gives
+$\|z-v_m\|_2\le N^{-5}$. Both anchors have coordinates at least $a$,
+so $r^\top z/(r^\top v_m)\ge1-N^{-5}/a\ge1/2$ for every row.
+Consequently $H_m(z)\preceq4H_m(v_m)$. Also $H_m(z)\preceq N^3 I$,
+since every ambient row gradient has norm at most $1/a$.
+For $0\le j\le 2B$, Lemma~\ref{lem:block-displacement} and the triangle
+inequality give
+\[
+ |v_{m+j}-z|_{H_m(z)}\le 2(K_0+1)+N^{3/2}N^{-5}<R/2 .
+\]
+
+Write $H=H_m(z)$ and consider the trust region
+$C=D_a\cap\{x:|x-z|_H\le R\}$. For an old data row $r_i$ let
+$s_i=r_i/(r_i^\top z)$ and
+$h_i=(U^\top s_i)^\top H^{-1}(U^\top s_i)$.
+Set $\theta=(2N^\gamma)^{-1}$. Retain the old data rows with
+$h_i>\theta^2/R^2$ exactly. There are at most $nR^2/\theta^2$ of them:
+the data weights are one and the sum of all leverages, including
+the artificial rows, is $n$. Keep the coordinate rows exactly, too.
+For every other old data row and every $x\in C$ we have
+\[
+ |s_i^\top(x-z)|\le R\sqrt{h_i}\le\theta .
+\]
+Use the positive moment reduction above on these remaining vectors
+$s_i$ through degree $q+2$ with $q=\lceil12/\gamma\rceil$. Store the
+original row corresponding to each retained vector and its weight.
+One can choose at most $\binom{d+q+2}{q+2}$ representatives.
+The constant used to align original and compressed losses at $z$ has
+no effect on minimization. An implementation may compute it during
+the prefix preparation.
+
+\paragraph{Uniform accuracy within the trust region.}
+For an old low-leverage row, write $y=s_i^\top(x-z)$. The row loss
+relative to its value at $z$ is $-\log(1+y)$, and its ambient Hessian is
+$s_i s_i^\top/(1+y)^2$. The degree-$q$ truncation errors for
+$\log(1+y)$ and $(1+y)^{-2}$ are each at most
+$4N^{-\gamma(q+1)}$: for the latter, sum
+$\sum_{l=q+1}^\infty(l+1)2^{-l}N^{-\gamma l}$ and use
+$(q+3)2^{-q}\le3$. Each entry of $s_i s_i^\top$ has magnitude at
+most $1/a^2$. Moment equality, positivity, and total mass at most $T$
+therefore give loss error at most $8TN^{-\gamma(q+1)}$ and ambient
+entrywise Hessian error at most $8TN^{-\gamma(q+1)}/a^2$. Both
+tangent Hessians dominate $\lambda I$, including after adding any
+prefix of new rows exactly. The log-determinant perturbation estimate
+in Lemma~\ref{lem:approx} bounds the absolute potential error, after
+aligning a constant, by
+\[
+ 8T\left(1+\frac{\mu nd}{2\lambda a^2}\right)
+ N^{-\gamma(q+1)}\le N^6 N^{-\gamma(q+1)}\le \epsilon .
+\]
+Here $N\ge 32$, $a>1/N$ and $\epsilon\ge N^{-4}$ for the stated
+parameters. Each prefix uses one aligned constant for all $x\in C$.
+
+\paragraph{Computing the next portfolio.}
+Append exactly the data observed after the frozen prefix. Use the
+value-and-gradient ellipsoid method on $C$ with this surrogate
+$\widehat P_{m+j}$. Membership in the extra ellipsoid admits an
+explicit separating cut from the gradient of $|x-z|_H^2$.
+It suffices to find $x\in C$ with
+$\widehat P_{m+j}(x)\le\widehat P_{m+j}(v_{m+j})+\epsilon$.
+The true minimizer belongs to $D_{2a}$ and to the concentric half-radius
+ellipsoid. Its affine Euclidean ball of radius
+\[
+ \rho=\min\{a/2,\ R/(2N^{3/2}),\ \epsilon a/(2M)\}
+\]
+is contained in $C$ and has surrogate values within $\epsilon/2$ of the
+value at its center. The latter uses the bound $M/a$ on the gradient of
+the positive weighted surrogate on $D_a$. The volume proof above now
+gives $O(d^2\log N)$ cuts. There is no need to locate the unconstrained
+minimizer of the surrogate. Comparing the two potentials at $x$ and at
+$v_{m+j}$ gives $P_{m+j}(x)-P_{m+j}(v_{m+j})\le3\epsilon$.
+The stability argument above adds at most $1/(T+1)$ in next-round loss.
+
+\paragraph{Worst-round scheduling.}
+For predictions based on fewer than $2B$ observations, use the
+full-history ellipsoid directly at tolerance $\epsilon$. For each
+$m=B,2B,\ldots$, begin preparation as soon as the first $m$ rows
+have been observed. It uses at most
+$(m+1)d^{O(1+1/\gamma)}\operatorname{polylog} N$ elementary operations:
+first find $z$ by scans of the frozen prefix, then form $H$ by one scan
+and compute leverages and the positive reduction by another. The
+streaming elimination has only polynomial cost per insertion in its
+$d^{O(1+1/\gamma)}$ feature dimension. The prefix is an index into
+an append-only array, so freezing it needs no copy. Pause and resume
+this computation, budgeting a ceiling of its worst-case work divided by
+$B$ on each of the next $B$ rounds. At prefix lengths in
+$[m+B,m+2B)$ the completed model is available, and every later row
+since $m$ is still present in the array. Only one preparation job
+needs the budget at a time. A final partial job can be omitted.
+Even the first prediction has polynomial cost in $d,\log N$.
+
+The model used for a prediction has at most
+$d+nR^2/\theta^2+\binom{d+q+2}{q+2}+2B$ rows. Because $d\le T$,
+$N=O(T)$ and $R=O(dB)$. Combining the prediction and preparation
+costs yields
+\[
+ d^{O(1+1/\gamma)}\operatorname{polylog} N
+ \left(T/B+B^2T^{2\gamma}\right).
+\]
+The choice of $B$ proves Theorem~\ref{thm:block-acceleration}. Its
+memory includes the $O(Td)$ original data. The case $d>T$ uses the
+uniform portfolio as before. This argument reduces the exponent of $T$
+in worst-round time and leaves the polylogarithmic target open.

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+main.aux
+main.log
+main.out
+main.pdf
+formal/.lake/
+unrestricted.aux
+unrestricted.log
+unrestricted.out

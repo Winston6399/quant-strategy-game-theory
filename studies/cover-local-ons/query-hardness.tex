@@ -1,0 +1,103 @@
+\subsection{A conditional time barrier for arbitrary gradient queries}
+\label{sec:ov-query}
+Consider a data structure that stores the entire history and indexes it
+for fast gradient queries. After seeing $T$ returns, the oracle accepts an arbitrary
+rational $w\in D_a$ and returns a vector $\widehat g$ satisfying
+\begin{equation}
+   \inf_{\gamma\in\mathbb R}
+   \|\operatorname{diag}(w)(\widehat g-\nabla P(w)-\gamma\mathbf1)\|_2
+   \le 1 . \label{eq:ov-oracle}
+\end{equation}
+Here $P$ is the \emph{full} VB potential, including its data Hessian,
+log-determinant and coordinate barrier. The common shift is immaterial
+for tangent directions. The error criterion is absolute in these scaled
+coordinates. It does not demand an inverse-polynomial error.
+
+\begin{theorem}\label{thm:ov-query}
+Assume the Orthogonal Vectors Conjecture (OVC) in the word-RAM model
+\cite{ov}. For every fixed $0<\zeta<1$, no deterministic data structure
+can have both $T\,\operatorname{poly}(d,\log(1+T))$ preprocessing time
+and $T^{1-\zeta}\operatorname{poly}(d,\log(1+T))$ time per query
+for \eqref{eq:ov-oracle} on all inputs.
+The claim allows any storage the preprocessing can construct.
+It holds already for binary returns, and also for strictly positive
+rational returns. Inputs and query points in the reduction have
+$O(\log T)$ bits per coordinate. The returned coordinates are fixed-point
+or rational values of bit length polynomial in $d,\log(1+T)$; ordinary
+$O(\log T)$-bit word operations are counted.
+\end{theorem}
+\begin{proof}
+In bichromatic OV the input consists of two lists of $N$ binary vectors
+in dimension $d=\lceil c\log N\rceil$. We ask whether any cross pair has
+zero inner product. OVC says that for every fixed $\delta>0$ there is a
+constant $c$ precluding $O(N^{2-\delta})$ time. The one-list formulation
+in \cite{ov} reduces to this version using $O(\log N)$ partitions by a
+bit of the input index: every distinct pair is separated by one partition.
+Nonempty shorter lists may be padded by repetitions. A zero vector in
+either nonempty list gives an immediate affirmative answer.
+
+Set $K=1000d$, insert $K$ copies of every row of the first list, and
+use $T=NK$ and $a=8/(T+23d-7)$ as in the algorithm. For a vector from
+the second list, let $B$ be its nonempty support, $s=|B|$ and $h=d-s$.
+Define an affine path and its tangent by
+\[
+ w_i(x)=
+ \begin{cases}
+    (1-hx)/s & i\in B,\\
+    x & i\notin B,
+ \end{cases}
+ \qquad v=w'(x),\qquad \mathbf1^\top v=0 .
+\]
+For sufficiently large $N$ and $x\in[a,2a]$, $hx\le1/2$, hence
+$w(x)\in D_a$ and $\max_i |xv_i|/w_i(x)\le1$. For a differentiable
+function $F$ of the portfolio write
+\[
+ E(F)=a\,v^\top\bigl[\nabla F(w(2a))-\nabla F(w(a))\bigr].
+\]
+For a data row $r$ orthogonal to the query vector, its gain equals
+$|\operatorname{supp}r|x$ along the path. Its negative log has
+$E(f_r)=1/2$. For any intersecting row the gain is at least $1/(2d)$
+and has slope of magnitude at most $d$. Thus the second derivative of
+the negative log along the path is in $[0,4d^4]$, and
+$0\le E(f_r)\le 4d^4a^2$. For the cumulative data loss, a negative
+instance at this query gives $E\le 4Td^4a^2=o(1)$, whereas an
+orthogonal partner gives $E\ge K/2$.
+
+The non-data terms and the oracle error have bounded influence on this
+statistic. Along this path every nonnegative row, including a barrier
+row, satisfies $|x r^\top v|/(r^\top w(x))\le1$. Hence
+$|x\,d[-\lambda\sum_i\log w_i(x)]/dx|\le\lambda d$.
+The derivative of $(\mu/2)\log\det H$ equals
+$-\mu\sum_j^+ \ell_j(r_j^\top v)/(r_j^\top w)$ where
+$\ell_j=\alpha_j h_j^\top H^{-1}h_j\ge0$ and
+$\sum_j^+\ell_j=d-1$. This follows by taking the trace against
+$H^{-1}$ in the directional derivative of $H$. Thus the absolute
+scaled derivative for this term is at most $\mu(d-1)$. At each query
+\eqref{eq:ov-oracle} bounds the error in $xv^\top \widehat g$ by
+$\|\operatorname{diag}(w)^{-1}xv\|_2\le\sqrt d$, since $v^\top\mathbf1=0$.
+Passing from a scaled derivative to its difference $E$ costs a factor
+$1+1/2$. Consequently the two oracle replies yield a statistic
+whose distance from the data statistic is at most
+\[
+  \tfrac32\bigl(\lambda d+\mu(d-1)+\sqrt d\bigr)\le36d .
+\]
+The threshold $K/4$ separates the two cases for all sufficiently
+large $N$.
+
+For strictly positive returns replace each binary row $r$ with
+$a^2\mathbf1+(1-a^2)r$. Intersecting gains can only increase and
+absolute slopes can only decrease. For a disjoint row of support size
+$u\ge1$, $E(f_r)=a^2/[(a+e)(2a+e)]$ with
+$e=a^2/[(1-a^2)u]$. This tends to $1/2$ uniformly over disjoint rows,
+so the same threshold applies. All constructed numbers have the
+claimed rational encoding size. Each output statistic uses only a
+polynomial in $d,\log T$ number of word operations even if rational
+denominators are combined explicitly. Repeating over the $N$ queries
+would solve OV in $N^{2-\zeta}\operatorname{polylog}N$ time, contradicting
+OVC (take $\delta=\zeta/2$). Small $N$ can be handled directly.
+\end{proof}
+The reduction requests gradients at externally chosen portfolios and
+counts finite-word operations. It does not apply to an algorithm that
+only predicts the next portfolio from its actual history. In particular,
+it leaves open a gradient procedure restricted to points reached by a
+specific online trajectory.

@@ -1,0 +1,150 @@
+\section{A dyadic cover for a fixed number of assets}\label{sec:charts}
+
+This construction handles arbitrary nonnegative, nonzero return vectors.
+Van Erven et al.\ used sets on which every portfolio's gain is within a
+factor of two of every other's to bound the local norms of a single FTRL
+trajectory \cite[Sec.~2.4]{vanerven}. We use that covering idea to run
+a separate online Newton step (ONS) \cite{hazan} on each set and combine
+the strategies in proportion to their wealth. The number of sets enters
+the regret bound through its logarithm.
+
+\subsection{Portfolios and updates}
+Assume $2\le d\le T$, and let $K=\lceil\log_2(T+d)\rceil$.
+For $k\in\{1,\ldots,K\}^d$, write $a_i=2^{-k_i}$ and define
+\[
+ Z_a=\{z\in[1,2]^d:a^\top z=1\},\qquad
+ x(z)=\operatorname{diag}(a)z .
+\]
+Keep every $a$ with $\sum_i a_i\le 1\le 2\sum_i a_i$, the necessary and
+sufficient condition for $Z_a$ to be nonempty. Call the resulting number
+of sets $N$. The sets may overlap on their faces.
+
+Independently on each $Z_a$, initialize
+$z_1=\mathbf{1}/\sum_i a_i$ and $A_0=I_d$.
+Use portfolio $x(z_t)$ on round $t$. Given return vector $r_t$, set
+$b_t=\operatorname{diag}(a)r_t$ and update
+\[
+ g_t=-\frac{b_t}{b_t^\top z_t},\qquad
+ A_t=A_{t-1}+g_tg_t^\top,\qquad
+ z_{t+1}=\Pi_{Z_a}^{A_t}(z_t-4A_t^{-1}g_t),
+\]
+where $\Pi_C^A$ is projection onto $C$ in the norm
+$\|v\|_A=(v^\top A v)^{1/2}$. The master allocates initial wealth $1/N$
+to each strategy. Its portfolio on each round is the average of the
+strategies' portfolios weighted by their shares of current wealth.
+
+\begin{lemma}\label{lem:charts-local}
+On each $Z_a$, the cumulative regret against any $v\in Z_a$ is at most
+$d/8+2d\log(1+T/d)$.
+\end{lemma}
+\begin{proof}
+The local loss is $f_t(z)=-\log(b_t^\top z)$.
+All coordinates of $z_t$ and $v$ lie in $[1,2]$, so
+$1+s_t=b_t^\top v/(b_t^\top z_t)\in[1/2,2]$ for
+$s_t=g_t^\top(z_t-v)$. On this interval the second derivative of the
+logarithm is at most $-1/4$. Taylor's theorem yields
+$f_t(z_t)-f_t(v)=\log(1+s_t)\le s_t-s_t^2/8$.
+The projection inequality gives
+\[
+ s_t\le
+ \frac{\|z_t-v\|_{A_t}^2-\|z_{t+1}-v\|_{A_t}^2}{8}
+ +2g_t^\top A_t^{-1}g_t .
+\]
+Since $\|z_t-v\|_{A_t}^2=\|z_t-v\|_{A_{t-1}}^2+s_t^2$,
+the squared norms telescope after subtracting $s_t^2/8$.
+The initial squared distance is at most $d$.
+Writing $h_t=g_t^\top A_{t-1}^{-1}g_t$, the rank-one inverse
+and determinant identities give
+\[
+ g_t^\top A_t^{-1}g_t=\frac{h_t}{1+h_t}
+ \le \log(1+h_t)=\log\det A_t-\log\det A_{t-1}.
+\]
+Finally, $\|g_t\|_2\le\|g_t\|_1\le1$ because $z_t\ge\mathbf{1}$
+coordinatewise. Thus $\operatorname{tr}(A_T)\le d+T$, and the
+arithmetic--geometric mean inequality on its eigenvalues gives
+$\log\det A_T\le d\log(1+T/d)$.
+\end{proof}
+
+\begin{proposition}\label{prop:charts-global}
+For $2\le d\le T$, the master has regret at most
+\[
+ T\log(1+d/T)+\log N+d/8+2d\log(1+T/d).
+\]
+In particular, its regret is $O(d\log(1+T))$ with an absolute constant.
+\end{proposition}
+\begin{proof}
+For any simplex comparator $u$, smooth it to
+$u'=(Tu+\mathbf{1})/(T+d)$. Its gain on every round is at least
+$T/(T+d)$ times that of $u$. Every coordinate of $u'$ lies in
+$[2^{-K},1]$, so there is some $a$ and $v\in Z_a$ with $u'=x(v)$.
+The final wealth of the master equals the arithmetic mean of the final
+wealths of the local strategies started with unit wealth. Hence its
+log wealth is at least the log wealth of this particular strategy minus
+$\log N$. Apply Lemma~\ref{lem:charts-local}. The order bound follows
+from $T\log(1+d/T)\le d$ and $N\le K^d$.
+\end{proof}
+
+When $d=1$ there is only one portfolio. When $d>T$, the uniform
+portfolio has regret at most $T\log d$, since its gain is at least
+$1/d$ times the largest asset return. In this regime,
+$T\log d=T\log T+T\log(d/T)\le d\log(1+T)+d$.
+
+\subsection{Cost and its dependence on dimension}
+To list the sets, choose the first index at which $k_i$ attains its
+minimum. Feasibility implies $\max_i a_i\ge1/(2d)$, so this index has
+at most $1+\lfloor\log_2 d\rfloor$ possible levels. Enumerating the
+remaining $d-1$ levels and checking feasibility gives
+\[
+ N\le d(1+\lfloor\log_2 d\rfloor)K^{d-1}.
+\]
+The enumeration costs $O(d^2(1+\log d)K^{d-1})$ arithmetic operations.
+In the reference implementation a projection is computed by testing
+whether each coordinate is free, at its lower bound, or at its upper
+bound. Each such face requires at most one $O(d^3)$ equality-constrained
+quadratic minimization. Choosing the best feasible candidate gives the
+global minimizer because the optimum is in the relative interior of
+some face. Thus each round takes $O(N3^d d^3)$ operations and the stored
+state uses $O(Nd^2)$ numbers. In two dimensions the equality constraint
+leaves one scalar and the projection clips its unconstrained optimum to
+an interval. The resulting per-round cost is $O(\log(1+T))$ for $d=2$.
+
+The explicit list itself can grow too quickly for a joint polynomial
+bound. Set $a_1=1/2$ and let every remaining level range independently
+from $k_0=\lceil\log_2(2(d-1))\rceil$ to $K$. Then
+$1/2\le\sum_i a_i\le1$, and hence $N\ge (K-k_0+1)^{d-1}$ whenever
+$K\ge k_0$. For example, taking $T=2^{2d}$ gives superpolynomial growth
+in $d+\log T$. This counting bound applies to this explicit enumeration.
+
+\subsection{Two-asset examples}
+Table~\ref{tab:charts-runs} reports the output of
+\texttt{benchmark\_charts.py} using natural logarithms and binary64
+arithmetic. The offline comparator maximizes
+$\sum_t\log(p r_{t,1}+(1-p)r_{t,2})$ on $[0,1]$. The script checks
+endpoint derivatives and bisects the monotone interior derivative until
+it vanishes numerically or the bracket reaches floating-point resolution.
+
+\begin{table}[htbp]
+\centering
+\caption{Observed signed regret and the number of local strategies.
+A negative entry means that the adaptive portfolio earned more than
+the best fixed portfolio on that sequence.}
+\label{tab:charts-runs}
+\begin{tabular}{rrrrrr}
+\toprule
+$T$ & Sets & One-hot & Dense & Extreme & Switch\\
+\midrule
+  64 & 14 &  5.094 & 1.118 & 3.981 &   $-8.870$\\
+ 256 & 18 &  7.562 & 1.605 & 5.831 &  $-43.156$\\
+1024 & 22 & 10.255 & 2.735 & 6.315 & $-182.026$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The one-hot sequence assigns all return to asset two once every four
+rounds and to asset one on the other rounds. The dense sequence draws
+the returns independently and uniformly from $[0.3,2]$ and $[0.2,1.7]$.
+The extreme sequence assigns returns $(10^{-12},1)$ with probability
+$2/5$ and $(1,10^{-12})$ otherwise. The script resets a pseudorandom
+generator to seed 20261124 at each horizon and generates the dense
+sequence before the extreme sequence. The switch sequence uses
+$(1,0.05)$ in the first half and $(0.05,1)$ in the second half.

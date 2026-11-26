@@ -1,0 +1,151 @@
+\section{Dense returns with a few small coordinates}
+\label{sec:crash-charts}
+Another fast algorithm handles a market in which every asset can have a
+positive return, and the rows can have full rank. Its structural assumption
+concerns only the lower tail of each normalized row. It also gives an
+observable bound outside this class.
+
+\begin{theorem}\label{thm:crash}
+Fix $0<\beta\le1$ and a nonnegative integer $k$. Normalize each row to
+maximum one. There is an online algorithm with worst-round time and
+memory polynomial in $d,\log(1+T)$ for fixed $k,\beta$.
+If each row has at most $k$ entries below $\beta$, it has regret
+$O_{k,\beta}(d\log(1+T))$. On arbitrary rows, its regret is at most
+the same bound plus
+\[
+ E_T=\sum_{t=1}^T\log\frac{\widehat r_t^\top w_t}{r_t^\top w_t}.
+\]
+Here $\widehat r_t$ leaves the $k$ smallest entries of $r_t$ unchanged
+and raises each of the other entries to at least $\beta$, using a fixed
+rule for ties. Taking $k\le d-1$ entails no loss of generality.
+For $d\le T$ and $h=1/(T+d)$, one has
+\[
+ 0\le E_T\le \sum_t\min\big\{\log(2/h),\,
+                  [\log(\beta/r_{t,(k+1)})]_+\big\},
+\]
+where $r_{t,(k+1)}$ is the $(k+1)$st smallest entry, and the second
+bound in the minimum is infinite at zero.
+\end{theorem}
+
+For the proof take $2\le d\le T$. For $d=1$ or $d>T$ use the
+uniform portfolio as before. Write $K=\lceil\log_2(T+d)\rceil$ and
+let $\mathcal L=\{2^{-j}:1\le j\le K\}$. A chart specifies a set
+$H$ of $k$ head assets, lower bin endpoints $l_i\in\mathcal L$ for
+$i\in H$, and a bin endpoint $b\in\mathcal L$ for the remaining
+mass $\tau(w)=\sum_{j\notin H} w_j$. Its inner polytope consists of
+simplex points with
+\[
+ w_j\ge h,\quad l_i\le w_i\le2l_i,\quad b\le\tau(w)\le2b,\quad
+ w_j\le w_i\quad(i\in H,\ j\notin H),
+\]
+where the floor applies to every coordinate. The smeared comparator
+$u'=(Tu+\mathbf1)/(T+d)$ always lies in an inner polytope: take any
+$k$ largest coordinates as heads and choose bins containing their masses
+and the remaining mass.
+
+Discard empty inner polytopes. An explicit feasibility check uses
+$p=d-k$ and
+\[
+ \tau_*=\max\{b,ph,1-2\textstyle\sum_{i\in H} l_i\},\qquad
+ L_i=\max(h,l_i,\tau_*/p).
+\]
+The inner polytope is feasible exactly when $\tau_*\le2b$,
+$L_i\le2l_i$ for each $i$, and $\sum_i L_i\le1-\tau_*$.
+Indeed any feasible point has tail mass at least $\tau_*$, and each
+head exceeds the mean of its tail coordinates. Conversely, set the
+tail coordinates equal to $\tau_*/p$ and distribute the head mass
+$1-\tau_*$ over the intervals $[L_i,2l_i]$. If $k=0$, this gives
+$\tau_*=1$ and the uniform witness in the feasible tail bin.
+
+On each retained chart, allow the learner to play in an outer polytope.
+Use a floor $h/2$, enlarge both ends of every head and tail bin by
+$h/8$, and allow $w_j\le w_i+h/8$ for the ordering inequalities.
+An affine Euclidean ball of radius $r_0=h/(16\sqrt d)$ around the
+inner witness is feasible. Indeed each linear form used by the constraints
+has norm at most $\sqrt d$ (including head--tail differences for $d\ge2$).
+The number $N_c$ of these charts is at most
+$\binom dk K^{k+1}$.
+
+\paragraph{Bounded gain ratio on a chart.}
+Consider a row $r$ with at most $k$ weak entries, where weak means
+strictly below $\beta$. Each weak tail asset can be paired with a
+distinct nonweak head asset because there are $k$ heads. In the outer
+polytope the tail asset weighs at most $5/4$ times its paired head
+(use the floor $h/2$). Consequently $\tau(w)$ is at most $5/4$ times
+the total weight of nonweak assets. Thus
+$r^\top w\ge(4\beta/5)\tau(w)$. Every head mass and the total tail
+mass vary by at most a factor of three within their respective relaxed
+bins, since $2^{-K}\ge h/2$. For any $u,w$ in the same chart,
+\[
+ r^\top u
+ \le3\sum_{i\in H}r_iw_i +3\tau(w)
+ \le C\,r^\top w,\qquad C=3+6/\beta .
+\]
+
+\paragraph{Local online Newton steps.}
+Start at the inner witness. Use an orthonormal basis of the tangent
+space for the following operations. On the surrogate row $\widehat r_t$,
+let $g_t$ be the tangent loss gradient at the local point $x_t$ and
+$A_t=I+\sum_{s\le t}g_sg_s^\top$. Project $x_t-CA_t^{-1}g_t$ onto
+the outer chart in the $A_t$ metric. With $s=g_t^\top(x_t-u')$ the
+surrogate gain ratio is $1+s\in[1/C,C]$. Integration of $v/(1+v)$
+between $0$ and $s$ gives $\log(1+s)\le s-s^2/(2C)$.
+If $p_t$ denotes the exact projection, its variational inequality gives
+\[
+ s\le\frac{\|x_t-u'\|_{A_t}^2-\|p_t-u'\|_{A_t}^2}{2C}
+       +\frac C2\,g_t^\top A_t^{-1}g_t .
+\]
+The square $s^2$ cancels the rank-one increment of $A_t$.
+
+For an approximate projection minimize the quadratic
+$Q(y)=\tfrac12\|y-x_t\|_{A_t}^2+Cg_t^\top(y-x_t)$ over the chart to
+additive error $\delta=[64(T+1)^2\Lambda]^{-1}$, where
+$\Lambda=1+4T/h^2$ bounds $\lambda_{\max}(A_t)$ by $\|g_t\|\le2/h$.
+Its returned feasible point has $A_t$-distance at most $\sqrt{2\delta}$
+from $p_t$ by the projection inequality. Replacing $p_t$ in the displayed
+bound costs at most $2\sqrt{\Lambda\delta}/C$ per round by the
+difference-of-squares identity and Euclidean simplex diameter $\sqrt2$.
+These errors sum to less than one. Telescoping the squared norms and
+using the determinant lemma as in the dyadic ONS construction gives
+local regret at most $1+1/C+(C/2)d\log(1+4T/(dh^2))$.
+
+Such a projection costs polynomially many real-arithmetic operations.
+The gradient of $Q$ on the simplex has norm at most
+$G=2\Lambda+2C/h$. Put $\xi=\delta/(4(1+G))$.
+The convex combination of $p_t$ and the inner witness with weight
+$\xi$ on that witness is the center of a feasible affine ball of radius
+$\xi r_0$. Every point therein is within $3\xi$ of $p_t$, hence has
+suboptimality less than $\delta$. Central cuts from violated linear
+inequalities or the objective gradient, starting with a unit ball about
+the uniform point, must find a feasible $\delta$-minimizer in
+$O(d^2\log(1/(\xi r_0)))$ queries by the volume argument. Use interval
+clipping in one tangent dimension. Enumeration and all per-chart costs
+are polynomial in the displayed parameters for fixed $k,\beta$.
+
+\paragraph{Playing on the original rows.}
+Mix the experts according to their wealth on the surrogate history.
+Play this same convex combination of portfolios on the original market.
+Surrogate wealth mixing charges $\log N_c$ to compete with a chart,
+and smoothing $u$ to $u'$ costs at most $T\log(1+d/T)$.
+The original comparator earns at most its surrogate wealth. The actual
+learner's log wealth is precisely its surrogate log wealth minus $E_T$.
+This proves the theorem. The bound using $r_{t,(k+1)}$ follows from
+coordinatewise domination, and the floor bound follows from
+$r_t^\top w_t\ge h/2$, $\widehat r_t^\top w_t\le1$.
+The Python reference reports both wealths and the observed $E_T$.
+
+For example, $d$ dense rows with $(t,i)$ entry $a_i$ for $t\ne i$
+and $\eta a_i$ for $t=i$, with distinct $a_i\in[1/2,1]$ and
+$0<\eta<1$, have rank $d$. Before row normalization this matrix is
+$(\mathbf1\mathbf1^\top-(1-\eta)I)\operatorname{diag}(a_i)$,
+which is invertible for $d\ge2$. After normalization only the
+diagonal can fall below $1/2$. Its smallest return can approach zero.
+The theorem also allows all the nonweak entries to vary arbitrarily
+in $[1/2,1]$ from round to round.
+
+A real-market wealth mixture over dyadic thresholds down to $1/(T+d)$
+charges only the logarithm of their number in regret over the best such
+threshold; each strategy continues to use its own surrogate history.
+Mixing this algorithm with BISONS \cite{bisons}, using their actual
+wealths and equal initial shares, also caps regret at the smaller
+of the two guarantees plus $\log 2$, with polynomial worst-round cost.

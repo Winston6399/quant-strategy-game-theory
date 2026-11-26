@@ -1,0 +1,210 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[a4paper,margin=29mm]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
+\hypersetup{pdftitle={A shape characterization of completely monotone price impact}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\tr}{^{\mathsf T}}
+\title{A shape characterization of completely monotone price impact}
+% Responsible human author(s) to be entered after review.
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Which stationary price-impact kernels force optimal trades to be convex in time, together with their successive even differences? On an equidistant grid, we characterize the kernels with this property at every horizon and inventory-risk penalty. They are precisely the moment sequences of positive measures on the unit interval. Optimal trades then admit a positive mixture representation in geometric profiles decaying from the two ends. Conversely, large inventory penalties recover kernel differences from interior trades. We obtain a continuous-time counterpart for kernels integrable on each finite horizon, including singular kernels and positive instantaneous cost. For every finite order of kernel monotonicity, we construct a nonconvex optimal schedule in each setting. When instantaneous cost vanishes and the completely monotone kernel is bounded and nonconstant, endpoint block trades occur exactly when the initial slope is finite.
+\end{abstract}
+
+\section{The execution problem}
+Consider a buy order of size \(Q>0\), with signed child orders \(q_0,\ldots,q_N\) at \(N+1\) equally spaced dates. The stationary impact kernel \(b=(b_n)_{n\ge0}\) gives a Toeplitz cost matrix \(B_{ij}=b_{|i-j|}\). Throughout the discrete characterization we assume \(B\) is positive semidefinite at every size. This admits singular matrices and imposes \(|b_n|\le b_0\). The remaining quantity after trade \(i\) is \(X_i=\sum_{j>i}q_j\). For \(k>0\) let \(q^{N,k}\) minimize
+\begin{equation}
+ \frac12 q\tr Bq+\frac{k}{2}\sum_{i=0}^{N-1}X_i^2
+ =\frac12 q\tr(B+kS)q,\quad
+ S_{ij}=\min(i,j),\quad \one\tr q=Q .                 \label{eq:objective}
+\end{equation}
+The inventory term is strictly convex on the mass hyperplane. Hence a unique minimizer exists even when \(B\) is singular. For \(k=0\) we discuss limits and uniquely determined optima separately.
+
+Kuno \cite[p.~91]{kuno} conjectured convexity of the trades for single-exponential transient impact and for permanent impact. In his Gaussian CARA transient model the optimal strategy can be deterministic \cite[Theorem~1]{kuno}. Normalizing cost by the impact coefficient \(\lambda>0\) gives \(b_n=\mathbf1_{\{n=0\}}+a^n\), \(a=e^{-\rho}\), and \(k=R\sigma^2/\lambda\). Indeed, the trade pays its own impact in full, and the random part of its aggregate cost is \(\sum_i X_i\epsilon_{i+1}\). Kuno and Ohnishi \cite[Remark~3]{ko} studied the shape numerically. The question has quite different answers for different classes of impact kernels. Even the assumption that a kernel is decreasing, convex and positive definite allows a mid-program increase followed by a decrease.
+
+The distinction between trade sign and trade curvature has precedents. Alfonsi, Schied and Slynko \cite{ass} study sign preservation for convex decay kernels. Schied and Strehle \cite[Theorem~4, Examples~7--8]{ss} prove a continuous-time shape theorem without inventory risk and exhibit failure of convexity for a capped linear kernel. Their completely monotone case gives a symmetric minimizer with nonnegative even Taylor coefficients. For finite exponential mixtures the authors give an expansion in paired exponentials. Abi Jaber and Neuman \cite{an} treat inventory penalties, transient propagators and signals by solving integral equations. Here the objective is time homogeneous and has no signal. We use the family of optimizers over horizons and risk preferences to characterize the kernel itself. In continuous time we allow nonzero inventory risk, for which time reversal generally changes the cost. A Laplace transform with positive weights describes the asymmetric optimal rate.
+
+Two issues in that literature concern economic decisions visible on an execution schedule. Can finitely many restrictions on impact decay guarantee convex trade sizes \cite[Remark~5]{ss}? A five-trade construction and a continuous integral-operator expansion give negative answers at every finite order. Does bounded impact with infinite initial recovery speed induce a block at the opening or closing time when instantaneous cost vanishes \cite[Remark~6]{ss}? Within the nonconstant completely monotone class we prove absolute continuity in this case, including with inventory risk. When the initial slope is finite, both blocks are present.
+
+Write \(\Delta f_j=f_{j+1}-f_j\). An even forward difference \(\Delta^{2m}f_j\) is the centred difference at \(j+m\). A sequence is completely monotone if \((-1)^d\Delta^d b_n\ge0\) for all \(n,d\ge0\). The Hausdorff moment theorem identifies these sequences with the moments of finite positive measures on \([0,1]\) \cite{lp}. The atom at zero gives an instantaneous cost. The atom at one gives a constant contribution at fixed mass.
+
+\section{A characterization on the grid}
+\begin{theorem}\label{thm:char}
+For a real sequence \(b\) with positive semidefinite Toeplitz matrices of every size, the following are equivalent.
+\begin{enumerate}
+\item There is a finite positive measure \(\mu\) on \([0,1]\) such that \(b_n=\int a^n\,\mu(da)\) for all \(n\ge0\), with \(0^0=1\).
+\item For each \(N\ge2,\ k>0\), there exist finite positive measures \(A,C\) on \([0,1]\), depending on \(N,k,Q\), such that
+\begin{equation}
+ q_i^{N,k}=\int r^i\,A(dr)+\int r^{N-i}\,C(dr),\qquad 0\le i\le N .  \label{eq:mixture}
+\end{equation}
+\item For each \(N\ge2\), there is an unbounded sequence of risk penalties along which every \(\Delta^{2m}q_i^{N,k}\) is nonnegative whenever \(m\ge1\) and \(i+2m\le N\).
+\end{enumerate}
+Under the first condition, the representation extends to \(k=0\) whenever the constrained impact minimum is unique. With a positive instantaneous cost and positive mass of decay rates in \(0<a<1\), all the even differences of positive order are strictly positive, including at \(k=0\).
+\end{theorem}
+
+The representation also gives \(q_i^2\le q_{i-1}q_{i+1}\). More generally, for integers \(d,j_1,\ldots,j_p\ge0\), the matrix \([q_{d+j_u+j_v}]_{u,v=1}^p\) is positive semidefinite whenever its indices lie on the grid. For \(0<r\le1\), each geometric term in \eqref{eq:mixture} gives a positive rank-one Gram matrix. Passage to \(r=0\) gives the endpoint cases. An even difference of \(r^i\) is \(r^i(1-r)^{2m}\), and the reflected terms have the same sign. These observations prove the implication \(2\Rightarrow3\).
+
+\subsection{Recovering kernel differences from high-risk trades}
+Let \(L\) be the path Laplacian on \(0,\ldots,N\), with end rows giving \(f_0-f_1\) and \(f_N-f_{N-1}\) and interior rows giving \(2f_j-f_{j-1}-f_{j+1}\). Direct column differencing gives \(LS=I-e_0\one\tr\). The stationarity equation \((B+kS)q=\nu\one\) implies
+\begin{equation}
+ (kI+LB)q=kQ e_0.                                           \label{eq:finite}
+\end{equation}
+For fixed \(N\), writing \(M=LB\) and expanding \((I+M/k)^{-1}\) at infinity gives \(q/Q=e_0-Me_0/k+O_N(k^{-2})\). For \(1\le j<N\), \(-(Me_0)_j=\Delta^2 b_{j-1}\). Thus for every \(n,m\ge0\),
+\begin{equation}
+ \lim_{k\to\infty}\frac{k}{Q}\Delta^{2m}q_{n+1}^{N,k}
+       =\Delta^{2m+2}b_n,\qquad N\ge n+2m+2 .                \label{eq:recover}
+\end{equation}
+In particular condition 3 forces \(\Delta^{2p}b_n\ge0\) for \(p\ge2\). For each \(p\ge1\), \(\Delta^{2p+1}b_n\) is then nondecreasing in \(n\). A positive value would force \(\Delta^{2p}b_n\) to grow without bound, contradicting boundedness of \(b\). In particular \(\Delta^3 b\le0\), so \(\Delta^2 b\) is nonincreasing. A negative value of \(\Delta^2 b\) would make \(\Delta b\) unbounded below. Hence \(\Delta^2 b\ge0\), and the same argument gives \(\Delta b\le0\). Finally \(b_n\downarrow b_\infty\), where \(b_\infty=\lim_{N\to\infty}\one\tr B\one/(N+1)^2\ge0\) by Ces\`aro averaging. All Hausdorff inequalities hold, proving \(3\Rightarrow1\).
+
+There is also an inventory interpretation. Summing the expansion over indices \(j>i\), including the last one-sided row, yields \(kX_i/Q\to b_i-b_{i+1}\) for \(0\le i<N\). At a fixed horizon the high-risk family thus identifies every observed lag increment. A constant permanent component adds the same cost to every feasible trade list and cannot be identified this way.
+
+Equation~\eqref{eq:recover} gives a finite certificate when a kernel difference is negative. If \(\Delta^{2m+2}b_n=-\varepsilon<0\), choose \(N\ge n+2m+2\). Write \(D=\|LB\|_1\), the induced matrix one-norm. For \(k>D\) the Neumann series bounds \(\|k(q/Q-e_0)+Me_0\|_1\le D^2/(k-D)\). Since the largest absolute stencil coefficient is \(\binom{2m}{m}\), every
+\[
+ k>D+\binom{2m}{m}D^2/\varepsilon
+\]
+then witnesses \(\Delta^{2m}q_{n+1}^{N,k}<0\). The implication applies to positive-order trade differences by taking \(m\ge1\).
+
+\subsection{Positive geometric profiles from both endpoints}
+We prove \(1\Rightarrow2\) first for
+\begin{equation}
+ b_n=\eta\mathbf1_{\{n=0\}}+\sum_{j=1}^J\gamma_j a_j^n,\qquad
+ \eta>0,\quad \gamma_j>0,\quad 0<a_j<1,                    \label{eq:atoms}
+\end{equation}
+with distinct \(a_j\). Any constant component can be removed at fixed total mass. The empty sum is allowed. Since \(b\) decreases and is convex in the lag, every off-diagonal entry of \(LB\) is nonpositive. In an interior row it equals \(-\Delta^2 b_{|i-j|-1}\), and at the endpoints it is \(b_{|i-j|}-b_{|i-j|-1}\). The column sums vanish, and adjacent off-diagonal entries are strictly negative under \eqref{eq:atoms}. Therefore \(kI+LB\) has a strictly positive inverse. Indeed its transpose has row sums \(k\). At a negative minimum its action is strictly negative, and a zero minimum for a solution with nonnegative forcing propagates along the path unless that solution vanishes. Strict diagonal dominance gives invertibility. Equation~\eqref{eq:finite} now gives \(q_i>0\).
+
+Extend \(q\) by zero to \(\Z\), write \(w=b*q\) for convolution with the even extension \(b_{|n|}\), and set \(L_\infty f_i=2f_i-f_{i-1}-f_{i+1}\). Consider
+\[
+ Fq=kq+L_\infty w .
+\]
+On the infinite lattice the symbol of \(L_\infty\) is \(x=2-2\cos\theta\). Summing a geometric series gives the symbol of \(F\) as
+\begin{equation}
+ P(x)=k+\eta x+\sum_{j=1}^J \frac{c_jx}{x+s_j},
+ \qquad c_j=\gamma_j(1-a_j^2)/a_j,\quad s_j=(1-a_j)^2/a_j. \label{eq:symbol}
+\end{equation}
+This rational function is a complete Bernstein function, whose reciprocal is a Stieltjes function \cite[Theorem~7.3]{ssv}. Here the poles and their positive weights follow directly. The partial fraction expansion is
+\begin{equation}
+ \frac1{P(x)}=\sum_{\ell=0}^{J}\frac{d_\ell}{x+\lambda_\ell},
+ \qquad d_\ell=\frac1{P'(-\lambda_\ell)}>0 .                \label{eq:poles}
+\end{equation}
+In fact \(P'(x)=\eta+\sum_j c_js_j/(x+s_j)^2>0\) away from its poles. Each pole has negative residue, so each gap between poles contains one simple zero. There is one more zero to the left of all poles and another between the rightmost pole and zero. For \(J=0\) the only zero is \(-k/\eta\). All \(\lambda_\ell>0\). The decay at infinity rules out a polynomial part.
+
+For \(\lambda>0\), choose \(r\in(0,1)\) satisfying \(r+r^{-1}=2+\lambda\). The kernel of \((L_\infty+\lambda I)^{-1}\) is \(r^{|i|}/(r^{-1}-r)\), verified by substitution at zero and away from zero. Consequently \(F^{-1}\) is convolution with a positive combination of these kernels, one for each pole in \eqref{eq:poles}. For \(k>0\) the symbol is bounded below by \(k\) on the Fourier spectrum, which justifies applying this inverse in \(\ell^2(\Z)\).
+
+It remains to check the sign of the boundary contributions. A positive Green function alone does not settle this point because the exterior forcing is negative. Let \(e=0\) or \(N\) and put \(z_{j,e}=\gamma_j\sum_{i=0}^N a_j^{|e-i|}q_i\). The entries of \(f=Fq\) vanish in the open grid by \eqref{eq:finite}. Outside endpoint \(e\), at distance \(h\ge1\), the entry of \(f\) equals \(-v_e(h)\), where
+\begin{equation}
+ v_e(h)=\eta q_e\mathbf1_{\{h=1\}}
+     +\sum_{j=1}^J(1-a_j)^2 a_j^{h-1}z_{j,e} .              \label{eq:exterior}
+\end{equation}
+This follows by applying \(L_\infty\) to the geometric tails of \(w\) and to the zero extension of the instantaneous term. At endpoint \(e\), replacing the one-sided path row by the full row adds \(w_e-w_{\rm exterior\ neighbor}=\eta q_e+\sum_j(1-a_j)z_{j,e}=\sum_{h\ge1}v_e(h)\). Hence \(f_e=kQ\mathbf1_{\{e=0\}}+\sum_hv_e(h)\).
+
+When convolved with \(r^{|\cdot|}\), the positive charge at each endpoint and the negative charges beyond it combine, at each interior or endpoint index \(i\), into \(r^{|i-e|}\) times
+\begin{equation}
+ kQ\mathbf1_{\{e=0\}}+\sum_{h\ge1}v_e(h)(1-r^h).           \label{eq:paired}
+\end{equation}
+Every coefficient here is strictly positive for \eqref{eq:atoms}. Multiplying by \(d_\ell/(r^{-1}-r)\) and summing over the poles proves the representation. In particular it is the unequal source \(kQ\) at the initial endpoint that permits asymmetric schedules.
+
+\paragraph{Limits and strictness.}
+For fixed \(N\), the first \(N+1\) moments of any finite measure on \([0,1]\) coincide with those of a finite atomic measure. Indeed its normalized moment vector is in the convex hull of the compact moment curve, and finite-dimensional convex hulls of compact sets are compact. An atom at one can be dropped and an atom at zero combined with \(\eta\). If needed, add \(\varepsilon I\) and let \(\varepsilon\downarrow0\). For \(k>0\), strict convexity on the mass hyperplane gives continuous dependence of \(q\) on the matrix entries by inversion of the constrained system. The class in \eqref{eq:mixture} is closed since its positive measures have total masses bounded by \(q_0\) and \(q_N\) respectively, so weak compactness and continuity of each monomial give the limit. The same reasoning as \(k\downarrow0\) applies whenever the constrained minimum at zero is unique.
+
+For strictness when a positive instantaneous term is present, retain that term separately in the moment reduction. A measure charging \((0,1)\) has first moment strictly larger than its second, so at least one interior atom survives. At \(k>0\), \eqref{eq:paired} has positive coefficients at rates \(0<r<1\). As \(k\downarrow0\), the pole in the gap to the left of all the \(-s_j\) stays simple and strictly negative by the same interlacing argument. Its weight \(d_\ell\) and \(r\in(0,1)\) have positive limits. Also \(q(0)\ge0\) and \(\one\tr q(0)=Q\), hence \(z_{j,e}(0)>0\). Formula~\eqref{eq:paired} retains strictly positive weight for that rate at each end. All other contributions to each even difference are nonnegative, proving strictness.
+
+\input{continuum}
+\input{blocks}
+
+\section{Inventory risk and individual trade sizes}
+Convexity in trade time and monotonicity in the risk parameter are different restrictions. Kuno's Proposition~4 compares outstanding inventory across risk preferences \cite{kuno}. A broader class of kernels gives a sign for every derivative in the risk parameter.
+
+\begin{proposition}
+Suppose \(b\) is bounded, decreasing and convex in its lag, and satisfies the standing positive semidefiniteness assumption. For \(0\le i<N\), the remaining quantity \(X_i(k)\) is a completely monotone function of \(k>0\).
+\end{proposition}
+\begin{proof}
+Write \(x_j=\sum_{i=j}^{N}q_i\) for \(1\le j\le N\), with \(x_0=Q\), \(x_{N+1}=0\). Then \(q_i=x_i-x_{i+1}\), \(X_i=x_{i+1}\), and the interior first-order equations are
+\[
+ (D+kI)x=Qy,\quad y_j=b_{j-1}-b_j,\quad
+ D_{jj}=2(b_0-b_1),\quad D_{ij}=-\Delta^2 b_{|i-j|-1}\ (i\ne j).
+\]
+Here \(y\ge0\), and \(D\) is positive semidefinite by its construction as a congruence of \(B\). Its off-diagonals are nonpositive and its row sums are nonnegative since \(\sum_{d\ge1}\Delta^2 b_{d-1}=b_0-b_1\). The minimum principle gives \((D+kI)^{-1}\ge0\) entry by entry. Differentiating the resolvent gives
+\[
+ (-1)^p x^{(p)}(k)=Q\,p!\,(D+kI)^{-(p+1)}y\ge0,\qquad p\ge0 .
+\]
+\end{proof}
+
+Individual trade increments can change sign twice. In Kuno's single exponential with \(a=4/5,\ N=3,\ Q=1\), put \(t=300+125k\). The inventory equations after multiplication by 125 are
+\[
+ \begin{pmatrix}t&-130&-4\\-130&t&-130\\-4&-130&t\end{pmatrix}
+ \begin{pmatrix}x_1\\x_2\\x_3\end{pmatrix}
+ =\begin{pmatrix}150\\20\\16\end{pmatrix}.
+\]
+Cramer's rule gives the last increment as
+\[
+ q_3-q_2=2x_3-x_2=
+ \frac{12(t-465)(t-800)}{(t+4)(t^2-4t-33800)} .
+\]
+The denominator is positive for \(t\ge300\). The last trade exceeds the penultimate one for \(0\le k<33/25\), falls below it for \(33/25<k<4\), and exceeds it again for \(k>4\). At every one of these risks the schedule is strictly convex in time. With three trades the corresponding single-exponential formula is
+\[
+ q_0-2q_1+q_2=Q\frac{k+2a(1-a)}{k+6-4a+a^2}.
+\]
+For \(a=1/2,\ k=1,\ Q=1\), direct substitution gives \(q=(130,55,46)\tr/231\). The curvature is \(2/7\) and the final increment is \(-3/77\), contradicting the terminal inequality in Proposition~2 of \cite[p.~91]{kuno} as printed. Permanent impact yields \(b_n=(1+\alpha)\mathbf1_{\{n=0\}}+(1-\alpha)\) in Kuno's normalization, and hence \(\Delta^2 q_{i-1}=kq_i/(1+\alpha)\) in the interior, the discrete quadratic execution recurrence of \cite{ac}.
+
+\section{How little a finite hierarchy of kernel tests guarantees}
+Consider the finite-order relaxation \((-1)^j\Delta^j b_n\ge0\) for \(j\le M\). The theorem characterizes the full hierarchy of trade differences. Even the weaker policy prediction of ordinary convexity is vulnerable to kernels passing any fixed finite number of such tests.
+
+\begin{proposition}
+For each integer \(M\ge2\) there is a strictly positive, strictly decreasing, strictly convex impact kernel satisfying strict alternating difference inequalities through order \(M\), with positive instantaneous cost and positive definite Toeplitz matrices, whose optimal five-trade schedule has a negative second difference for some \(k>0\).
+\end{proposition}
+\begin{proof}
+Choose an integer \(d\ge M+2\). Start with \(b=(d,1,0,0,\ldots)\), the sum of \((d-2)\mathbf1_{\{n=0\}}\) and the tent \((2-n)_+\). The tent matrices are positive semidefinite since they are Gram matrices of adjacent pairs of unit vectors. At lag zero the order-\(j\) alternating difference of \(b\) is \(d-j\), at lag one it is 1, and at all subsequent lags it vanishes. At \(k=0,\ Q=1,\ N=4\), multiplication by the tridiagonal matrix \(B\) verifies that the optimal trades are proportional to
+\[
+ \big(d^2-d-1,\ d(d-2),\ (d-1)^2,\ d(d-2),\ d^2-d-1\big).
+\]
+Their sum before normalization is \(5d^2-8d-1\). The central curvature is \(-2/(5d^2-8d-1)\). Add \(\epsilon\,2^{-n}\) to the kernel and take both \(\epsilon\) and \(k\) strictly positive and sufficiently small. The constrained solution is continuous at the strictly positive definite base matrix. The curvature stays negative while every specified kernel inequality becomes strict.
+\end{proof}
+
+Four trades suffice for failure under ordinary nonincreasing convex decay. With \(Q=1\) and \(k=2\), the kernel \(b=(3,1,0,\ldots)\) gives trades \((17,4,4,3)/28\) and last curvature \(-1/28\). Three trades always give nonnegative curvature. For \(d=b_0-b_1>0\), \(v=b_1-b_2\in[0,d]\), the stationarity equations give \(Q(k+2v)/(k+3d-v)\) for the only second difference. This finite-grid obstruction complements the continuous capped-kernel example of \cite[Example~8]{ss}.
+
+\subsection{A continuous-time counterexample at every finite order}
+Schied and Strehle \cite[Remark~5, Figure~3]{ss} ask whether \(n\)-monotonicity suffices for convexity of the risk-neutral continuous-time minimizer, reporting numerical counterexamples for powers four and five of a truncated linear kernel. The same family gives an analytic answer at every finite order. Their definition of \(M\)-monotonicity requires \((-1)^j g^{(j)}\) to be nonnegative, nonincreasing and convex for \(0\le j\le M-2\).
+
+\begin{proposition}\label{prop:cont-finite}
+For every \(M\ge2\) there is an \(M\)-monotone continuous positive-type kernel whose optimal continuous-time rate with strictly positive instantaneous cost and zero inventory penalty fails midpoint convexity at three interior times.
+\end{proposition}
+\begin{proof}
+Use \([0,5]\), \(\eta=1\), and \(g(t)=\epsilon(1-t)_+^p\) with integer \(p\ge M+1\). The stated derivative signs follow directly. The even tent is the autocorrelation of an interval indicator, and its integer powers are positive definite in the kernel sense by the Schur product theorem. Write \(T\) for the integral operator with unscaled kernel \((1-|t-s|)_+^p\). Its sup-norm operator bound is \(C=2/(p+1)\). By stationarity the minimizing rate is a positive multiple of \(v=(I+\epsilon T)^{-1}\one\), since \(\langle\one,(I+\epsilon T)^{-1}\one\rangle>0\).
+
+Put \(D(s)=(1-s)_+^{p+1}/(p+1)\) for \(s\ge0\). The missing tails at the endpoints give \(T\one(t)=C-D(t)-D(5-t)\). Thus \(T\one=C\) on \((1,2)\), while on the same interval
+\begin{align*}
+ T^2\one(t)
+ &=C^2-\frac1{p+1}\int_{t-1}^1 (1-t+s)^p(1-s)^{p+1}\,ds\\
+ &=C^2-\frac{(p!)^2}{(2p+2)!}(2-t)^{2p+2}.
+\end{align*}
+Take the centred second difference with step \(1/4\) at \(3/2\). It vanishes on \(\one,T\one\) and is \(-\delta_p<0\) on \(T^2\one\) by strict convexity of the positive power. In the Neumann expansion \(v=\one-\epsilon T\one+\epsilon^2 T^2\one+\cdots\), the absolute contribution of all further terms to this difference is at most \(4\epsilon^3 C^3/(1-\epsilon C)\). Choosing
+\(\epsilon<\min\{1/(2C),\delta_p/(8C^3)\}\) proves the claim. The stencil uses the same three interior times for every \(M\).
+\end{proof}
+
+\paragraph{Scope and reproducibility.}
+The characterization uses all horizons and all even orders. It leaves open the classification obtained by requiring only the ordinary second difference at all horizons. A single observed schedule at one risk identifies neither the kernel nor the risk preference. The results concern deterministic homogeneous costs, quadratic inventory risk and a fixed target. Signals, participation caps and time-dependent liquidity change the optimization problem. The accompanying Python programs solve the constrained problems in exact rational arithmetic. The motivating three-trade benchmark was supplied by the project initiator. AI assistance contributed to the derivations, checking programs and manuscript.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{an} E. Abi Jaber and E. Neuman, Optimal liquidation with signals: the general propagator case, \emph{Mathematical Finance} 35 (2025), 841--866. \href{https://doi.org/10.1111/mafi.12465}{doi:10.1111/mafi.12465}.
+\bibitem{ass} A. Alfonsi, A. Schied and A. Slynko, Order book resilience, price manipulation, and the positive portfolio problem, \emph{SIAM Journal on Financial Mathematics} 3 (2012), 511--533. \href{https://doi.org/10.1137/110822098}{doi:10.1137/110822098}.
+\bibitem{ac} R. Almgren and N. Chriss, Optimal execution of portfolio transactions, \emph{Journal of Risk} 3(2) (2000/2001), 5--39. \href{https://doi.org/10.21314/JOR.2001.041}{doi:10.21314/JOR.2001.041}.
+\bibitem{gss} J. Gatheral, A. Schied and A. Slynko, Transient linear price impact and Fredholm integral equations, \emph{Mathematical Finance} 22 (2012), 445--474. \href{https://doi.org/10.1111/j.1467-9965.2011.00478.x}{doi:10.1111/j.1467-9965.2011.00478.x}.
+\bibitem{kuno} S. Kuno, The resilience effect for optimal execution problem, \emph{RIMS K\^oky\^uroku} 1912 (2014), 86--94. \href{https://www.kurims.kyoto-u.ac.jp/~kyodo/kokyuroku/contents/pdf/1912-12.pdf}{Kyoto University archive}.
+\bibitem{ko} S. Kuno and M. Ohnishi, Optimal execution in illiquid market with the absence of price manipulation, \emph{Journal of Mathematical Finance} 5 (2015), 1--14. \href{https://doi.org/10.4236/jmf.2015.51001}{doi:10.4236/jmf.2015.51001}.
+\bibitem{lp} J.-G. Liu and R. L. Pego, On generating functions of Hausdorff moment sequences, \emph{Transactions of the American Mathematical Society} 368 (2016), 8499--8518. \href{https://doi.org/10.1090/tran/6618}{doi:10.1090/tran/6618}.
+\bibitem{ss} A. Schied and E. Strehle, On the minimizers of energy forms with completely monotone kernel, \emph{Applied Mathematics \& Optimization} 83 (2021), 177--205. \href{https://doi.org/10.1007/s00245-018-9516-7}{doi:10.1007/s00245-018-9516-7}.
+\bibitem{ssv} R. L. Schilling, R. Song and Z. Vondra\v{c}ek, \emph{Bernstein Functions: Theory and Applications}, 2nd ed., De Gruyter (2012). \href{https://doi.org/10.1515/9783110269338}{doi:10.1515/9783110269338}.
+\end{thebibliography}
+\end{document}

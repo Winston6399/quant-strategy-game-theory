@@ -1,0 +1,16 @@
+﻿cohort,metric,pairs,batches,equal_batch_mean,positive_batches,batch_bootstrap_low,batch_bootstrap_high
+explored_2025_06,market_flex,5,1,-18.371105,0,,
+explored_2025_06,market_wait,5,1,-30.608543,0,,
+explored_2025_06,adjusted_flex_minus_fixed,5,1,7.165505,1,,
+explored_2025_06,adjusted_wait_minus_fixed,5,1,-5.009257,0,,
+explored_2025_06,adjusted_flex_minus_wait,5,1,12.174763,1,,
+other_batches,market_flex,340,19,6.075359,8,-10.0807,24.5609
+other_batches,market_wait,340,19,10.709897,8,-21.1823,46.7711
+other_batches,adjusted_flex_minus_fixed,340,19,13.462432,12,-4.0805,31.0668
+other_batches,adjusted_wait_minus_fixed,340,19,26.272327,13,-8.0588,59.4659
+other_batches,adjusted_flex_minus_wait,340,19,-12.809895,7,-35.8381,12.0968
+previously_seen_2025_12,market_flex,11,1,7.501065,1,,
+previously_seen_2025_12,market_wait,11,1,19.883422,1,,
+previously_seen_2025_12,adjusted_flex_minus_fixed,11,1,-12.867383,0,,
+previously_seen_2025_12,adjusted_wait_minus_fixed,11,1,-10.227687,0,,
+previously_seen_2025_12,adjusted_flex_minus_wait,11,1,-2.639696,0,,

@@ -1,0 +1,8 @@
+name = "cover_portfolio"
+defaultTargets = ["Portfolio", "MomentBarrier"]
+
+[[lean_lib]]
+name = "Portfolio"
+
+[[lean_lib]]
+name = "MomentBarrier"

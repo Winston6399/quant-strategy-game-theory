@@ -1,0 +1,213 @@
+\section{Continuous trading rates with inventory risk}\label{sec:continuum}
+
+Let \(\tau,Q,\eta>0\) and \(\kappa\geq0\). Suppose \(g\) is completely monotone on
+\((0,\infty)\) and \(\int_0^\tau g(t)\,dt<\infty\). Equivalently, we assume a
+positive Laplace representation \(g(t)=\int_{[0,\infty)}e^{-rt}\,\mu(dr)\)
+and this integral condition. For real \(y\in L^2(0,\tau)\) with
+\(\int_0^\tau y=Q\), set \(X_y(t)=\int_t^\tau y(s)\,ds\) and
+\begin{equation}\label{eq:cont-energy}
+ J_g(y)=\frac{\eta}{2}\int_0^\tau y(t)^2\,dt+
+ \frac12\int_0^\tau\!\int_0^\tau g(|t-s|)y(t)y(s)\,dt\,ds+
+ \frac{\kappa}{2}\int_0^\tau X_y(t)^2\,dt .
+\end{equation}
+These assumptions include \(g(t)=t^{-\alpha}\) for \(0<\alpha<1\).
+
+\begin{theorem}\label{thm:continuum}
+The unique minimizer of \eqref{eq:cont-energy} has a representative
+on \((0,\tau)\) of the form
+\begin{equation}\label{eq:cont-bilateral}
+ y(t)=\int_{\mathbb R}\exp\!\big(u(t-\tau/2)\big)\,\nu(du)
+\end{equation}
+for a nonzero finite positive measure \(\nu\), with the integral finite
+at every interior point. In particular, the rate is positive, analytic
+and log-convex, and \(y^{(2m)}(t)\geq0\) for every \(m\geq1\).
+\end{theorem}
+
+\begin{proof}
+Young's inequality bounds the operator norm of the integral kernel on
+\(L^2(0,\tau)\) by \(2\|g\|_{L^1(0,\tau)}\). Each exponential
+\(e^{-r|t-s|}\) is positive semidefinite (for \(r>0\) its Fourier
+transform on the line is \(2r/(r^2+\xi^2)\)). The constant kernel
+has the same property. Integration against \(\mu\) preserves
+nonnegativity, with Fubini justified by the preceding bound applied
+to \(|y|\). Thus \(J_g\) is coercive and \(\eta\)-strongly convex.
+The closed affine mass constraint gives a unique minimizer.
+
+First take \(g\) to be a finite positive sum of exponentials. Partition
+\([0,\tau]\) into \(N+1\) cells of width \(\delta=\tau/(N+1)\),
+with left ends \(t_i=i\delta\) for \(0\le i\le N\), and let
+\(q_i=\delta y_i\) be the mass of a step rate on cell \(i\).
+Sample the impact kernel at the left ends and replace the inventory
+integral by \(\delta\sum_{i=0}^N (\sum_{j>i}q_j)^2\).
+The discrete Hessian in trade masses has instantaneous coefficient
+\(\eta/\delta\), Toeplitz entries \(g(|i-j|\delta)\), and inventory
+entries \(\kappa\delta\min(i,j)\). The continuum inventory form has
+kernel \(\kappa\min(t,s)\) in the rates. Hence the two sampled kernels
+converge uniformly to their continuous counterparts. The error in
+the energy is \(o(1)\|y\|_2^2\), uniformly over step rates, since
+\(\|y\|_1^2\leq\tau\|y\|_2^2\).
+
+Denote the optimal step rate by \(Y_N\). Testing the discrete minimum
+with \(Q/\tau\) and using coercivity gives \(\sup_N\|Y_N\|_2<\infty\).
+The cell averages of the continuum minimizer \(y\) preserve mass
+and tend to \(y\) in \(L^2\). Comparison with those averages
+gives \(J_g(Y_N)\to J_g(y)\). On the feasible affine space,
+\(J_g(Y_N)-J_g(y)\geq\eta\|Y_N-y\|_2^2/2\), so this convergence is
+strong in \(L^2\).
+
+The finite-mixture representation in Theorem~\ref{thm:char} gives
+positive exponential interpolants \(f_N\) for \(y_i=q_i/\delta\)
+at the mesh points. Indeed a geometric term \(a^i\), \(0<a\leq1\),
+extends as \(e^{t\log(a)/\delta}\), and right-end terms use the opposite
+exponent. Terms concentrated at an outermost mesh point, if present,
+can be dropped when interpolating at \(t_1,\ldots,t_{N-1}\).
+On \([t_1,t_{N-1}]\), convexity of \(f_N^2\) bounds its integral by
+the trapezoidal sum of the squared mesh values, at most
+\(\|Y_N\|_2^2\). A nonnegative convex function with a uniform
+\(L^2\) bound is uniformly bounded on compact interior intervals:
+at \(t\) its value is bounded by its average over \([t-h,t+h]\)
+whenever that interval is included in its domain. The secant bounds
+on a slightly larger compact interval then bound its slopes.
+Consequently \(f_N-Y_N\to0\) uniformly on each compact interior
+interval. In particular \(f_N\to y\) in \(L^2_{\rm loc}\).
+
+We give the closure argument since the exponent scales as
+\(1/\delta\). Write \(t_0^*=\tau/2\) and absorb the midpoint value of
+each exponential into its positive weight, so that
+\(f_N(t)=\int e^{u(t-t_0^*)}\nu_N(du)\).
+For every \(0<h<\tau/2\), the compact bounds give, for large \(N\),
+\[
+ \int e^{h|u|}\nu_N(du)
+ \ \leq\ f_N(t_0^*-h)+f_N(t_0^*+h)\ \leq\ C_h .
+\]
+Thus the finite measures have bounded masses and are tight. Extract
+a weakly convergent subsequence. For \(|t-t_0^*|<h\) the exponential
+bound gives uniform integrability of \(e^{u(t-t_0^*)}\), so the
+transforms converge pointwise to the transform of the weak limit.
+By local \(L^2\) convergence this limit represents \(y\) almost
+everywhere. The argument also proves closure under local \(L^2\)
+convergence of positive bilateral Laplace transforms on the fixed
+open interval, using convexity to obtain the same compact bounds.
+
+Finally choose finite positive mixtures \(g_j\to g\) in
+\(L^1(0,\tau)\). To construct them, first restrict the Bernstein
+measure to \([0,j]\), letting \(j\) increase and using monotone
+convergence. The restricted measures are finite and can be replaced
+by finite atomic measures with uniformly small transform error
+on \([0,\tau]\), by uniform continuity of \(e^{-rt}\) on bounded
+rectangles. Young's inequality gives
+\(
+ |J_{g_j}(v)-J_g(v)|\leq
+ \|g_j-g\|_{L^1(0,\tau)}\|v\|_2^2 .
+\)
+Comparison with a constant rate bounds the minimizers in \(L^2\), and
+comparison with \(y\) and strong convexity give their strong
+convergence to \(y\). Closure proves \eqref{eq:cont-bilateral}
+also for \(g\). Since \(\int y=Q>0\), the representing measure is
+nonzero. Cauchy--Schwarz gives \(yy''\geq(y')^2\). Local exponential
+moments justify differentiation to every order, the convergent
+Taylor expansion, and nonnegativity of the integrals defining the
+even derivatives.
+\end{proof}
+
+\begin{theorem}[High-risk recovery and converse]\label{thm:cont-converse}
+Suppose \(g:(0,\infty)\to[0,\infty)\) is continuous, is bounded on
+\([1,\infty)\), and belongs to \(L^1(0,\tau)\) for every \(\tau>0\).
+Assume its integral kernel \(g(|t-s|)\) is positive semidefinite on
+\(L^2(0,\tau)\) for every \(\tau>0\). Fix a single \(\eta>0\) and
+\(Q>0\). On any fixed horizon \(\tau\), along any sequence
+\(\kappa_j\to\infty\), the signed minimizers \(y_j\) of
+\eqref{eq:cont-energy} satisfy
+\begin{equation}\label{eq:cont-recovery}
+       \kappa_j y_j \ \longrightarrow\ Qg''
+       \qquad\text{in distributions on }(0,\tau).
+\end{equation}
+Under the preceding assumptions the following are equivalent:
+\begin{enumerate}
+ \item \(g\) is completely monotone on \((0,\infty)\).
+ \item For each \(\tau>0\) there is a sequence \(\kappa_j\to\infty\)
+ such that each distributional
+ derivative \(D^{2m}y_j\) is nonnegative on \((0,\tau)\) for
+ every \(j\) and every integer \(m\geq1\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Existence and uniqueness again follow from coercivity and strict
+convexity. On a fixed horizon let \(X_j=X_{y_j}\). For
+\(0<\epsilon<\tau\) compare the minimum with the rate \(Q/\epsilon\)
+on \([0,\epsilon]\), extended by zero elsewhere. Its impact and
+instantaneous costs sum to a finite \(C_\epsilon\) independent of
+\(j\), and its inventory satisfies
+\(\int X^2=Q^2\epsilon/3\). The first two terms in the minimized
+energy are nonnegative, so
+\[
+       \frac{\kappa_j}{2}\int_0^\tau X_j^2
+       \leq C_\epsilon+\frac{\kappa_j Q^2\epsilon}{6}.
+\]
+Letting \(j\to\infty\), then \(\epsilon\downarrow0\), shows
+\(\int X_j^2\to0\). For \(h\in C^1[0,\tau]\), integration by parts gives
+\(\int_0^\tau h y_j=Qh(0)+\int_0^\tau h'X_j\to Qh(0)\).
+This estimate allows signed trades.
+
+Write \(G_\tau y(t)=\int_0^\tau g(|t-s|)y(s)\,ds\).
+Stationarity along all zero-mass \(L^2\) variations gives a constant
+\(\lambda_j\) with
+\[
+       \eta y_j+G_\tau y_j+
+       \kappa_j\int_0^\tau\min(\,\cdot\,,s)y_j(s)\,ds
+       =\lambda_j .
+\]
+The second distributional derivative of \(\min(t,s)\) in the
+interior equals \(-\delta_s\). Hence
+\(\kappa_j y_j=D^2(\eta y_j+G_\tau y_j)\) there.
+For a smooth test function \(\phi\) compactly supported in
+\((0,\tau)\), the function
+\(s\mapsto\int_0^\tau g(|t-s|)\phi(t)\,dt\) is \(C^1\) up to
+the endpoints. Extend \(\phi\) by zero, convolve with the integrable
+even kernel \(g(|u|){\bf 1}_{|u|<\tau}\), and put the derivative on
+the smooth factor. Testing the preceding integration-by-parts limit
+with this function and then with \(\phi\) gives
+\(G_\tau y_j\to Qg\) and \(y_j\to0\) in interior distributions.
+Differentiation proves \eqref{eq:cont-recovery}.
+
+This recovery admits a finite-risk bound. Set \(C=\eta+2\|g\|_{L^1(0,\tau)}\).
+The comparison rate gives
+\(\|X_j\|_2^2\le Q^2[C/(\kappa_j\epsilon)+\epsilon/3]\).
+When \(\sqrt{3C/\kappa_j}<\tau\), take this square root as \(\epsilon\).
+Using \(h=\eta\phi''+G_\tau\phi''\) in the integration-by-parts
+identity above gives, for \(\phi\in C_c^\infty(0,\tau)\),
+\[
+ \big|\langle\kappa_j y_j-Qg'',\phi\rangle\big|
+ \le C Q\sqrt{2}\big(C/(3\kappa_j)\big)^{1/4}\|\phi'''\|_2 .
+\]
+Here \(h'(s)=\eta\phi'''(s)+G_\tau\phi'''(s)\) with \(\phi\) extended
+by zero. The operator bound follows from Young's inequality as before.
+
+Theorem~\ref{thm:continuum} proves sufficiency of complete
+monotonicity for the stated shape at every risk level. Conversely,
+suppose the second condition holds. Applying \(D^{2m}\) to
+\eqref{eq:cont-recovery} for \(m\geq1\), the left-hand sides are
+positive distributions, so \(D^{2m+2}g\) is positive on
+\((0,\tau)\). This holds on the entire half-line because the horizon
+is arbitrary. Every positive distribution is a locally finite
+measure. Locally, a distribution whose \(n\)th derivative is
+a measure, \(n\geq2\), has a \(C^{n-2}\) representative since an \(n\)-fold
+primitive of the measure has this regularity, and the remaining
+term is a polynomial of degree at most \(n-1\). Applying this
+observation at arbitrarily high even orders and using continuity
+of \(g\) gives \(g\in C^\infty(0,\infty)\) and \(g^{(2m)}\geq0\)
+for \(m\geq2\).
+
+If \(g^{(2m+1)}(a)>0\) for some \(a>0\) and \(m\geq1\), then
+\(g^{(2m+2)}\geq0\) makes this odd derivative bounded below by
+that positive value on \([a,\infty)\). Repeated integration
+forces \(g\) to grow without bound, contradicting the tail
+hypothesis. In particular \(g'''\le0\), so \(g''\) is nonincreasing.
+A negative value of \(g''\) would force \(g\) to diverge to minus
+infinity by two integrations. Hence \(g''\ge0\), and boundedness on
+tails gives \(g'\le0\) by the same argument. Together
+with \(g\geq0\) these are exactly the complete monotonicity
+inequalities, or, by Bernstein's theorem, the positive Laplace
+representation used above.
+\end{proof}

@@ -1,0 +1,560 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\D}{\Delta_d}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\opt}{\operatorname*{arg\,min}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\title{Streaming Moment Compression for Online Portfolio Selection\\
+with Sparse or Low-Rank Returns}
+\author{}
+\date{Research draft \quad 24 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can an online investor match the best constant rebalanced portfolio up to
+$O(d\log(1+T))$ log wealth while spending only polynomial time in $d$ and
+$\log(1+T)$ each round? We obtain both guarantees when each return vector has
+at most a fixed number of nonzero coordinates, with arbitrary changes of
+support. The same conclusion holds for dense returns lying in an unknown
+linear subspace of fixed dimension. We approximate the volumetric follow-the-
+regularized-leader potential by retaining positive weighted representatives
+of the history. Local polynomial moments control both the log likelihood and
+its Hessian uniformly over a truncated simplex. The resulting bound adds at
+most one nat to the regret of exact volumetric FTRL. The computational bounds
+count real arithmetic operations. An interpolation example forces exact
+moment matching to retain exponentially many dense rows. On a
+separate dense instance, any deterministic synopsis giving uniformly
+accurate cumulative log losses requires at least $T$ bits. The joint
+regret and time question on unrestricted sequences remains open.
+\end{abstract}
+
+\section{The question and the results}
+Before observing a nonzero $r_t\in\R^d_+$, an investor chooses
+$w_t\in\D=\{w\ge0:\sum_iw_i=1\}$. Put $f_t(w)=-\log(r_t^\top w)$,
+with value $+\infty$ at zero. The regret is
+\[
+ R_T=\sum_{t=1}^T f_t(w_t)-\min_{u\in\D}\sum_{t=1}^T f_t(u).
+\]
+It is invariant under positive rescaling of each row separately. We take
+$\max_i r_{t,i}=1$ throughout. No lower bound on the positive entries is
+imposed. A constant comparator may be on the boundary. Predictions depend
+only on past rows. All guarantees are pathwise.
+
+Cover's mixture \cite{cover} attains logarithmic regret. J\'ez\'equel,
+Ostrovskii and Gaillard (JOG) \cite{jog} obtain $O(d\log(T+d))$ with
+$\widetilde O(d^2(T+d))$ time per round. BISONS
+\cite{bisons} attains $O(d^2\log^2T)$ regret with $O(d^3)$ per step.
+Mhammedi and Rakhlin \cite{dons} also give a time bound polynomial in
+$d,\log T$, with a larger regret. The negative result in \cite{bisons}
+concerns a particular log-barrier FTRL algorithm. Recent accounts
+\cite{li} still distinguish the two objectives in the unrestricted model.
+The COLT problem and its treatment of return types and multiplicative
+partitions are especially relevant here \cite{vanerven}.
+
+\begin{theorem}\label{thm:main}
+Let $T,d$ be positive integers. One deterministic proper online algorithm
+has $R_T=O(d\log(1+T))$ on every market. Its worst-round time and
+working memory are bounded by $\operatorname{poly}(d,\log(1+T))$ on
+each of the following two classes.
+\begin{enumerate}
+\item Every row has at most $k$ nonzero entries, for a fixed $k$.
+\item All rows together have linear rank at most $b$, for a fixed $b$.
+The investor does not need the subspace or a basis in advance.
+\end{enumerate}
+The algorithm needs neither $k$ nor $b$. The polynomial degrees can
+depend on $k$ or $b$, respectively. For
+$2\le d\le T$ the regret is at most $30(d-1)\log(T+16d)+1$.
+Time counts arithmetic, comparison, square-root and logarithm operations
+on real numbers. Memory counts real or integer words in the same model.
+\end{theorem}
+
+In the first class, a market with a different pair of winners every day is
+already included. In the second, all $d$ assets can have positive returns
+every day. Both classes allow comparison with the entire simplex.
+For $d=1$ the regret is zero. For $d>T$ use the uniform portfolio.
+Since $r_t^\top u\le\sum_i r_{t,i}$, it has regret at most
+$T\log d\le d\log(1+T)$ by monotonicity of $\log(1+x)/x$.
+We henceforth take $2\le d\le T$.
+
+\paragraph{What is being compressed.}
+JOG's update revisits the old rows to compute a log-determinant of a
+data-dependent Hessian. Simply grouping identical normalized rows is exact
+but can leave $T$ groups even on two assets. We instead group nearby
+normalized rows and preserve finitely many local moments in each group.
+Polynomial approximate sufficient statistics have been used for likelihood
+models \cite{pass}. Analytic functions of inner products have also been
+studied using discrepancy-based streaming coresets \cite{karnin}.
+Positive quadrature via Carath\'eodory reduction is classical \cite{ct}.
+Our argument uses these tools to give a uniform
+potential error, then translates it into a bound on the loss of the
+portfolio actually played.
+
+\section{A stability bound for weighted histories}
+Write $U$ for a matrix with orthonormal columns spanning
+$\mathbf1^\perp$, and $n=d-1$. For a positive weighted history
+$\mathcal H=\{(\alpha_j,r_j)\}$ of total mass $m$, add the $d$ artificial
+rows $(\lambda,e_i)$. In sums denoted by $\sum_j^+$ include these rows.
+Fix $(\lambda,\mu)=(16,7)$. Define
+\begin{align*}
+ L(w)&=-\sum_j^+\alpha_j\log(r_j^\top w),&
+ H(w)&=U^\top\nabla^2 L(w)U,\\
+ P(w)&=L(w)+\tfrac{\mu}{2}\log\det H(w),&
+ v_m&=\opt_{w\in\D} P(w).
+\end{align*}
+An arbitrary full-rank tangent basis changes $P$ only by an additive
+constant. With unit history weights this is precisely exact VB-FTRL in
+\cite[Theorem 2.1]{jog}, which plays $v_{t-1}$ and has regret at most
+$30(d-1)\log(T+16d)$.
+
+\begin{lemma}\label{lem:floor}
+$P$ is $\lambda$-strongly convex in Euclidean distance on the simplex.
+Its minimizer is unique, interior, and satisfies
+$v_{m,i}\ge\lambda/(m+\lambda d+\mu n)$ for all $i$.
+\end{lemma}
+\begin{proof}
+Cauchy--Binet expands $\det H$ as a sum over $n$ rows with nonzero
+tangent minor. Each summand is a positive constant times
+$\prod_{j\in S}(r_j^\top w)^{-2}$. Its logarithm is convex, and the
+log-sum-exp is convex and coordinatewise nondecreasing in its arguments.
+The barrier contributes $\lambda\diag(w_i^{-2})\succeq\lambda I$ on the
+simplex. In particular, $H\succeq\lambda I_n$ there. The barrier forces
+$P$ to infinity at the boundary, since all normalized data losses are
+nonnegative and $\log\det H$ is bounded below.
+
+For positive $w$, all ambient partial derivatives of $\log\det H$ are
+nonpositive by the same expansion. Thus $-\partial_iP\ge\lambda/w_i$.
+Extending the displayed definition to the positive orthant gives
+$P(cw)=P(w)-(m+\lambda d+\mu n)\log c$. Differentiation in $c$ gives
+$-w^\top\nabla P=m+\lambda d+\mu n$. At the simplex minimizer all
+partials coincide, proving the claim.
+\end{proof}
+
+Set, once for the specified horizon,
+\[
+ M=T+\lambda d+\mu n,\qquad
+ a=\lambda/(2M),\qquad
+ D_a=\{w\in\D:w_i\ge a\},\qquad
+ \epsilon=\frac{\lambda a^2}{12(T+1)^2}.
+\]
+Here both the exact and the compressed minimizers are in $D_{2a}$.
+For any nonnegative nonzero row, $\|\nabla f_t(w)\|_2\le 1/a$ on $D_a$,
+since $r_t^\top w\ge a\|r_t\|_1$. Suppose at every prefix a weighted
+potential $\widehat P$ satisfies $\sup_{D_a}|P-\widehat P|\le\epsilon$,
+and the algorithm finds $w\in D_a$ with
+$\widehat P(w)\le\min_{D_a}\widehat P+\epsilon$. Then
+\[
+ P(w)-P(v_m)\le 3\epsilon,\qquad
+ \norm{w-v_m}_2\le\sqrt{6\epsilon/\lambda},\qquad
+ f_{m+1}(w)-f_{m+1}(v_m)\le 1/(T+1).
+\]
+This comparison uses the true prefix at every round. Past approximation
+errors in the portfolio do not enter the next history.
+
+\section{Grouping return vectors and preserving moments}
+Choose the first maximizer as the pivot $p$ of a row, so $r_p=1$.
+Group values in each other coordinate into one tail bin $[0,a/4)$
+and ordinary dyadic bins $[2^j,2^{j+1})$ restricted to
+$[a/4,1]$, with integer $j\le0$. The group key consists of the pivot
+and the other bin indices. Also record the support in the key.
+Take $c_p=1$, and use center $a/8$ for a tail bin and
+$3\cdot2^{j-1}$ for a dyadic bin (the untrimmed midpoint).
+For a support-split group, identically zero coordinates may use center
+zero. Put $B=c^\top w$. For every $w\in D_a$, $B\ge a$ and
+\[
+ |(r-c)^\top w| \le \tfrac13 B + a/8 < B/2 .
+\]
+The term $a/8$ bounds the combined weighted error over all tail
+coordinates. The estimate also holds for groups containing a tie at one.
+
+Choose the smallest $q\ge0$ such that
+\begin{equation}
+ \left(2T+\frac{\mu ndT(q+3)}{\lambda a^2}\right)2^{-q}
+ \le\epsilon. \label{eq:q}
+\end{equation}
+All prefactors are polynomial in $T+d$, so $q=O(\log(T+d))$.
+In each group retain positive weighted rows with the same integrals
+(finite weighted sums) of \emph{all} polynomials in $r$ of total
+degree at most $q+2$ as the history of that group.
+
+\begin{lemma}\label{lem:approx}
+These moment equalities imply $\sup_{D_a}|P-\widehat P|\le\epsilon$.
+\end{lemma}
+\begin{proof}
+For fixed $w$, put $z=(r-c)^\top w/B$. In $\log(r^\top w)=
+\log B+\log(1+z)$ the degree-$q$ Taylor remainder is at most $2^{-q}$
+for $|z|\le1/2$. In $(1+z)^{-2}$ it is at most
+$\sum_{j>q}(j+1)2^{-j}=(q+3)2^{-q}$.
+Multiplying the latter polynomial by $r_i r_l/B^2$ gives a polynomial
+of degree at most $q+2$ approximating one ambient Hessian entry. Since
+$0\le r_i,r_l\le1$, its error is at most $(q+3)2^{-q}/a^2$.
+The moment of the constant polynomial fixes the mass in each group.
+Summing approximation errors over both positive measures costs a factor
+at most $2T$. Thus $|L-\widehat L|\le 2T2^{-q}$, and the operator norm
+of the tangent Hessian difference is bounded by
+$2dT(q+3)2^{-q}/a^2$ (the ambient entrywise bound times $d$).
+Both Hessians dominate $\lambda I_n$. Integrating the differential
+$\tr(X^{-1}\,dX)$ on their line segment bounds the absolute log-determinant
+difference by $(n/\lambda)\|H-\widehat H\|_{\rm op}$. Now apply
+\eqref{eq:q}.
+\end{proof}
+
+\paragraph{Streaming reduction.}
+On an affine flat of dimension $s$ use the vector of
+$N_s=\binom{q+2+s}{s}$ monomials through degree $q+2$ in affine
+coordinates. Upon receiving a new row, append it with weight one.
+If the columns of the feature matrix of current representatives are
+dependent, find a nonzero relation $h$ by elimination. Its entries sum
+to zero by the constant feature. Subtract $\theta h$ from the weights,
+where $\theta=\min_{h_j>0}\alpha_j/h_j$, and discard zero weights.
+Repeat until independent. This preserves all target moments, retains at
+most $N_s$ rows, and never introduces a negative weight. Induction on
+insertions proves exactness of moments at every prefix. If the flat is
+unknown, compute an affine basis of the current representatives and the
+incoming row; coordinate restriction preserves every ambient polynomial
+of the target degree. Old discarded rows need never be revisited.
+
+\section{From compression to a per-round bound}
+\paragraph{Algorithm.}
+Start with an empty history. At round $t$, form $\widehat P$ from the
+representatives and the artificial barrier rows, compute an
+$\epsilon$-minimizer on $D_a$, and play it. Observe and normalize $r_t$,
+find its group and run the reduction there. Groups are created on demand.
+For instance, a scan through stored keys gives a deterministic
+worst-case polynomial lookup when the number of groups is polynomial.
+
+\paragraph{Cost of optimization.}
+A value and a gradient are computable in polynomially many operations
+in the number of representatives and $d$. Specifically, for
+$h_j=U^\top r_j/(r_j^\top w)$, form $H=\sum_j^+\alpha_jh_jh_j^\top$.
+The ambient gradient is
+\[
+ \nabla\widehat P(w)=-\sum_j^+
+ \left(\alpha_j+\mu\alpha_j h_j^\top H^{-1}h_j\right)
+ \frac{r_j}{r_j^\top w}.
+\]
+This uses $O((S+d)d^2+d^3)$ operations for $S$ stored data rows
+when the tangent coordinates of the rows are available or are computed
+by a dense matrix-vector product. The identity
+$-w^\top\nabla\widehat P=m+\lambda d+\mu n$ and nonpositive partials
+give $\|\nabla\widehat P\|_2\le M/a$ on $D_a$.
+
+For completeness one may use the central-cut ellipsoid algorithm in
+orthonormal coordinates in the affine hull \cite{ellipsoid}. Start
+with the unit ball about $\mathbf1/d$, which contains $\D$. At an
+infeasible center cut by a violated floor constraint, otherwise cut by
+the gradient and keep the best feasible center. A zero tangent gradient
+terminates the search. A ball about the surrogate minimizer of radius
+$\rho=\min(a/2,\epsilon a/(2M))$ is feasible by Lemma~\ref{lem:floor}
+and has suboptimality at most $\epsilon/2$ throughout. If all feasible
+centers so far have suboptimality greater than $\epsilon$, every cut has
+retained this whole ball. Central cuts shrink volume by a factor at most
+$\exp(-1/[2(n+1)])$ per iteration for $n\ge2$; use bisection for $n=1$.
+More than $2n(n+1)\log(1/\rho)$ cuts contradict the volume of this ball.
+The best feasible center therefore suffices in $O(d^2\log(T+d))$ oracle
+calls. This cold-start bound includes the first and every subsequent round.
+
+\paragraph{Counting groups.}
+There are $B_0=O(1+\log(1/a))$ possible nonpivot bin labels.
+For support at most $k$, split by pivot and by the other support indices.
+The number of groups and the maximum representatives per group obey
+\[
+ G\le d\sum_{j=0}^{k-1}\binom{d-1}{j} B_0^j,\qquad
+ N\le \binom{q+k+1}{k-1}
+\]
+for $1\le k\le d$. In particular, for $k=2$
+the number of stored rows is $O(d^2\log^2(T+d))$. For fixed $k$, both
+$G$ and $N$ are polynomial in $d,\log(T+d)$. All linear algebra for
+one reduction is polynomial in $d,N$, including finding an affine basis
+and constructing its monomial features.
+
+For a concrete comparison, write $J=1+\log(T+d)$ and take $k=2$.
+There are $O(d^2J)$ pair-bins and at most $O(J)$ retained ratios per bin.
+One-dimensional moment reduction on $O(J)$ ratios costs $O(J^3)$
+operations by elimination on their Vandermonde matrix. Combining
+$S=O(d^2J^2)$ with the dense value-and-gradient oracle and the
+cold-start ellipsoid budget gives a worst-round bound of $O(d^6J^3)$
+operations. The restricted-market improvement over \cite{jog} is in the
+horizon dependence; the displayed dimension exponent can be costly.
+Although every row can have just two positive entries, their supports
+can change so that the full return matrix has rank $d$: the $d$ cyclic
+rows $e_i+\tfrac12e_{i+1}$ form a strictly diagonally dominant matrix
+(indices modulo $d$). Even within a single support, the ratio of the
+two returns can take $T$ distinct values.
+
+If the rows lie in a common $b$-dimensional linear space, normalization
+preserves membership. Its slice $r_p=1$ is empty or has dimension at
+most $b-1$. The thresholds defining the bin labels, the zero tests
+defining the support, and the tests $r_j=1$ for pivot ties use
+$h=O(dB_0)$ affine hyperplanes on the
+slice. Each face of their arrangement has a constant group key for the
+fixed pivot. An arrangement of $h$ hyperplanes in dimension $s$ has at
+most $\sum_{i=0}^{s}2^i\binom hi$ faces of all dimensions: inserting a
+hyperplane increases the count by at most twice the number of faces on
+that hyperplane, which proves the bound inductively. Coincident or
+identically satisfied equalities only reduce the count. Summing over
+pivots gives $G\le d(1+2h)^{b-1}$ for $b\ge2$ (at $b=1$, $G\le d$).
+Here $N\le\binom{q+b+1}{b-1}$. These bounds and the preceding
+stability estimate prove Theorem~\ref{thm:main}.
+
+\paragraph{Dense exceptions and unknown horizons.}
+In the sparse algorithm one can store each row with support greater
+than $k$ exactly. If $h_t$ such rows have appeared, add $h_t$ to $S$ in
+the oracle cost. The error proof and regret bound remain valid for
+every sequence. This gives a single rule whose cost adapts to exceptions.
+For an unknown horizon, restart in epochs of lengths $2,4,16,256,\ldots$.
+The prefix estimates above use the planned epoch length as an upper
+bound. If $d$ exceeds that length, use the uniform branch for that epoch.
+The sum of the logarithms of the planned epoch lengths through time $t$ is
+$O(\log(1+t))$, even when the last epoch is incomplete. Compare each
+epoch with the same fixed $u$ and sum. Setup at a restart also satisfies
+the stated worst-round bound.
+
+\paragraph{A separate reduction for low rank.}
+If a rank bound $b$ is specified, the appendix also gives a simpler
+alternative with dimension dependence $O(b\log(T+d))$ in regret for
+fixed $b$. Let $X$ have the normalized return vectors as its rows,
+let $u$ be an optimal comparator and put $v=Xu$. The uniform
+portfolio attains finite loss, so $v_t>0$. Define $g_t=1/v_t$.
+The simplex optimality conditions give $g^\top Xe_i\le T$ with
+equality for $i$ in the support of $u$, since $g^\top v=T$.
+These active columns lie in a hyperplane of affine dimension at
+most $b-1$ inside the column span. By Carath\'eodory's theorem,
+$v$ is the convex combination of at most $b$ columns. Thus there is
+a portfolio using at most $b$ assets with exactly the optimal payoff
+at every date. Run the appendix algorithm on each subset of size $b$
+($b\le d$), mixing their wealth equally at inception. A subset with
+zero gain loses its wealth and can be dropped; a surviving subset
+containing the optimal support always exists. The cost in regret of
+aggregation is at most $\log\binom{d}{b}$, on top of
+$O(b\log(1+T))$ for the selected subset. This gives a second proof
+of the fixed-rank rate in time polynomial in $d,\log(1+T)$ for fixed
+$b$. It uses knowledge of the rank bound to set the subset size.
+
+\section{Limits of compressing dense histories}
+\begin{proposition}
+For $d=m+1$ there exist $2^m$ dense normalized rows in a single group
+such that any weighted subset of the observed rows matching all moments
+through degree $m$ contains all $2^m$ rows.
+\end{proposition}
+\begin{proof}
+Use a unit pivot and choose each other coordinate independently from
+$\{5/8,3/4\}$. These values share a dyadic bin. For any vertex $v$ of
+the resulting cube, take the product over the $m$ coordinates of their
+linear interpolation factors: for high coordinates use $(x-5/8)/(1/8)$,
+and for low coordinates use $(3/4-x)/(1/8)$. The polynomial evaluates
+to one at $v$ and zero at the other vertices. Matching its sum forces
+the coreset weight at $v$ to equal the observed mass.
+\end{proof}
+For $T=2^{d-1}$, the degree in \eqref{eq:q} exceeds $d-1$.
+Thus exact moment matching by retained data points can require $T$
+stored representatives on the full simplex, even when all asset
+returns are quite similar. This example addresses the reduction in
+this paper. Approximate moments, different features, or an entirely
+different online update could have different complexity.
+
+\subsection{Even a constant-error uniform loss oracle can require linear space}
+One can remove the moment-matching requirement. The following family uses
+subsets of the same size, reminiscent of the subset portfolios in the
+LB-FTRL lower bound of Zimmert, Agarwal and Kale \cite[Sec.~5]{bisons}.
+Here the object being lower-bounded is a uniform loss oracle. Related
+questions for different likelihood functions arise in work on logistic
+regression coresets \cite{logistic}.
+\begin{theorem}\label{thm:bits}
+Let $d=2m$, $T=N=\binom{2m}{m}$, and $a=\lambda/(2M)$ as above.
+For all sufficiently large $m$, a deterministic synopsis that, for every
+length-$T$ history, approximates its cumulative log loss everywhere on
+$D_a$ with additive error at most $1/50$ requires at least $T$ bits
+of state in the worst case (fixed-width encoding). The conclusion allows
+an unknown affine function of $w$ added to each history's loss.
+Also, on one such history a weighted subset of the observed rows with
+arbitrary real weights must use all $T$ distinct rows to attain this
+accuracy, even with an affine correction.
+\end{theorem}
+\begin{proof}
+Index the $m$-subsets of $[2m]$ by $S$. Write
+$f_S(w)=-\log(\mathbf1_S^\top w)$. To query a chosen $S$, assign weight
+$x$ to each asset in $S$ and $1/m-x$ to each asset outside it, obtaining
+$w_S(x)$. Define the second difference
+\[
+ D_S f=f(w_S(a))+f(w_S(3a))-2f(w_S(2a)).
+\]
+All three arguments lie in $D_a$ for large $m$, since $a\le 8/N$.
+Write $A_{SR}=D_S f_R$. The diagonal equals $c_0=\log(4/3)$.
+If $R\ne S$, at least one of its assets is outside $S$. On $[a,3a]$
+its return is at least $1/m-3a\ge1/(2m)$ and its derivative has
+magnitude at most $m$. Its negative log therefore has second derivative
+between zero and $4m^4$. Integrating over a square of side $a$ gives
+$0\le A_{SR}\le 4m^4a^2$. Put $\delta=4(N-1)m^4a^2=o(1)$.
+By looking at an index with largest $|z_S|$, for all $z\in\R^N$,
+\[
+ \|Az\|_\infty\ge(c_0-\delta)\|z\|_\infty .
+\]
+For a history containing each row $\mathbf1_S$ once, any subset dropping
+a row has a coefficient error vector $z$ with $\|z\|_\infty\ge1$.
+A uniform error of $\eta$ implies $\|Az\|_\infty\le4\eta$, even with an
+affine correction, since $D_S$ annihilates affine functions. This proves
+the subset claim.
+
+For the state bound, encode a bit for each $S$ using $\mathbf1_S$ if
+the bit is one and the all-ones row otherwise, in a fixed order. The
+all-ones row has zero loss. Two different strings induce a difference
+vector with sup norm one. If their synopses were identical, applying
+the three queries to the same decoded function would give
+$\|Az\|_\infty\le8\eta$. For $\eta=1/50$ this contradicts
+$c_0-\delta>8/50$ for large $m$. The $2^N$ histories thus require
+distinct states.
+\end{proof}
+The same conclusions hold with strictly positive returns. Replace each
+row $\mathbf1_R$ by $a^2\mathbf1+(1-a^2)\mathbf1_R$.
+Off-diagonal denominators are at least as large and slopes at most as
+large as before. On the diagonal the return is
+$a^2+(1-a^2)mx$; its second difference in negative log tends to
+$\log(4/3)$ since $a^2/((1-a^2)ma)\to0$.
+
+The bit bound applies to a synopsis from which all requested values can
+be decoded without rereading the history. A learner can instead use a
+local approximation, retain a large index, or control regret without
+approximating the cumulative loss at arbitrary portfolios. The theorem
+places no lower bound on per-round time for such learners. A unit-cost
+arbitrary-precision real word is also distinct from a fixed number of bits.
+
+\paragraph{A local sufficient condition for the unrestricted question.}
+The proof of the upper bound requested a uniform potential oracle.
+There is a weaker, scale-sensitive target for a different algorithm.
+For any interior trial point $w$, use the \emph{full} prefix potential
+and define
+\[
+ e(w)=\min_{c\in\R}\|\diag(w)(\nabla P(w)-c\mathbf1)\|_2.
+\]
+If $e(w)<\lambda$, then the next-round loss relative to the full
+minimizer $v$ is at most $-\log(1-e(w)/\lambda)$ for \emph{every}
+nonnegative nonzero next row. To see this, write $z_i=(v_i-w_i)/w_i$
+and $D=\|z\|_2$. All terms of $P$ apart from the logarithmic coordinate
+barrier form a convex function. Gradient monotonicity, optimality at
+$v$ and the explicit barrier gradient therefore give
+\[
+ e(w)D\ \ge\
+ \langle\nabla P(w)-\nabla P(v),w-v\rangle
+ \ \ge\ \lambda\sum_i\frac{z_i^2}{1+z_i}
+ \ \ge\ \frac{\lambda D^2}{1+D}.
+\]
+It follows that $1+D\le(1-e(w)/\lambda)^{-1}$, and
+$r^\top v/r^\top w\le1+D$. In particular, constructing iterates with
+$e(w_t)\le\lambda/2$ and $\sum_t e(w_t)=O(d\log(1+T))$ in the desired
+time would suffice, with no uniform approximation requirement. The
+residual here depends on the full data gradient; evaluating it by scanning
+that data still costs time growing with the prefix. The outstanding
+algorithmic step is to attain or bound it from inexpensive updates.
+
+\paragraph{Bit lengths on pairs.}
+For comparison, one can bound the stored bit lengths of the pair sketch
+by preprocessing its inputs. After normalization, round each positive
+coefficient up to a multiple of $2^{-p}$, where
+$p=\lceil\log_2((T+1)/a)\rceil$, and keep the zeros. The comparator can
+only gain on the rounded rows. At any played point of $D_a$ the rounded
+return exceeds the original by at most $2^{-p}$ while the original is
+at least $a$. The extra regret on the original market is at most
+$T2^{-p}/a\le1$. In a pair-bin let the retained nonpivot entries be
+$m_i/2^p$, with distinct integers $m_i$, and let their count be $l$.
+The first $l$ moment equations for their masses, after scaling row $j$
+by $2^{pj}$ for $0\le j<l$, have integer right-hand sides. Their
+Vandermonde determinant has magnitude at most $2^{pl(l-1)/2}$.
+Cramer's rule and the bound $0<\alpha_i\le T$ give
+$O(1+\log T+p l^2)$ bits for each reduced rational mass. Since
+$l\le q+3$, this is polylogarithmic in $T+d$. This observation is a
+storage bound for rounded pairs. The online optimization theorem above
+uses real arithmetic, and coordinate rounding need not preserve low rank.
+
+\section{Reproducibility and numerical scope}
+The Python reference maintains exact rational moments. It includes a
+general reduction in intrinsic affine coordinates and a specialized
+implementation for pairs. At moment degree $p$ the latter keeps at most
+$p+1$ distinct ratios per pair-bin. The floating-point optimization
+driver reports a Frank--Wolfe gap for the compressed objective. Dense
+floating-point linear algebra and the bit lengths of rational coefficients
+affect its speed; Theorem~\ref{thm:main} counts real arithmetic operations.
+For example, with $d=2$, $T=10^5$ and first row $(4,1)$, the default
+pair solver stops its line search with a computed gap of
+$4.04\times10^{-15}$ against a target of $8.53\times10^{-19}$.
+This diagnostic leaves the requested objective accuracy uncertified.
+
+In \texttt{benchmark\_compression.py} the $128$ distinct return pairs
+$(1,(128+j)/256)$, $0\le j<128$, lie in one bin. The theoretical default
+is degree $46$. The representative set has $47$ rows. Exact rational
+evaluation verifies equality of all $47$ moments from degree zero to
+degree $46$. At the $19$ portfolios $(i/20,1-i/20)$, $1\le i\le19$,
+the largest observed absolute differences from a direct scan were
+$7.11\times10^{-15}$ in loss and $1.14\times10^{-13}$ in an ambient
+Hessian entry. These finite evaluations check the implementation;
+Lemma~\ref{lem:approx} gives the uniform estimate. For the lower bound,
+the same script obtains $c_0-\delta>0.28738$ at $m=20$, exceeding the
+required threshold $8/50$. The appendix compares a separate
+low-dimensional algorithm with the exact objective of the best fixed
+portfolio in hindsight, evaluated numerically.
+
+\paragraph{Use of generative AI.}
+OpenAI Codex was used to develop the algorithms and proof arguments from
+a user-supplied research question, search the literature, draft the
+manuscript, and write and test the reference implementation. The proof
+checks during drafting also used AI assistance.
+
+\appendix
+\input{charts.tex}
+
+\begin{thebibliography}{10}
+\bibitem{cover} T. M. Cover. Universal portfolios. \emph{Mathematical
+Finance}, 1(1), 1--29, 1991.
+\href{https://doi.org/10.1111/j.1467-9965.1991.tb00002.x}{doi:10.1111/j.1467-9965.1991.tb00002.x}.
+\bibitem{jog} R. J\'ez\'equel, D. M. Ostrovskii, and P. Gaillard.
+Efficient and near-optimal online portfolio selection. \emph{Mathematics
+of Operations Research}, 51(2), 1350--1384, 2026. Published online 2025.
+\href{https://doi.org/10.1287/moor.2023.0175}{doi:10.1287/moor.2023.0175}.
+\bibitem{vanerven} T. van Erven, D. van der Hoeven, W. Kot{\l}owski,
+and W. M. Koolen. Open problem: Fast and optimal online portfolio
+selection. \emph{COLT}, 2020.
+\href{https://proceedings.mlr.press/v125/van-erven20a.html}{PMLR 125}.
+\bibitem{bisons} J. Zimmert, N. Agarwal, and S. Kale. Pushing the
+efficiency-regret Pareto frontier for online learning of portfolios and
+quantum states. \emph{COLT}, 2022.
+\href{https://proceedings.mlr.press/v178/zimmert22a.html}{PMLR 178}.
+\bibitem{dons} Z. Mhammedi and A. Rakhlin. Damped online Newton step for
+portfolio selection. \emph{COLT}, 2022.
+\href{https://proceedings.mlr.press/v178/mhammedi22b.html}{PMLR 178}.
+\bibitem{li} Y.-H. Li and W.-F. Tseng. Regret lower bound for online
+learning of quantum states with logarithmic loss, with applications to
+quantum state tomography and confidence sequences for matrix means.
+Preprint, 2026. \href{https://arxiv.org/abs/2610.21273}{arXiv:2610.21273}.
+\bibitem{pass} J. H. Huggins, R. P. Adams, and T. Broderick.
+PASS-GLM: Polynomial approximate sufficient statistics for scalable
+Bayesian GLM inference. \emph{NeurIPS}, 2017.
+\href{https://arxiv.org/abs/1709.09216}{arXiv:1709.09216}.
+\bibitem{karnin} Z. Karnin and E. Liberty.
+Discrepancy, coresets, and sketches in machine learning. \emph{COLT}, 2019.
+\href{https://proceedings.mlr.press/v99/karnin19a.html}{PMLR 99}.
+\bibitem{ct} F. Piazzon, A. Sommariva, and M. Vianello.
+Caratheodory--Tchakaloff subsampling. \emph{Dolomites Research Notes
+on Approximation}, 10, 2017.
+\href{https://arxiv.org/abs/1611.02065}{arXiv:1611.02065}.
+\bibitem{logistic} A. Munteanu, C. Schwiegelshohn, C. Sohler, and
+D. P. Woodruff. On coresets for logistic regression. \emph{NeurIPS}, 2018.
+\href{https://papers.neurips.cc/paper/7891-on-coresets-for-logistic-regression.pdf}{Conference paper}.
+\bibitem{ellipsoid} M. Gr\"otschel, L. Lov\'asz, and A. Schrijver.
+\emph{Geometric Algorithms and Combinatorial Optimization}.
+Springer, 1988.
+\bibitem{hazan} E. Hazan, A. Agarwal, and S. Kale.
+Logarithmic regret algorithms for online convex optimization.
+\emph{Machine Learning}, 69, 169--192, 2007.
+\end{thebibliography}
+\end{document}

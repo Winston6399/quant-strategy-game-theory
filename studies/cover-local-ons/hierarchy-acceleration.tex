@@ -1,0 +1,360 @@
+\section{Local compression on unrestricted streams}
+\label{sec:hierarchy-acceleration}
+We now keep the original input history and compress intermediate
+histories only near the portfolios that will matter over a specified
+number of future rounds. All statements in this section count real
+arithmetic operations. In particular, they do not assert a small
+bit-memory bound for storing the original input.
+
+\begin{theorem}\label{thm:hierarchy-acceleration}
+For every fixed $0<\delta<1$ there is a deterministic proper online
+portfolio algorithm with worst-round time
+\[
+ C_\delta\,d^{O(1+1/\delta)}
+ \operatorname{polylog}(2+T+d)\,T^\delta
+\]
+on arbitrary nonzero nonnegative returns. Its regret is
+$O(d\log(1+T))$ and, for $2\le d\le T$, is at most
+$30(d-1)\log(T+16d)+1$. The algorithm can store the entire history.
+\end{theorem}
+
+We consider $2\le d\le T$ throughout the proof. Use the weighted
+potential and simplex floor $a$ defined above. Every history below has
+total data mass equal to its prefix length, plus the artificial
+coordinate rows with weight $\lambda=16$. Every weighted data row is
+an original normalized row, with an updated positive weight if it has
+been used to represent a group. Let $L\ge1$ be an integer (the number
+of levels), $0<\gamma<1/2$, and put
+\[
+ X=64(T+d+L+1),\quad \rho=2^{-2-\lceil\gamma\log_2 X\rceil},\quad
+ q=\lceil40/\gamma\rceil,\quad D=\binom{d+q+2}{q+2}.
+\]
+In particular $a>1/X$ and $X^{-\gamma}/8\le\rho\le X^{-\gamma}/4$.
+An integer scan finds the dyadic exponent in $O(1+\log X)$ operations.
+These parameters will be specialized at the end.
+
+\subsection{A local reduction valid for a bounded number of arrivals}
+Let $\mathcal H$ be any positive weighted history with the coordinate
+barrier. Its data rows are marked either as original, in which case
+they have unit weight, or as representatives. Let $v$ minimize its
+potential, and let $w$ minimize the potential after $j$ more arbitrary
+unit rows are appended. Both are unconstrained simplex minimizers,
+and both belong to $D_{2a}$ whenever the later prefix has length at
+most $T$. Set $\phi(s)=s^2/(1+|s|)$.
+
+\begin{lemma}\label{lem:hierarchy-movement}
+For the old rows, including the coordinate rows, set
+$u_i=(r_i^\top w)/(r_i^\top v)$. Then
+\[
+ \sum_{\rm old}\alpha_i\phi(u_i-1)
+ \le \sum_{\rm old}\alpha_i\frac{(u_i-1)^2}{u_i}
+ \le j+2\mu(d-1).
+\]
+\end{lemma}
+\begin{proof}
+Write $L_0,V_0$ and $L_1,V_1$ for the weighted log loss including
+the coordinate barrier and the half log-determinant of its tangent
+Hessian before and after the arrivals. The middle expression equals
+$\langle\nabla L_0(w)-\nabla L_0(v),w-v\rangle$. By the two
+stationarity conditions, this equals
+\[
+ -\langle\nabla(L_1-L_0)(w),w-v\rangle
+ -\mu\langle\nabla V_1(w)-\nabla V_0(v),w-v\rangle.
+\]
+Each new loss contributes at most one to the first term. The gradient
+of $V(x)$ is $-\sum_i p_i(x)r_i/(r_i^\top x)$, where $p_i\ge0$ and
+$\sum_i p_i=d-1$ by the trace identity for tangent leverage scores.
+Thus both $-\langle\nabla V_1(w),w-v\rangle$ and
+$\langle\nabla V_0(v),w-v\rangle$ are at most $d-1$. Finally
+$1+|u_i-1|\ge u_i$.
+\end{proof}
+
+Suppose the reduction must serve at most $4B$ subsequent arrivals.
+Compute from $\mathcal H$ an anchor $c\in D_a$ satisfying
+$\|c-v\|_2\le X^{-6}$. An additive objective accuracy of
+$\lambda X^{-12}/2$ suffices by strong convexity, and the value and
+gradient ellipsoid routine on $D_a$ described above achieves this
+using $O(d^2\log X)$ oracle calls. Put $g_i=r_i/(r_i^\top c)$.
+For $w\in\Delta_d$,
+\[
+ \left|\frac{r_i^\top w}{r_i^\top c}-
+          \frac{r_i^\top w}{r_i^\top v}\right|
+ \le \frac{\|c-v\|_2}{a^2}.
+\]
+This follows from $r_i^\top w\le\|r_i\|_1$ and
+$r_i^\top c,r_i^\top v\ge a\|r_i\|_1$. The function $\phi$ is
+one-Lipschitz. Because the total old unit data mass is at most $T$,
+Lemma~\ref{lem:hierarchy-movement} implies, simultaneously for every
+such future minimizer $w$ and every $j\le4B$, that
+\begin{equation}
+ \sum_{i\ {\rm original}}\phi(g_i^\top(w-c))\le
+ K,\qquad K=4B+2\mu(d-1)+1.                       \label{eq:hier-huber}
+\end{equation}
+
+\paragraph{Selecting original rows to retain.}
+Keep the coordinate rows and all previously marked representatives.
+Initialize $I$ to the indices marked original, set
+$A=I_d+\sum_{i\in I}g_i g_i^\top$, and set
+$\tau=\rho^2/[32(K+1)]$. In each pass remove from $I$ and retain
+exactly all rows for which $g_i^\top A^{-1}g_i>\tau/2$. Recompute $A$
+on the surviving set. Stop if the sum of the removed scores, evaluated
+before that pass, is less than $1/2$. The newly retained exact rows
+keep their original marks.
+
+\begin{lemma}\label{lem:hierarchy-peeling}
+The procedure uses $O(1+\log\det A_{\rm initial})$ passes, retains at
+most $2\log\det(A_{\rm initial})/\tau$ original rows exactly, and
+leaves every survivor with final score at most $\tau$.
+\end{lemma}
+\begin{proof}
+If $A$ and $A'$ are the pre- and post-pass matrices, the sum $s$ of
+removed scores equals $\tr(I-A^{-1/2}A'A^{-1/2})$ and is bounded
+by $\log\det A-\log\det A'$, since $1-x\le-\log x$. Each nonfinal
+pass spends at least $1/2$ of the initial log-determinant, and each
+removed row spends more than $\tau/2$. When $s<1/2$ the positive
+semidefinite removed matrix in whitened coordinates has largest
+eigenvalue at most $s$, so $A'\succeq A/2$. Every survivor had score
+at most $\tau/2$ before the pass.
+\end{proof}
+
+We have $\log\det A_{\rm initial}\le d\log(1+T/a^2)=O(d\log X)$.
+For the final surviving index set $I$, let
+$b=\max_{i\in I}|g_i^\top(w-c)|$ (zero for the empty set).
+Cauchy--Schwarz in the final $A$ and \eqref{eq:hier-huber} give
+\[
+ b^2\le\tau\left(\|w-c\|_2^2+
+          \sum_{i\in I}(g_i^\top(w-c))^2\right)
+ \le\tau\{2+(1+b)K\}.
+\]
+Since $b^2/(2+(1+b)K)$ increases on $b\ge0$, the choice of $\tau$
+implies $b\le\rho/2$. Each $\|g_i\|_2\le 1/a$, so for every affine
+Euclidean ball of radius $X^{-6}$ about any of these future minimizers,
+\begin{equation}
+ |g_i^\top(x-c)|\le\rho/2+X^{-6}/a\le \rho
+ \quad (i\in I) .                                  \label{eq:hier-local}
+\end{equation}
+These balls are contained in $D_a$.
+
+\paragraph{Compression and stability of the new minimizer.}
+Reduce the surviving original rows to at most $D$ positive weighted
+representatives preserving all polynomial moments of $g_i$ through
+degree $q+2$. As before use streaming linear-dependence elimination.
+Store the corresponding original $r_i$ with the new mass, and mark
+them as representatives. Thus only a single batch of at most $D$
+new representatives is added by one reduction.
+
+For every future prefix under consideration let $P$ be its source
+potential (the old weighted history followed by the new unit rows), and
+let $\widetilde P$ use the reduction and the same new rows. On the
+ball in \eqref{eq:hier-local} one can align the two potentials by an
+additive constant independent of $x$ so that
+\begin{equation}
+ |P(x)-\widetilde P(x)-{\rm const}|\le X^{-34}.     \label{eq:hier-error}
+\end{equation}
+Indeed the loss increment for a surviving row relative to $c$ is
+$-\log(1+y)$ with $y=g_i^\top(x-c)$, and the ambient Hessian is
+$g_i g_i^\top/(1+y)^2$. The remainders of both degree-$q$ power
+series are at most $4X^{-\gamma(q+1)}$ for $|y|\le\rho$, by
+summing their geometric tails. Each entry of the outer product is
+bounded by $1/a^2$. Positivity and matching total mass give a factor
+$2T$ in each approximation. Applying the tangent log-determinant
+bound in Lemma~\ref{lem:approx} yields an error at most
+\[
+ 8T\left(1+\frac{\mu (d-1)d}{2\lambda a^2}\right)
+ X^{-\gamma(q+1)}\le X^{6}X^{-40}.
+\]
+The alignment constant accounts for possibly different weighted sums
+of the row losses at $c$; it never enters a prediction.
+
+Both potentials are globally $\lambda$-strongly convex on the
+simplex. On the sphere of radius $X^{-6}$ around $w=\arg\min P$,
+$P$ exceeds $P(w)$ by at least $\lambda X^{-12}/2>2X^{-34}$.
+By \eqref{eq:hier-error}, $\widetilde P$ is strictly larger there
+than at $w$. Convexity therefore places the \emph{unconstrained
+simplex minimizer} $\widetilde w$ inside that sphere. A second use of
+\eqref{eq:hier-error} at $w,\widetilde w$ gives
+\begin{equation}
+ \|\widetilde w-w\|_2\le 2\sqrt{X^{-34}/\lambda}\le X^{-16}.
+ \label{eq:hier-one-level}
+\end{equation}
+Only a neighborhood of the source minimizer is needed. The child can
+optimize on $D_a$ directly, without locating this neighborhood.
+
+\subsection{Scheduling reductions at several scales}
+Let $s=\lceil T^{1/(L+1)}\rceil\ge2$ (computed by integer binary search
+and comparison of $(L+1)$-st powers) and
+$B_\ell=s^{L+1-\ell}$ for levels $\ell=0,\ldots,L$. The root supplies
+the exact raw history, and $B_0\ge T$. At level $\ell\ge1$, start a
+preparation job at each positive prefix length $m$ divisible by
+$B_\ell$. It builds the preceding reduction for a frozen source at
+time $m$, taking $B=B_\ell$, and finishes by time $m+B_\ell$. The
+result represents the prefix at $m$. Its validity comparisons hold
+after appending any of the next $4B_\ell$ actual observations exactly.
+Calculations refer only to observed rows. Jobs whose result would
+first become available beyond the horizon can be omitted.
+
+For a job at level $\ell>1$, choose the completed parent with timestamp
+$p=(\lfloor m/B_{\ell-1}\rfloor-1)B_{\ell-1}$ if $p>0$. Its source
+at $m$ is the immutable parent reduction at $p$ followed by the
+original observations from $p+1$ through $m$. If there is no such
+parent, use raw data at $m$, in which case $m<2B_{\ell-1}$.
+The source for a first-level job is always raw data. For a completed
+parent we have
+\[
+ B_{\ell-1}\le m-p<2B_{\ell-1},\qquad
+ m+4B_\ell\le p+4B_{\ell-1}.
+\]
+Thus the parent's certificate covers the \emph{whole} interval on
+which the child claims validity, including arrivals after the child
+has finished preparation. At a finest-level prediction based on prefix
+$t$, use the completed level-$L$ model with timestamp
+$(\lfloor t/B_L\rfloor-1)B_L>0$ and append the intervening true rows;
+otherwise use the raw prefix of length less than $2B_L$. Optimize the
+chosen potential on $D_a$ with objective tolerance
+$\lambda X^{-12}/2$. The output is within $X^{-6}$ of its exact
+minimizer. At the same prefix, hold fixed the chain of timestamps and
+compare the global minimizers up to the raw root by
+\eqref{eq:hier-one-level}. Their total Euclidean distance is at most
+$L X^{-16}$. Since one-round loss is $1/a$-Lipschitz on $D_a$ and
+$a>1/X$, the total extra loss per round against exact VB-FTRL is at
+most $(X^{-6}+LX^{-16})/a<1/(T+1)$.
+
+\paragraph{Worst-round work.}
+The number of retained original rows in a level-$\ell$ model is
+$O(d\log X\,(B_\ell+d)X^{2\gamma})$ by
+Lemma~\ref{lem:hierarchy-peeling}. The number of inherited and newly
+marked representatives is at most $\ell D$ because the source follows
+a single parent chain. With $S$ source rows, an entire preparation
+costs $(1+S)C_\gamma d^{O(1+1/\gamma)}\operatorname{polylog}X$
+operations. The dependence on $S$ is linear: the anchor oracle scans
+the rows at each ellipsoid step, each peeling pass uses scans and one
+matrix inverse, and each moment-reduction insertion operates on at
+most $D+1$ feature columns. Work may be paused between individual
+arithmetic operations. A prefix snapshot uses a pointer to the
+immutable parent model and an index range in an append-only raw array.
+No instantaneous copy proportional to $S$ is needed.
+
+For a level-$\ell$ job, $S$ is bounded by
+$O(d\log X\,(B_{\ell-1}+d)X^{2\gamma}+LD+2B_{\ell-1})$, also when
+raw data are used as the source. The predetermined worst-case budget
+for one preparation divided by $B_\ell$, rounded up, can be spent
+on each of the next $B_\ell$ rounds. Jobs of one level do not overlap,
+and a block boundary can finish the preceding job before dispatching
+the next one. Parent models are retained while readers still refer to
+them. The level ratio is $s$ and the final prediction uses a model of
+scale $B_L=s$ plus fewer than $2s$ additional rows. Summing all levels
+and prediction work therefore costs at most
+\[
+ C_{\gamma,L}\,d^{O(1+1/\gamma)}
+ \operatorname{polylog}X\,s X^{2\gamma}
+\]
+per round, including startup. Keeping the history costs $O(Td)$
+words in addition to the active models and workspaces. Obsolete
+storage can be reused or reclaimed incrementally. For $d\le T$ and
+fixed $L$, $X=O_L(T)$. Take $L=\lceil 2/\delta\rceil$ and
+$\gamma=\delta/4$, so that $1/(L+1)+2\gamma\le\delta$. Summing
+the prediction errors proves Theorem~\ref{thm:hierarchy-acceleration}.
+For $d>T$ use the uniform strategy as before.
+
+The exponent $\delta$ is fixed before fixing the complexity bound.
+Taking it to zero with the horizon enlarges the degree of the
+polynomial in $d$ and the constants in the reduction. The theorem
+therefore leaves open a fixed polynomial bound in $d,\log(1+T)$.
+
+\begin{corollary}\label{cor:uniform}
+There is a single horizon-aware deterministic choice of the hierarchy
+with the same regret and worst-round arithmetic work, for $2\le d\le T$,
+\[
+ \exp\!\left(O\!\left(\sqrt{\log(1+d)\log(1+T)}\right)\right)
+ \operatorname{polylog}(2+T).
+\]
+In particular its worst-round work is $T^{o(1)}$ along every family
+with $d=T^{o(1)}$ as $T\to\infty$.
+\end{corollary}
+\begin{proof}
+Let $k=\lceil\sqrt{\log(1+T)/\log(1+d)}\rceil$, $L=k$ and
+$\gamma=1/(2(k+1))$. We track the constants before specialization.
+Here $X=O(1+T)$ with an absolute implied constant, $q=80(k+1)$,
+and $D\le(d+1)^{q+2}$ by encoding a monomial as a padded list of
+indices. Enumerating its factors and evaluating each monomial uses
+$\operatorname{poly}(q,d)D$ operations. A nullspace computation on
+$D+1$ columns uses $O((D+1)^3)$ operations. A dyadic exponent for
+$\rho$ can be found by comparing integer powers with $X$ since
+$1/\gamma=2(k+1)$. All other dimension, level and logarithmic
+factors in the preceding row counts, oracle budgets and schedule
+are polynomial in $d,k,\log X$ with absolute degrees. In particular
+the representative count along a parent chain adds at most $kD$,
+and the sum of the per-level budgets incurs a further factor $k$.
+Thus the work is bounded by
+$\operatorname{poly}(d,k,\log X,D)\,sX^{1/(k+1)}$
+with fixed polynomial degree. Its logarithm is at most
+$O((k+1)\log(1+d)+\log(1+T)/(k+1)+\log\log(3+T))$.
+Substitution gives the claim.
+\end{proof}
+
+\begin{corollary}\label{cor:anytime}
+The algorithm can run without a terminal horizon. For every stopping
+time $t\ge1$ on every stream, its cumulative regret is
+$O(d\log(1+t))$, and the worst work on round $t$ is bounded as in
+Theorem~\ref{thm:hierarchy-acceleration} with $T$ replaced by $t$.
+The uniform bound of Corollary~\ref{cor:uniform} also has an anytime
+version for $2\le d\le t$.
+\end{corollary}
+\begin{proof}
+Use consecutive phases of lengths $H_j=2^{2^j}$ for $j=0,1,\ldots$.
+Reset the internal history at each phase. For $d\le H_j$,
+comparison with exact VB-FTRL and its prefix regret bound apply at
+every prefix of the phase. This gives at most
+$30(d-1)\log(H_j+16d)+1=O(d\log H_j)$ regret. For $d>H_j$
+the uniform strategy costs at most $H_j\log d=O(d\log H_j)$
+over any prefix. Each bound holds against the same fixed comparator
+across all phases. The sum of the phase log horizons up to the
+current phase $J$ is $(2^{J+1}-1)\log 2<2\log H_J$.
+For $J\ge1$ at least $H_{J-1}$ rounds have already been observed,
+so $H_J\le t^2$. The initial phase needs only $H_0=2$.
+Run the fixed-parameter construction with exponent $\delta/2$
+in every phase to obtain the claimed horizon exponent and dimension
+degree. In the uniform parameter choice, replacing $\log(1+T)$
+by $\log(1+H_J)\le 2\log(1+t)$ changes only the absolute constant
+in the exponent. For phases using the uniform portfolio the output
+cost is $O(d)$. Phase boundaries create an empty root with no copy of
+the preceding phase's data.
+\end{proof}
+
+\subsection{Why shrinking a local region alone does not lower exact moment rank}
+\begin{proposition}\label{prop:cube}
+For each $m\ge1$ and $0<\eta<1$ there are $N=2^m$ strictly positive
+return rows in dimension $d=2m$ such that the following statements hold
+at the uniform anchor $c$. Every normalized row $g=r/(r^\top c)$ satisfies
+$|g^\top(w-c)|\le\eta$ for every $w\in\Delta_d$. Any positive weighted
+formula matching their polynomial moments through total degree
+$\max(4,m)$ requires at least $2^m$ nodes, even if its nodes may be
+arbitrary synthetic vectors. Each original row has ridge leverage score
+at most $d/N$ in $I+\sum_i g_i g_i^\top$.
+\end{proposition}
+\begin{proof}
+Index the rows by binary words $u$ of length $m$. In coordinate pair $j$
+put $1+\eta$ in position $u_j$ and $1-\eta$ in the other. Every row
+has mean one, so these are the normalized features regardless of any
+initial scalar normalization of the returns. All portfolio returns of
+these features lie in $[1-\eta,1+\eta]$. Independent swaps within the
+coordinate pairs permute the rows transitively and preserve their ridge
+matrix up to conjugation. Thus the scores are equal, and their sum
+is at most $d$ by the trace identity.
+
+Project the first coordinate of each pair by the affine map
+$y_j=(g_{2j-1}-(1-\eta))/(2\eta)$. The projected rows are exactly
+$\{0,1\}^m$, once each. Matching total degree is preserved under affine
+substitution. For each $j$ the nonnegative polynomial $y_j^2(y_j-1)^2$
+has zero integral under the rows. Positivity forces each projected
+synthetic node to be binary in every coordinate. For each word $u$,
+the polynomial
+$\prod_{j:u_j=1} y_j\prod_{j:u_j=0}(1-y_j)$ then has integral one
+and vanishes at all other words. Each of the $2^m$ words must occur.
+\end{proof}
+The finite-dimensional quadrature bound, its affine transfer to portfolio
+coordinates, and the uniform gain interval are formalized in
+\texttt{formal/MomentBarrier.lean}. The equal-leverage calculation
+above uses permutation symmetry. The proposition concerns exact
+moments. Approximate integration and prediction only at the current
+minimizer impose different requirements.

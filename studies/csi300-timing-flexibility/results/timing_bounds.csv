@@ -1,0 +1,4 @@
+﻿cohort,batches,pairs,feasible_rule_gain,fixed_delay_gain,empirical_best_policy_mean,perfect_information_ceiling
+explored_2025_06,1,5,-11.2056,-35.6178,0,9.8049
+other_batches,25,465,18.59715,28.42907,28.42907,87.472479
+previously_seen_2025_12,1,11,-5.366318,9.655735,9.655735,38.200909

@@ -1,0 +1,7 @@
+split,event,n,mean_bp,low_bp,high_bp
+train,all_executable,59,191.16318594246917,42.83223981871977,374.51163385128746
+train,exact_transition,9,527.9033051822748,,
+train,old_drops_and_new_enters,5,596.4327550219957,,
+test,all_executable,59,1.629388449322723,-90.42572414653412,101.71099476107273
+test,exact_transition,9,-107.74824326530195,,
+test,old_drops_and_new_enters,4,-17.651226589931724,,
