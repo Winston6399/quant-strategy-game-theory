@@ -1,0 +1,145 @@
+\section{Only low-gain rows need a geometric representation}\label{sec:select}
+
+The geometric assumption can be imposed after observing the payoff of
+the actual decision. This permits an unrestricted set of dense returns
+on all remaining dates. Adaptive-curvature online Newton methods already
+give fast logarithmic regret with a coefficient depending on the worst
+within-row return ratio \cite{putta}. The theorem below allows zero
+coordinates and an infinite worst ratio on the structured dates.
+Throughout this section normalize each row to
+maximum one and fix $0<\beta<1$. Put $a_0=1/[d(T+1)]$,
+$D_0=\{x\in\Delta_d:x_i\ge a_0\}$, $\lambda_0=64$, $\mu_0=8$ and
+$n=d-1$. Call a date hard when $r_t^\top w_t<\beta$, where $w_t$ is
+the portfolio actually played.
+
+\begin{theorem}\label{selective}
+A single deterministic algorithm on the original assets has, on every
+sequence, regret at most
+\[
+ 3+\lambda_0d\log(1/a_0)
+ +\frac{\mu_0 n}{2}\log[(T+\lambda_0)/a_0^2]
+ +\frac{2d}{\beta}\log(1+T/\beta).
+\]
+If the hard rows to date lie in a union of $K$ unknown planes, its
+worst-round arithmetic and storage costs are polynomial in
+$d,1+K,\log(T+2)$ for fixed $\beta$. Row classification is made after
+the trade. In particular the hypothesis holds for every interleaving
+of arbitrary rows in $[\beta,1]^d$ with arbitrary rows from those
+planes, without advance labels or a bound on the number of switches.
+\end{theorem}
+
+Let $L$ contain the hard log losses and the coordinate log barrier with
+coefficient $\lambda_0$, and $H=U^\top\nabla^2L\,U$. Set
+$V=\frac12\log\det H$. Maintain
+\[
+ F=L+\mu_0 V+Q,\qquad Q_0(x)=\tfrac12\|x\|^2 .
+\]
+On a hard date insert the exact log loss into $L$ and update $V$.
+On another date write $p=w_t$, $g=r_t/(r_t^\top p)$ and add to $Q$ only
+\[
+ h_t(x)=-\log(r_t^\top p)-z+\tfrac{\beta}{2}z^2,\qquad
+ z=g^\top(x-p).
+\]
+On a hard date use $h_t(x)=-\log(r_t^\top x)$. For an ordinary date,
+$1+z\le1/\beta$ implies
+$z-\log(1+z)\ge z^2/[2(1+\max\{z,0\})]\ge\beta z^2/2$
+by integration. Thus $h_t$ minorizes the true loss with equality at the
+played point. The state for ordinary dates is one matrix, vector and
+scalar. Quadratic surrogates and the volumetric regularizer have
+different roles in this construction. The latter is evaluated on hard
+dates only. We give the stability argument to justify combining them.
+
+\paragraph{Stability on a hard date.}
+Use tangent coordinates and let $v$ be an exact minimizer of the
+previous $F$ on $D_0$. All quantities in this paragraph are evaluated
+at $v$ unless indicated otherwise. Put $g=U^\top r/(r^\top v)$,
+$s=g^\top H^{-1}g$. For every nonnegative nonzero row $b$, including
+coordinate rows, and every tangent displacement $y$,
+\[
+ \left|\frac{b^\top Uy}{b^\top v}\right|
+ \le\max_i |(Uy)_i|/v_i\le\|y\|_H/\sqrt{\lambda_0}.
+\]
+The first inequality is the weighted-average bound. In particular
+$s\le1/\lambda_0$. Differentiating the sum of rank-one terms in $H$
+gives $|u^\top(D_yH)u|\le2\|y\|_H\,u^\top Hu/\sqrt{\lambda_0}$.
+The determinant increment is $\Delta V=\frac12\log(1+s)$ with $s$ viewed
+as a function of position. Differentiate $s=g^\top H^{-1}g$, using
+$D_yg=-(g^\top y)g$, to obtain
+\[
+ |D_y\Delta V|\le
+ \frac{2s}{(1+s)\sqrt{\lambda_0}}\,\|y\|_H.
+\]
+It follows that the projected gradient $b_0$ of
+$h_t+\mu_0\Delta V$ has dual norm
+$\|b_0\|_{H^{-1}}\le(1+2\mu_0/\lambda_0)\sqrt{s}
+=5\sqrt{s}/4$.
+
+Write $F^+$ for the updated potential. As in the Cauchy--Binet argument
+above, the \emph{new} $V$ is convex. So are $Q$ and $h_t$. Retain the
+full Bregman divergence of the old $L$ and linearize all the other
+terms of $F^+$. The gradient of the old $F$ has nonnegative inner
+product with every feasible displacement, including at a constrained
+minimizer. For $\|y\|_H\le1$ the gains in old $L$ along the entire
+segment increase by a factor of at most $1+1/\sqrt{\lambda_0}=9/8$.
+Integration of its Hessian gives, for feasible $v+Uy$,
+\[
+ F^+(v+Uy)-F^+(v)\ge
+ -\tfrac54\sqrt{s}\,\|y\|_H+\tfrac12(8/9)^2\|y\|_H^2 .
+\]
+The right side is positive on the unit sphere since $\sqrt s\le1/8$.
+Convexity along rays puts every minimizer inside that sphere.
+Completing the square gives $F^+(v)-\min F^+\le
+\tfrac12(9/8)^2(5/4)^2s<s$ for $s>0$, with zero gap when $s=0$.
+The potential increment already contains
+$\mu_0\Delta V=4\log(1+s)\ge4s/(1+s)\ge s$.
+This proves cancellation for each hard date in the presence of all
+previous quadratic updates.
+
+\paragraph{Ordinary dates and accounting.}
+Let $A_t=I+\beta\sum_{j\le t,\ {\rm ordinary}}g_jg_j^\top$ in
+ambient coordinates. On an ordinary date $F^+$ has curvature at least
+$A_t$ on the feasible affine hull, and
+$\nabla h_t(v)=(-1+\beta g^\top(v-p))g$ has scalar factor of
+absolute value at most two. Optimality at $v$ and completion of the
+square bound $F^+(v)-\min F^+$ by $2g^\top A_t^{-1}g$.
+The determinant lemma and $b/(1+b)\le\log(1+b)$ for $b\ge0$ bound their
+sum by $(2/\beta)\log\det A_T$. Since $\|g\|^2\le d/\beta^2$,
+the arithmetic--geometric mean inequality gives the last term in the
+theorem.
+
+Write $v_t=\arg\min_{D_0}F_{t-1}$. Telescoping minimum values bounds
+$\sum_t[h_t(v_t)-h_t(u)]$ for $u\in D_0$ by
+$Q_0(u)-\min F_0-\lambda_0\sum_i\log u_i+\mu_0V_T(u)$
+plus the sum of the stability gaps minus $\mu_0\sum_t\Delta V_t(v_t)$.
+Here $\min F_0\ge0$, $Q_0(u)\le1/2$, and
+$H_T(u)\preceq(T+\lambda_0)a_0^{-2}I$, using
+$\|r\|_2/(u^\top r)\le1/a_0$. Mix any comparator with the
+uniform portfolio at weight $1/(T+1)$ to enter $D_0$ at a total log
+cost of at most one. Finally play $p$ within Euclidean distance
+$a_0/(4T\sqrt d)$ of $v_t$ at every prefix.
+All $h_t$ are $2\sqrt d/a_0$-Lipschitz on $D_0$, including quadratics
+centered at $p$, so this costs at most $1/2$ in total. These bounds
+imply the stated inequality with slack.
+
+\paragraph{Worst-round evaluation.}
+Use the plane tables only for the hard-row subsequence and accumulate
+$Q$ exactly. Here are precision details for the potentially constrained
+minimizers. Write $M=2^{12}d(T+2)/\beta$. On the enlarged simplex of
+floor $a_0/2$, the preceding interpolation proof with degree
+$\lceil160\log_2M\rceil$ gives value error at most $M^{-90}$ in $F$.
+The gradient and Hessian norms are at most $M^4,M^5$ by the same
+Cauchy--Binet estimates, since each ordinary $g$ has norm at most
+$\sqrt d/\beta$ and each quadratic Hessian is $\beta gg^\top$.
+One-sided differences of step $M^{-18}$ give gradient error at most
+$M^{-12}$ on $D_0$. Set $\epsilon=M^{-8}$. For any minimizer $v_t$,
+the image of $D_0$ under $x\mapsto(1-M^{-14})v_t+M^{-14}x$ has
+gap at most $2M^{-10}$ and contains an affine ball of radius
+$M^{-14}(1/d-a_0)$. Feasibility and approximate-gradient central cuts
+retain that ball until a feasible center has true gap at most
+$\epsilon$. This follows by convexity since twice the gradient error
+plus $2M^{-10}$ is smaller than $\epsilon$. The ellipsoid volume
+bound gives $O(d^2\log M)$ cuts. Returning the best feasible center
+in approximate value yields gap at most $\epsilon+2M^{-90}$.
+Unit strong convexity gives distance less than $2M^{-4}$, sufficient
+for the tolerance above. The number of plane groups depends only on
+the hard rows, proving the time and storage claims.

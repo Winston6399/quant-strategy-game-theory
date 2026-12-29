@@ -1,0 +1,22 @@
+# Confidence amplification with no external portfolio solver
+
+Shifan Zhang, 3 December 2026. AI-assisted derivation. Read INSURANCE.md for the stopped product. The construction below replaces its deterministic interval bank by a shared collection of smaller copies of the amplified strategy. There is no independence assumption between levels.
+
+Let \(P\) be the smallest power of two at least \(T\). Analyze the complete binary tree on \(P<2T\) dates, padding the market with flat returns if necessary. Use the base learner with horizon \(P\) everywhere, its floor \(a=1/[d(P+1)]\), its budget \(B\), \(\gamma=2/P\), \(H=B+2\) and \(L=\log(1/a)\). Suppose \(2\le d\le T\); use uniform otherwise. Set
+\[
+ h=1+\log_2P,\quad C=8H,\quad
+ G=2h[C+\log(4P)],\quad A=H+G+L,\quad x=H/A.
+\]
+Every non-leaf node runs a new confidence master of INSURANCE.md over its own interval. Its \(K\) base traders start at uniform with independent bits. The switch-date prior uses its interval length instead of \(P\). The interval bank consists of sleeping experts indexed by **all its proper dyadic descendants**. Each expert uses the unique master already trading at that descendant. A leaf simply trades uniform. Thus current portfolios are computed bottom-up, and each active descendant's portfolio is computed once and reused by all its ancestors. Suffix and prefix regret always refer to the original asset returns.
+
+The stopped-product argument for the base copies at a node uses the deterministic number \(G\) as its crossing threshold. The assertion that enough copies either cross or end with small regret does not depend on whether that node's bank is successful. The one-step master may therefore use arbitrary causal descendants in its bank while proving the product bound. Let \(N=(1+2P/a)^{d-1}\), and use
+\[
+ K=\left\lceil 8x^{-1}[\log N+\log(2P/\delta)]\right\rceil .
+\]
+After union over at most \(2P-1\) nodes and \(N\) net centers, with probability at least \(1-\delta\) every node has more than \(xK/16\) good base copies at every prefix for every net comparator. All factors at a single node have conditionally independent fresh updates given the joint past and the announced row. The union over nodes does not condition on future child success.
+
+**Deterministic induction on this event.** For every leaf, regret at its single date against any comparator is at most \(\log d<C\). Assume the proper descendants all have prefix regret at most \(C\) against all simplex comparators. On any interval within the node, use maximal contained dyadic blocks. If this selects the entire node, replace it by its two children. The number of proper blocks is at most \(2h\). The sleeping-expert bank loses at most \(\log(4P)\) to each block's already running descendant, giving suffix regret at most \(G\). Hence the good copies at the current node pay at least \((x/16)e^{-2H}/(P+1)\) of each net comparator's wealth. The net and smoothing cost at most two. This proves regret at most \(2H+\log[16(P+1)/x]+2\le C\), closing the induction. For explicit elementary bounds, \(H\ge16\log(4P)\), \(L\le H\), \(h\le P\) and \(1/x\le2+18h\le20P\); then \(\log[320P(P+1)]+2\le6H\). This bound applies to the root and to each node on the same event.
+
+**Cost.** At most \(h\) nodes are active. Only the ancestors' currently active descendant masses need to be stored, at most \(h^2\) entries. At a new interval its experts are given the fixed initial masses per block without visiting future nodes. Expiration releases the old node's state at its right endpoint, and an entire active chain can be created or released in work polynomial in \(h,d,K\). Prefix accounts per node need \(O(K)\) balances. There are \(O(h K)\) base trajectories, with \(K=O(\log(2T)[d\log(2T)+\log(1/\delta)])\). Time per date using the one-step base is \(O(d^3\log(2T)hK+d h^2)\); space is \(O(d^2\log(2T)hK+h^2)\) real registers. No independent recursion occurs inside each individual base trajectory. This proves the confidence theorem using only the paper's own portfolio routine and elementary wealth mixtures.
+
+All real portfolios are convex combinations of base trades with a positive floor (or uniform). Thus root regret is at most \(T\log(1/a)\) on any path. Choosing \(\delta=(2T)^{-3}\) additionally bounds expected hindsight regret in an adaptive market by \(O(d\log(1+T))\). The root does not have a deterministic optimal-regret guarantee.

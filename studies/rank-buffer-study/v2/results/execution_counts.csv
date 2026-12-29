@@ -1,0 +1,13 @@
+pool,capital,status,events,total_candidates
+300,20000,switched,56,68
+300,20000,no_affordable_buy,7,68
+300,20000,old_unaffordable,5,68
+300,100000,switched,68,68
+300,500000,switched,68,68
+500,20000,switched,59,70
+500,20000,no_affordable_buy,6,70
+500,20000,old_unaffordable,5,70
+500,100000,switched,69,70
+500,100000,buy_above_limit,1,70
+500,500000,switched,69,70
+500,500000,buy_above_limit,1,70

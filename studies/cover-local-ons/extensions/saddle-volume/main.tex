@@ -1,0 +1,478 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=0.94in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\Frob}{\mathrm F}
+\title{Deterministic universal portfolios by compressing a saddle potential}
+\author{Shifan Zhang}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every sequence of nonzero rows of nonnegative price relatives in \(d\) assets, we give a deterministic strategy with cumulative log-wealth regret \(O(d\log(1+T))\) against the best constant rebalanced portfolio. Its worst-round cost in exact real arithmetic is \(O(d^5\log(1+t))\). A finite-precision version uses polynomially many bit operations in \(d\) and \(\log(1+t)\) when it can read binary prefixes of each return row normalized to maximum one. For explicitly encoded rational returns we also account for the length of the current input. The strategy summarizes past losses by a concave quadratic in an auxiliary variable. A log determinant inside the dual maximization pays for the change in portfolio after each trade. Restriction to a hyperplane keeps the auxiliary dimension at \(d-1\). A uniform upper bound on each stored vertex quadratic controls the terminal log determinant and the size of the coefficients after rounding. For exact tangent retention the bound includes an observable improvement of at least 6.74 times the cumulative leverage of the realized return gradients in the trading metric.
+\end{abstract}
+\section{Market and result}
+On date \(t\), a trader chooses \(w_t\) in the simplex \(\Delta_d\). The market reveals \(r_t\in[0,\infty)^d\setminus\{0\}\). Wealth grows by \(w_t^\top r_t\). We use natural logarithms and the frictionless constant rebalanced portfolio benchmark of Cover~\cite{cover}. The regret at horizon \(T\) is
+\[
+ \mathcal R_T=\sup_{u\in\Delta_d}\sum_{t=1}^T
+ \log\frac{u^\top r_t}{w_t^\top r_t}.
+\]
+Zero comparator wealth gives a log wealth of \(-\infty\). Rescaling a row by a positive scalar preserves regret, so we normalize its maximum to one.
+\begin{theorem}\label{thm}
+There is a deterministic horizon-free strategy and an absolute constant \(C\) such that \(\mathcal R_T\le C d\log(1+T)\) for every \(d,T\) and every price sequence. Each round uses \(O(d^5\log(1+t))\) operations in a unit-cost real arithmetic model with square root, logarithm and exact comparison. The strategy uses \(O(d^3)\) real registers.
+\end{theorem}
+The market can observe the current portfolio. Section~\ref{sec:bits} gives a separate bit-complexity bound and specifies how the returns are encoded. The wealth benchmark assumes frictionless trading.
+
+Van Erven, Van der Hoeven, Kot{\l}owski and Koolen~\cite{open} asked whether a particular log-barrier follow-the-regularized-leader strategy achieves optimal regret. Our result concerns the existence of a fast strategy and uses a different update.
+
+Section~\ref{sec:tolerance} gives the same guarantees when the retained hyperplane satisfies a positive, computable tolerance. The tolerance controls errors in the volume and its gradient separately.
+
+J\'ez\'equel, Ostrovskii and Gaillard~\cite{jog} obtain the optimal order using a volumetric correction to the leader for the full history. Their per-round time is \(\widetilde O(d^2(T+d))\). Mhammedi and Rakhlin~\cite{dons} and Zimmert, Agarwal and Kale~\cite{bisons} give polylogarithmic horizon dependence in per-round computation with larger regret bounds. We use the volume-credit principle of~\cite{jog}. Our computable volume is the determinant of a matrix defined jointly on a portfolio and an auxiliary variable. Its gradient after compression determines the stability of the next saddle problem.
+
+\section{The state and a trading round}
+First suppose \(2\le d\le T\) and \(T\) is known. Write \(n=d-1\), \(w(x)=\mathbf1/d+Ux\), where the columns of \(U\) form an orthonormal basis of the zero-sum subspace. Work on \(D=\{x:w_i(x)\ge a\}\), with \(a=1/[d(T+1)]\). Use
+\[
+ \lambda=169,\quad \mu=32,\quad \epsilon=1/(256T),
+ \qquad R(x)=-\lambda\sum_i\log w_i(x).
+\]
+Write \(R''\) for its Hessian in the chart. A state consists of affine functions \(c,b,M\) on the simplex, with \(M\) symmetric and \(M\succeq I\). Set
+\begin{align}
+ f(x,v)&=c(x)+b(x)^\top v-\tfrac12 v^\top M(x)v,\qquad v\in\R^n, \notag\\
+ J(x,v)h&=\partial_h b-(\partial_h M)v,\quad
+ K(x,v)=R''(x)+J^\top M^{-1}J, \notag\\
+ V(x,v)&=\tfrac12\log\det K(x,v),\quad
+ L(x,v)=R(x)+f(x,v)+\mu V(x,v),\quad F(x)=\sup_v L(x,v).
+ \label{eq:state}
+\end{align}
+Here \(J\) depends only on \(v\) because the coefficients are affine. Initially \(c=0,b=x,M=I_n\). The algorithm uses the following operations on each date.
+\begin{enumerate}
+\item Compute \(p\in D,v\in\R^n\) with
+\begin{equation}
+ \sup_{q\in D} L_x(p,v)^\top(p-q)\le\epsilon,\qquad
+ \|L_v(p,v)\|_2\le\epsilon.                                             \label{eq:gap}
+\end{equation}
+Trade \(w(p)\). Section~\ref{sec:cost} gives a deterministic routine with a worst-case iteration bound.
+\item Observe the normalized return \(r\). Write \(\ell(x)=-\log(w(x)^\top r)\), \(g=U^\top r/(w(p)^\top r)\), and \(z=g^\top(x-p)\). Append a free scalar \(y\) to the dual state and add to \(f\) the function
+\begin{equation}
+ h(x,y)=\ell(p)-z+yz-(2+z)y^2/2.                                        \label{eq:row}
+\end{equation}
+The appended metric is \(2+z=1+w(x)^\top r/(w(p)^\top r)\).
+\item At the trade form \(o=(v,0)\) and
+\begin{equation}
+ W=\begin{bmatrix} M(p)^{-1}J(p,v)\\g^\top/2\end{bmatrix}.              \label{eq:W}
+\end{equation}
+Choose an orthonormal \((n+1)\)-by-\(n\) matrix \(Q\) whose column space contains the range of \(W\). Orthonormalize the columns of \(W\) in order, skipping zero residuals, then complete with the standard basis in order. Restrict the augmented quadratic to \(o+Q\xi\). Its affine coefficients in \(\xi\) form the next state. The volume is always recomputed by \eqref{eq:state} from the resulting quadratic.
+\end{enumerate}
+All coefficients can be stored by their values at the \(d\) simplex vertices. The appended metric is at least one on the full simplex, including its boundary. Orthogonal restriction preserves this lower bound. Steps 2 and 3 never use a return prior to its observation.
+
+The loss bound underlying the construction follows for \(s>0\) from \(\log s=2\log\sqrt{s}\le2(\sqrt{s}-1)\) and \((\sqrt{s}+1)^2\le2(s+1)\). Thus \(s-1-\log s\ge(s-1)^2/[2(s+1)]\). Maximizing the right side of \eqref{eq:row} over \(y\) gives \(\ell(p)-z+z^2/[2(2+z)]\le\ell(x)\).
+
+\section{Volume along joint lines}
+The following bound applies to any of the stored, augmented or restricted states, and to any dual dimension. All coordinate differentials below refer to the simplex chart.
+\begin{lemma}\label{lem:geometry}
+Along an affine line \((x+\tau h,v+\tau k)\) in the domain,
+\[
+ \frac{d^2}{d\tau^2}V\ \ge -\|k\|_M^2/\lambda .
+\]
+For fixed \(x\), \(\frac{d^2}{d\tau^2}V(x,v+\tau k)\le\|k\|_M^2/\lambda\).
+Consequently \(L\) is strongly convex in \(x\) at fixed \(v\), with modulus \(\lambda\), and strongly concave in \(v\) at fixed \(x\), with negative Hessian at least \((1-\mu/\lambda)M\).
+\end{lemma}
+\begin{proof}
+Work at an arbitrary point of the line. Whiten the dual coordinates by \(M\), and choose a \(K\)-orthonormal basis \(h_j\) of primal directions. In the formulas in this paragraph \(k\) denotes the whitened dual velocity \(M^{1/2}k_{\rm original}\). Put \(B_{ij}=\partial_{h_j}w_i/w_i\), \(E=\operatorname{diag}(\partial_h w_i/w_i)\), and \(P_i=w_iM^{-1/2}M(e_i)M^{-1/2}\), where \(M(e_i)\) denotes the value at simplex vertex \(i\). Then \(P_i\succeq0,\sum_iP_i=I\) and \(B^\top B\preceq I/\lambda\). Define
+\[
+ S=M^{-1/2}(\partial_h M)M^{-1/2},\quad
+ C_j=\sum_i B_{ij}P_i,\quad Z(k)=[C_j k]_j .
+\]
+Multiplication by \(B\) on the right of the matrix with columns \(P_i k\) gives
+\begin{equation}
+ \|Z(k)\|_\Frob^2\le\lambda^{-1}\sum_i\|P_i k\|^2
+ \le\|k\|^2/\lambda.                                                    \label{eq:frame}
+\end{equation}
+The second inequality uses \(P_i^2\preceq P_i\).
+
+In this fixed primal basis the moving matrix \(K\) is the Gram matrix \(Y^\top Y\). Its upper block \(Y_b\) at zero is \(\sqrt\lambda B\) and its lower block \(A\) has columns \(M^{-1/2}Jh_j\). Along the line these blocks become
+\[
+ (I+\tau E)^{-1}Y_b,\qquad (I+\tau S)^{-1/2}(A-\tau Z(k)).
+\]
+Indeed, if \(H\) has columns \(h_j\), these factors give \(Y^\top Y=H^\top K(\tau)H\) throughout a neighborhood of zero. The identity follows by factoring the moving dual metric as \(M^{1/2}(I+\tau S)M^{1/2}\). The fixed primal change of basis adds \(2\log|\det H|\) to the log determinant, so both directional derivatives agree in the two charts. In particular \(Y^\top Y=I\) at zero. Differentiation gives
+\[
+ V''=\ip{Y}{Y''}_\Frob+\|Y'\|_\Frob^2
+       -\tfrac12\|Y^\top Y'+(Y')^\top Y\|_\Frob^2
+ \ \ge\ \ip{Y}{Y''}_\Frob-\|Y'\|_\Frob^2 .
+\]
+The upper block contributes \(\|EY_b\|_\Frob^2\) to the last expression. For the lower block the derivatives are \(-SA/2-Z(k)\) and \(3S^2A/4+SZ(k)\). The cross terms cancel, leaving \(\|SA\|_\Frob^2/2-\|Z(k)\|_\Frob^2\). This proves the lower bound by \eqref{eq:frame}. For fixed \(x\), \(Y''=0\) and the exact expression is at most \(\|Z(k)\|_\Frob^2\). Finally \(R''\succeq\lambda I\), and \(f\) is affine in \(x\) for fixed \(v\).
+\end{proof}
+
+\section{One trade pays for its optimization}
+Until the end of the section, unmarked objects refer to the old state at \((p,v)\). A star denotes the augmented state at \(o\), and a plus the restricted state at its dual origin. Put \(s=g^\top K^{-1}g\). The coordinate barrier gives \(s\le1/\lambda\) because \(g^\top h\) is a weighted average of the relative coordinate changes \(\partial_hw_i/w_i\). At the trade,
+\begin{equation}
+ K_* =K+gg^\top/2,\qquad D_V:=V_*-V=\tfrac12\log(1+s/2).                 \label{eq:credit}
+\end{equation}
+For general \((x,u,y)\), the augmented matrix equals the old matrix at \((x,u)\) plus \((1-y)^2gg^\top/(2+z)\). This formula uses a fixed \(g\) and fixed trade \(p\) when differentiating the updated function.
+
+\begin{lemma}\label{lem:touch}
+After restriction \(K_+=K_*\) and the first derivatives of their volumes agree in all joint directions tangent to the retained affine space.
+\end{lemma}
+\begin{proof}
+At any point in this affine space write \(A=M_*,\,B=J_*\). The difference between full and restricted contributions to \(K\) is
+\[
+ B^\top[A^{-1}-Q(Q^\top A Q)^{-1}Q^\top]B\succeq0.
+\]
+This is a weighted projection residual. It vanishes at the anchor since \(A^{-1}B=W\) has image in the range of \(Q\). Each directional quadratic form of the difference is a differentiable nonnegative function with value zero there. Its first derivative is zero. The simplex coordinates extend to an open neighborhood of the anchor since all its weights are positive. The log determinant has the same first derivative in both states.
+\end{proof}
+
+Here are bounds on the first derivative of the credit. Write \(r_h=\|h\|_{K_*}\). Along the lift \((h,k,k_y)=(h,M^{-1}Jh,g^\top h/2)\) we have
+\begin{equation}
+ |D'_V|\le 2s\,r_h/\sqrt\lambda. \label{eq:der}
+\end{equation}
+A directional calculation in the stored coordinates gives sharper constants. Let
+\(u=K^{-1}g\), \(j=M^{-1}Ju\), \(P=u^\top R''u\), \(B=j^\top Mj\), so \(P+B=s\).
+For a velocity \((h,k,k_y)\) put \(a=\max_i|\partial_hw_i/w_i|\).
+In \(u^\top K'u\), the barrier derivative is bounded in absolute value by \(2aP\) and the inverse-metric derivative by \(aB\).
+The two mixed terms have combined magnitude
+\[
+ 2\left|\sum_i (\partial_u w_i) k^\top M_i j\right|
+ \le 2\sqrt{P/\lambda}\,\|k\|_M\sqrt B
+ \le s\|k\|_M/\sqrt\lambda .
+\]
+The first inequality uses \(|\partial_u w_i|\le w_i\sqrt{P/\lambda}\) and weighted Cauchy--Schwarz. Differentiating the rank-one formula at the anchor with fixed \(g\) gives
+\[
+ D'_V=\frac{-u^\top K'u-s(2k_y+g^\top h/2)}{2(2+s)} .
+\]
+On the lift \(k_y=g^\top h/2\), and \(|g^\top h|\le a\).
+Hence the absolute numerator is at most \(s(7a/2+\|k\|_M/\sqrt\lambda)\).
+Since \(\lambda a^2+\|k\|_M^2\le r_h^2\), Cauchy--Schwarz gives
+\(|D'_V|\le (\sqrt{53}/8)s r_h/\sqrt\lambda\), implying \eqref{eq:der}.
+For a pure dual direction put \(b_*^2=\|k\|_M^2+2k_y^2\). The same identity gives
+\(|D'_V|\le\sqrt{2+1/\lambda}\,s b_*/4\le s b_*\).
+By Lemma~\ref{lem:touch}, \eqref{eq:gap} and strong dual concavity, if \(A_0=L_+(p,0)=L(p,v)+\ell(p)+\mu D_V\), then
+\begin{equation}
+ 0\le F_+(p)-A_0\le(\epsilon+\mu s)^2,\qquad
+ \min_D F\le F(p)\le L(p,v)+\epsilon^2 .                               \label{eq:anchor}
+\end{equation}
+Here \(F_+=\sup_\xi L_+\); the first estimate uses the restricted metric \(Q^\top M_*Q\). Both inequalities follow by maximizing a linear term minus \((1-\mu/\lambda)/2\) times the squared metric norm.
+
+For exact tangent retention the sharper pure-dual estimate gives a computable error bar at the trade. Put \(\rho=\epsilon+8\sqrt{2+1/169}\,s\). On any augmented dual direction \((k,y)\) the row quadratic has zero derivative at the anchor. The old derivative is bounded by \(\epsilon\|k\|_M\), and the volume change contributes at most \(8\sqrt{2+1/169}\,s\sqrt{\|k\|_M^2+2y^2}\). Restricting to the retained space preserves the derivative and the metric length. Thus
+\[
+ F_+(p)-A_0\le\frac{\rho^2}{2(1-32/169)}<0.00312 .
+\]
+The numerical bound uses \(\epsilon\le1/256\) and \(s\le1/169\). This estimate concerns the state before vertex rounding.
+
+Consider any feasible \(p+h\) with \(r_h\le1\). Along \(x=p+\tau h\) choose the dual line \(o+\tau Wh\) in the retained space. At zero the derivative of the joint objective is bounded below by
+\[
+ -\epsilon-b r_h,\qquad b=\sqrt s+\epsilon+2\mu s/\sqrt\lambda .
+\]
+The old contributions follow from \eqref{eq:gap}, the new quadratic contributes \(-g^\top h\), and \eqref{eq:der} controls the volume change. The joint second derivative along this entire segment is at least \(0.55r_h^2\). To verify this, write \(v'=Wh\) in augmented coordinates, \(A=M_*(p)\), and \(A'=\partial_h M_*\). The second derivative of the quadratic on the line equals
+\[
+ \|v'\|_A^2-3\tau(v')^\top A'v'.
+\]
+Indeed \(Av'=J_*h\) at zero. The relative metric slope is bounded by \(r_h/\sqrt\lambda\). The coordinate barrier contributes at least \((1+r_h/\sqrt\lambda)^{-2}h^\top R''(p)h\). The negative contribution of the volume is at most \(\mu(1+r_h/\sqrt\lambda)\|v'\|_A^2/\lambda\) by Lemma~\ref{lem:geometry} applied in the restricted coordinates. Finally \(h^\top R''(p)h+\|v'\|_A^2=r_h^2\). This proves the asserted coefficient with the displayed parameters.
+Consequently
+\[
+ F_+(p+h)\ge A_0-\epsilon-br_h+0.275 r_h^2 .
+\]
+At \(r_h=1\) the right side exceeds \(F_+(p)\) by \eqref{eq:anchor} (\(b<0.12\), \((\epsilon+\mu s)^2<0.04\)). Convexity of \(F_+\) puts every minimizing point within this ball, including for trades on the floor. Completing the square yields \(\min F_+\ge A_0-\epsilon-b^2\). Since \(b\le (1+64/169)\sqrt s+\epsilon\), the inequality \((u+v)^2\le 3u^2/2+3v^2\) gives \(b^2\le3s+3\epsilon^2\). Combining this with \(\mu D_V\ge4s\) proves
+\begin{equation}
+ \ell(p)+\min F-\min F_+\le 2\epsilon .                                  \label{eq:step}
+\end{equation}
+
+\section{Comparator bound and the size of the numbers}\label{sec:raw}
+Write \(f_i(v)\) for the quadratic stored at vertex \(i\), so that \(f(x,v)=\sum_i w_i(x)f_i(v)\). Two upper bounds are preserved by every affine restriction. First, at every vertex and every \(v\),
+\[
+ f_i(v)\le B_t:=\tfrac12+t\big(\log(1/a)+3/2\big).
+\]
+At initialization this follows by completing the square and using \(\|x(e_i)\|\le1\). The maximum increment from one row is \(\ell(p)-z+z^2/[2(2+z)]\). For \(z\ge0\) it is at most \(\ell(p)\); for \(-1\le z\le0\) it is at most \(\ell(p)+3/2\). This covers vertices with zero return. Second, at every \(x\in D\),
+\[
+ f(x,v)\le S_t(x):=\tfrac12\|x\|^2+\sum_{j\le t}\ell_j(x).
+\]
+Indeed, apply the scalar loss bound of Section~2 to the appended row at the fixed portfolio \(x\), then restrict. Subtracting a globally nonnegative quadratic at each vertex, as in Section~\ref{sec:bits}, preserves both inductions.
+
+Put \(H_i=B_t-f_i(v)\) and \(H=\sum_i w_i H_i=B_t-f(x,v)\). The discriminant of the nonnegative quadratic \(H_i(v+sk)\) gives \(|k^\top\nabla f_i(v)|^2\le 2H_i k^\top M_i k\), where \(M_i=M(e_i)\). Writing \(\dot w_i=\partial_hw_i\), weighted Cauchy--Schwarz yields
+\[
+ |k^\top Jh|\le \max_i|\dot w_i/w_i|\sum_i w_i\sqrt{2H_i k^\top M_i k}
+ \le \max_i|\dot w_i/w_i|\sqrt{2H k^\top M k}.
+\]
+Taking \(k=M^{-1}Jh\) gives \(R''\preceq K\preceq(1+2H/\lambda)R''\), since \(h^\top R''h=\lambda\sum_i(\dot w_i/w_i)^2\). The inequality includes \(Jh=0\). Let \(U_0=S_t-f\ge0\). Normalization of the rows gives \(S_t\ge0\), hence \(H\le B_t+U_0\). Since \(\lambda\ge2\) and \(R''\preceq\lambda I/a^2\), we obtain \(K\preceq P_0(1+U_0)I\), where \(P_0=(\lambda+2B_T)/a^2\). Thus
+\begin{equation}
+ L(x,v)\le R(x)+\tfrac12+\sum_{j\le t}\ell_j(x)
+ +\tfrac{\mu n}{2}\log P_0-U_0+\tfrac{\mu n}{2}\log(1+U_0).
+ \label{eq:global}
+\end{equation}
+The supremum of the last two terms is at most \((\mu n/2)\log(1+\mu n)\), by one-variable maximization. Since the initial \(F_0\ge0\) (evaluate the dual at zero), telescoping \eqref{eq:step} gives for every \(u\in D\) and every prefix \(N\le T\)
+\begin{equation}
+ \sum_{t\le N}[\ell_t(p_t)-\ell_t(u)]
+ \le 2T\epsilon+\lambda d\log(1/a)+\tfrac12+
+ \tfrac{\mu n}{2}\log\!\big(P_0(1+\mu n)\big).                          \label{eq:end}
+\end{equation}
+Mix any comparator with weight \(1/(T+1)\) of the uniform portfolio. This costs at most \(T\log(1+1/T)\le1\) and places it in \(D\). Equation~\eqref{eq:end} is \(O(d\log(1+T))\) for \(d\le T\).
+
+To bound the stored coefficients let \(m_t=\max_i\|M_i\|_{\rm op}\). At a vertex the appended metric is block diagonal with blocks \(M_i\) and \(2+z\le1+1/a\). Orthogonal restriction gives \(m_{t+1}\le\max(m_t,1+1/a)\). At a selected saddle, \eqref{eq:step} and \eqref{eq:anchor} give \(L\ge-2T\epsilon-\epsilon^2\). On the other hand the preceding metric bound gives
+\[
+ L\le R+B_t-H+\tfrac{\mu n}{2}\log\!\big[(\lambda/a^2)(1+2H/\lambda)\big].
+\]
+Here \(R\le\lambda d\log(1/a)\). The inequality \(\log(1+u)\le2\sqrt u\) for \(u\ge0\) bounds \(\sqrt H\) by the larger root of a quadratic with polynomially bounded coefficients and unit leading coefficient. Thus \(H\) is polynomially bounded in \(d,T\). Each \(H_i\le H/a\), and the discriminant bound gives \(\|\nabla f_i(v)\|^2\le2H_i m_t\). Before rounding, the next vertex constant is \(f_i(v)+\ell(p)-z_i\), and the next linear coefficient is \(Q^\top(\nabla f_i(v),z_i)\), where \(z_i=r_i/(w(p)^\top r)-1\). All these coefficients have polynomial magnitude. The estimate uses only payments already incurred before selecting the next trade.
+
+\section{Worst-round computation}\label{sec:cost}
+We give a cold-start procedure to achieve \eqref{eq:gap}. From the vertex arrays compute \(b_{\max}=\max_i\|b(e_i)\|\) and \(m_{\max}=\max_i\|M(e_i)\|_{\rm F}\). At dual zero the Frobenius formula for the volume gradient in the proof of Lemma~\ref{lem:geometry} gives
+\[
+ \|V_v(x,0)\|_2\le\sqrt{n m_{\max}/\lambda}.
+\]
+Indeed \(|V'|=|\ip{Y}{Y'}_{\rm F}|\le\sqrt n\|Z(k)\|_{\rm F}\) in a pure dual direction. Strong dual concavity and \(M\succeq I\) put every maximizer strictly within the ball of radius
+\(B_0=2+2(b_{\max}+\mu\sqrt{n m_{\max}/\lambda})\).
+On the compact convex product \(\mathcal D=D\times\{\|v\|\le B_0\}\), the saddle exists by convexity, concavity and compactness. Its dual component is interior. It is the unique solution \(z_*\) of the variational inequality for \(A=(L_x,-L_v)\). The symmetric part of the Jacobian of \(A\) is block diagonal, so \(A\) is strongly monotone with modulus \(1/2\) in Euclidean coordinates.
+
+On \(\mathcal D\) both \(\|A\|\) and the Lipschitz constant of \(A\) are bounded by a polynomial \(H_0(d,T)\). In detail, \(w_i^{-1}\le1/a\), \(M^{-1}\preceq I\), \(K^{-1}\preceq I/\lambda\), and coefficient norms and \(B_0\) are polynomially bounded by Section~\ref{sec:raw}. The derivatives of order at most two of \(L\) are sums, products and contractions of these quantities, the coordinate vectors, \(v\), and the affine coefficients. Differentiation of inverses uses \((G^{-1})'=-G^{-1}G'G^{-1}\), and that of the log determinant uses a trace. The number of factors is bounded by an absolute constant. All evaluations take polynomially many arithmetic operations in \(d\).
+
+Use a central-cut ellipsoid on the \(2n\)-dimensional product. At infeasible centers use a separating hyperplane for the simplex or the dual ball. At feasible centers test \eqref{eq:gap}, taking the maximum of a linear functional over the \(d\) floor vertices; return immediately on success. Otherwise cut with the operator \(A(z)\), retaining the side \(\ip{A(z)}{y-z}\le0\). To see the iteration bound, if \(\|z-z_*\|\le\eta\) then the dual residual is at most \(H_0\eta\); the primal gap is at most \(H_0(1+\operatorname{diam}\mathcal D)\eta\) by the variational inequality at \(z_*\). Choose \(\eta\) smaller than \(\epsilon/[2(1+H_0)(1+\operatorname{diam}\mathcal D)]\). Before successful termination every operator cut has margin
+\[
+ \ip{A(z)}{z-z_*}\ge\tfrac12\|z-z_*\|^2\ge\eta^2/2
+\]
+at \(z_*\). Consequently it preserves the intersection of \(\mathcal D\) with the ball of radius \(\eta^2/[4(1+H_0)]\) about \(z_*\). Feasibility cuts preserve the same intersection. A homothetic copy of \(\mathcal D\) towards \(z_*\) of scale \(\min(1,\eta^2/[4(1+H_0)(1+\operatorname{diam}\mathcal D)])\) lies in that intersection. The unscaled domain contains a ball of radius \(\min(1/d-a,B_0)\) at \((0,0)\). Beginning with a ball of radius \(2+B_0\), the central-cut volume bound~\cite{gls} therefore gives \(O(d^2\log(dT))\) cuts. The stopping test does not require knowing \(H_0\). Gram--Schmidt, the update at each simplex vertex and saddle evaluation all use polynomially many operations in \(d\). Evaluating partial derivatives one direction at a time uses \(O(d^3)\) registers including the vertex arrays.
+
+The saddle oracle admits a cubic implementation. Write \(u_i=U_{i:}^{\top}\), \(M_i=M(e_i)\), \(D_1=M^{-1}J\) and \(B_1=D_1K^{-1}\). At fixed dual and fixed primal respectively, direct trace differentiation gives
+\[
+ V_x=-\sum_i\left[
+       \lambda\,\frac{u_i^\top K^{-1}u_i}{w_i^3}
+       +\tfrac12\tr(M_i B_1D_1^\top)\right]u_i,\qquad
+ V_v=-\sum_i M_i B_1u_i .
+\]
+Forming \(M\), all \(M_i v\), \(J\), the two factorizations and the sums costs \(O(d^3)\). Each ellipsoid update costs \(O(d^2)\); restricting the \(d\) vertex matrices by dense multiplication costs \(O(d^4)\) per trade. Thus the known-horizon bound is \(O(d^5\log(dT))\) arithmetic operations per round for \(2\le d\le T\).
+
+If \(d>T\), uniform trading gives regret at most \(T\log d\le T\log T+d\) for \(T\ge1\), which is \(O(d\log(1+T))\). For \(d=1\) regret is zero. Finally restart on epochs of successive lengths \(2,4,16,256,\ldots\), each equal to the square of its predecessor. For a prefix in the current epoch the sum of log epoch lengths is at most twice its log length; from the second epoch onwards its log length is at most \(2\log(1+t)\). Use the prefix form of \eqref{eq:end} and sum against the same comparator. This proves Theorem~\ref{thm}.
+
+\section{Compression with a positive tolerance}\label{sec:tolerance}
+The update in \eqref{eq:W} can encounter arbitrarily small nonzero singular values. We give a version in which the basis construction only has to meet a prescribed additive tolerance. All other operations use the arithmetic model of Theorem~\ref{thm}.
+
+\begin{theorem}\label{thm:tolerance}
+At an augmented trade factor the dual and primal metrics as \(A=LL^\top\) and \(K_*=HH^\top\), with lower triangular Cholesky factors. Define \(C=L^{-1}J_*H^{-\top}\). For any unit vector \(\nu\in\R^{n+1}\) satisfying
+\[
+ \eta=\|C^\top\nu\|_2\le\epsilon/1000,
+\]
+restrict the augmented quadratic through the trade to the hyperplane with normal \(L\nu\) in the original dual coordinates. The regret, storage and worst-round operation bounds of Theorem~\ref{thm} hold for every sequence of such choices. A deterministic implementation uses \(O(d^3)\) additional operations per trade and needs no exact rank test.
+\end{theorem}
+
+\begin{proof}
+Use fixed coordinates at the trade in which \(A=I,\ K_*=I,\ J_*=C\). The retained dual velocities are perpendicular to \(\nu\). Write \(K_Q,V_Q\) for the restricted metric and volume. At nearby corresponding points in these same coordinates put
+\[
+ c=J_*^\top A^{-1}\nu,\qquad \rho=\nu^\top A^{-1}\nu,\qquad
+ u=c^\top K_*^{-1}c/\rho .
+\]
+The \(A\)-orthogonal projection of a dual velocity \(v\) onto the hyperplane subtracts \(A^{-1}\nu(\nu^\top v)/\rho\). Applying it to \(A^{-1}J_*\) gives \(K_Q=K_*-cc^\top/\rho\). The determinant lemma therefore gives the volume loss
+\[
+ D=V_*-V_Q=-\tfrac12\log(1-u).
+\]
+At the anchor \(u=\eta^2\) and \(0\le D\le\eta^2\), using \(-\log(1-u)\le u/(1-u)\). Hence the restricted metric dominates \((1-\eta^2)K_*\) there.
+
+For a joint velocity \((h,k)\) write \(a_1=\max_i|\partial_h w_i/w_i|\) and \(b_1=\|k\|_A/13\). At the anchor the estimates of Lemma~\ref{lem:geometry} give
+\[
+ \|A'\|_{\rm op}\le a_1,\quad \|J_*'\|_{\rm op}\le b_1,\quad
+ \|K_*'\|_{\rm op}\le 2a_1+2b_1 .
+\]
+Indeed \(J_*'=-Z(k)\). Testing the changes of the barrier and inverse-metric blocks on a unit vector bounds their sum by \(2a_1\), since the two block energies sum to one. The two mixed-derivative terms each have norm at most \(b_1\). As \(\|C\|_{\rm op}\le1\), differentiation gives \(\|c'\|\le a_1+b_1\) and \(|\rho'|\le a_1\). In particular
+\[
+ |D'|\le
+ \frac{2\eta(a_1+b_1)+\eta^2(3a_1+2b_1)}{2(1-\eta^2)} .
+\]
+Thus \(|D'|\le\eta r\) whenever \(a_1,b_1\le r/13\) and \(\eta\le1/4\). These estimates hold also at \(\eta=0\).
+
+For a displacement \(h\), let \(r=\|h\|_{K_Q}\). Use the lift \(k_Q\) obtained by projecting the full lift \(k_*=A^{-1}J_*h\) onto the retained hyperplane in the \(A\)-metric. Then \(a_1\le r/13\) and \(\|k_Q\|_A\le r\) by the restricted metric identity. Moreover
+\[
+ \|h\|_{K_*}\le(1+\eta)r,\qquad
+ \|k_Q-k_*\|_A\le\eta\|h\|_{K_*}\le 2\eta r .
+\]
+In whitened coordinates the discarded component is \(\nu(\nu^\top C h_0)\), with \(h_0\) the normalized primal displacement of length \(\|h\|_{K_*}\). For a pure dual displacement one can take \(r=\|k\|_A\) in the bound on \(|D'|\).
+
+Let \(A_Q=L_Q(p,0)\) be the restricted objective at the trade. The increase over the old anchor and the new observed loss is \(\mu(D_V-D)\). The pure-dual gradient bound in Section~4 gains at most \(\mu\eta\) in dual metric norm. Strong concavity gives
+\[
+ F_Q(p)-A_Q\le(\epsilon+\mu s+\mu\eta)^2\le(2\epsilon+\mu s)^2 .
+\]
+On the projected lift the derivative of the observation credit \(D_V\) differs from its derivative on the full lift by at most \(2s\eta r\), by the pure-dual estimate in Section~4. The sharper full-lift estimate in Section~4 has \(\sqrt{53}/8<1\), so take \(\beta=\sqrt s+\mu s/13\). The initial joint derivative is at least \(-2\epsilon-(\beta+2\epsilon)r\). Indeed the coefficient of \(r\) is at most
+\[
+ (1+\eta)\beta+\epsilon+2\mu s\eta+\mu\eta
+ \le\beta+\epsilon+34\eta\le\beta+2\epsilon .
+\]
+Here the primal saddle gap costs at most \(\epsilon\) and the old dual residual costs at most \(\epsilon r\).
+
+The restricted lift solves its own equation \((Q^\top A Q)\xi'=Q^\top J_*h\) for any orthonormal basis \(Q\) of the retained space in original coordinates. The proof of the \(0.55r^2\) curvature bound in Section~4 thus applies with the restricted metric throughout the segment \(r\le1\). For \(s\le1/169,\ \epsilon\le1/256\), the boundary test holds since
+\((2\epsilon+\mu s)^2+2\epsilon+\beta+2\epsilon<0.275\).
+The same localization and square completion give
+\[
+ \min F_Q\ge A_Q-2\epsilon-(\beta+2\epsilon)^2,\qquad
+ (\beta+2\epsilon)^2\le3s+12\epsilon^2 .
+\]
+Using \(\mu D_V\ge4s\), \(D\le\eta^2\), and the old gap \(\epsilon^2\) yields
+\[
+ \ell(p)+\min F-\min F_Q
+ \le 2\epsilon+13\epsilon^2+32\eta^2-s\le3\epsilon .
+\]
+Each restriction preserves both upper bounds on the stored quadratic. The comparator and coefficient estimates of Section~\ref{sec:raw} therefore apply, with \(3T\epsilon\) in the accumulated per-epoch fee.
+
+To construct the normal, apply Householder transformations on the left to \(C\). In column \(j=1,\ldots,n\), examine the tail in rows \(j,\ldots,n+1\). If its norm is at most \(\tau=\epsilon/(1000\sqrt n)\), leave it alone. Otherwise reflect it onto the first coordinate of the tail, choosing the sign to avoid cancellation. The vector used to define each such reflector has norm at least \(\tau\). The norm below row \(j\) of column \(j\) is then at most \(\tau\). All later transformations preserve this norm. If \(P\) is the product of the left transformations, take \(\nu=P^\top e_{n+1}\). The last row of \(PC\) has norm at most \(\sqrt n\,\tau\), as required. Obtain \(Q\) by a Householder reflection mapping \(L\nu/\|L\nu\|\) to a signed coordinate vector and keeping the other columns. This last normalization has \(\|L\nu\|\ge1\) since \(A\succeq I\). Cholesky factorizations, triangular solves and the reflections take \(O(d^3)\) arithmetic operations. The estimate addresses errors in choosing the retained hyperplane. Section~\ref{sec:bits} controls the remaining state coefficients and gives a finite-precision saddle oracle.
+\end{proof}
+
+\section{Bit complexity and rounded states}\label{sec:bits}
+A small error in the retained hyperplane allows a rational isometry. Rounding the coefficients after that restriction presents a different difficulty. The dual origin moves after every trade, so a small coefficient error at one origin can be large at a later origin. We choose the rounding bias so that all previous errors appear as nonnegative quadratics.
+
+\begin{theorem}\label{thm:bits}
+There is a deterministic horizon-free strategy with regret \(O(d\log(1+T))\) on every sequence in Section~1 using \(\operatorname{poly}(d,\log(1+t))\) bit operations per round when, after the trade, each entry of the row normalized to maximum one is accessible by its binary fractional prefix (and integer part). The strategy reads \(O(\log(d(1+t)))\) bits per entry. For explicitly encoded nonnegative rational price relatives of total length \(B_t\) on round \(t\), the bound becomes \(\operatorname{poly}(d,\log(1+t),B_t)\). The persistent vertex arrays require \(O(d^3\log(d(1+t)))\) bits.
+\end{theorem}
+
+\paragraph{Chart and price precision.}
+Use \(x=(w_1,\ldots,w_n)\), \(w_d=1-\sum x_i\), and \(c=0,b=x,M=I\) initially. The linear coordinate map has singular values in \([1,\sqrt d]\), and \(\|x\|\le1\). Sections~3, 4 and~\ref{sec:tolerance} use the relative barrier and metric norms, so their constants carry over. In Section~\ref{sec:raw} the upper bound on the coordinate Hessian \(R''\) gains a factor at most \(d\), which replaces \(P_0\) by \(dP_0\). Use the same known-epoch floor and tolerance. Given the first \(b\) binary places of each normalized relative, add \(2^{-b}\) to the truncated value and cap at one. The resulting row \(\widetilde r\) dominates \(r\) and differs from it by at most \(2^{-b}\) in each coordinate. Choose \(2^{-b}\le a/T\). Every traded gain on the true row is at least \(a\). The comparator gains increase under quantization, while the increase in traded log gain is at most \(2^{-b}/a\). The total cost of using the quantized sequence is at most one per epoch. Rational inputs allow the required prefixes to be computed by integer division after rescaling the row.
+
+\paragraph{Rounding at the simplex vertices.}
+After the restriction in Theorem~\ref{thm:tolerance}, take the largest power of two \(\delta\) satisfying \(8(n+1)(1+3\mu n)\delta\le\epsilon\). At each vertex round all elements of \(c,b,M\) with absolute error at most \(\delta\), copying corresponding entries to preserve symmetry. Subtract \((n+2)\delta\) from the rounded \(c\) and add \((2n+1)\delta I\) to the rounded \(M\). Write \(\theta=8(n+1)\delta\). The old quadratic minus the rounded quadratic at vertex \(i\) is \(e_i(\xi)\). Its Hessian \(D_i\) lies between \((n+1)\delta I\) and \((3n+1)\delta I\), since an \(n\)-by-\(n\) matrix with entry errors at most \(\delta\) has operator norm at most \(n\delta\). Its constant term is at least \((n+1)\delta\) and its linear coefficient has norm at most \(\sqrt n\,\delta\). Completing the square gives \(e_i\ge0\) everywhere. On the Euclidean unit ball \(e_i,\|\nabla e_i\|,\|D_i\|_{\rm op}\le\theta\).
+
+Let a subscript \(r\) denote the rounded state and omit it for the temporary state just before rounding. We have \(M\preceq M_r\preceq(1+\theta)M\). For \(\|\xi\|\le1\),
+\[
+ \|(J_r-J)h\|\le\theta\sum_i|\partial_h w_i|
+ \le \theta\max_i|\partial_h w_i/w_i|\le\theta\|h\|_K/13 .
+\]
+In the stacked norm with squared components \(h^\top R''h\) and \(\|M^{-1/2}Jh\|^2\), first change \(J\), then change \(M\). Triangle inequalities give
+\[
+ (1-\theta)^2 K/(1+\theta)\preceq K_r\preceq(1+\theta)^2K,\qquad
+ |L_r-L|\le (1+3\mu n)\theta=:\zeta\le\epsilon .
+\]
+The last bound uses \(\theta\le1/4\) and \(f-f_r=\sum w_i e_i\le\theta\).
+
+At the trade \(p\), the pre-rounding dual gradient at its origin has dual metric norm at most \(\epsilon+\mu s+\mu\eta<0.21\), as in Theorem~\ref{thm:tolerance}. Strong dual concavity puts the objective on the metric unit sphere below its anchor by at least \((1-\mu/\lambda)/2-0.21>0.19\). That sphere and its interior lie in the Euclidean unit ball. The perturbation is at most \(\zeta\) there, so concavity puts the rounded maximizer at \(p\) inside the same sphere and \(F_r(p)\le F(p)+\zeta\). The retained lift at radius \(r\le1\) also stays in the Euclidean dual unit ball. Its endpoint value drops by at most \(\zeta\). In the boundary test of Theorem~\ref{thm:tolerance} the left side increases by at most \(2\zeta\) and remains below \(0.275\), using \(s\le1/169,\epsilon\le1/256\). Convexity of \(F_r\) gives the same localization. The lower bound on its minimum loses at most \(\zeta\), giving
+\[
+ \ell(p)+\min F_{\rm old}-\min F_r\le 3\epsilon+\zeta\le4\epsilon.
+\]
+
+\paragraph{Comparator and storage after rounding.}
+The signed rounding subtracts \(e_i\ge0\) at each vertex. The two upper bounds of Section~\ref{sec:raw} therefore hold for the actual stored arrays after arbitrarily many rounds. Equation~\eqref{eq:global} applies with \(dP_0\) in this chart. Telescoping the \(4\epsilon\) payment over any prefix, then charging quantization and smoothing, gives \(O(d\log(1+T))\) regret in each epoch with \(d\le T\). Equivalently the wealth inequality holds for every comparator, including those with a zero gain.
+
+The vertex metric gains at most \(\theta I\) in each rounding, so \(m_t\le1+1/a+T\theta\). The selected joint value is at least \(-4T\epsilon-\epsilon^2\). Applying the same quadratic bound on \(\sqrt H\), with the chart factor \(d\) inside the logarithm, bounds every unrounded vertex coefficient by a polynomial of absolute degree. Rounding perturbs the constant, gradient and Hessian at the new origin by at most \(\theta\). The dyadic mesh then gives \(O(\log(dT))\) bits per stored coefficient. In the implementation subtract \(\ell(p)\) from the constant of every new row before storage. Adding back the cumulative traded loss as a common scalar for the analysis leaves all rounding errors, objectives' derivatives and iterates as above. Its magnitude is at most \(T\log(1/a)\). All temporary coefficient arithmetic can consequently be rational.
+
+\paragraph{A rational retained space.}
+At the trade find a nonzero rational left null vector of \(A^{-1}J_*\) by elimination. Let \(u\) denote its Euclidean normalization, choosing the sign with \(u_{n+1}\ge0\). Compute a rational \(v\) within \(h\le\epsilon/[32000(1+U_A)]\) of \(e_{n+1}+u\), where \(U_A\ge\|A\|_{\rm op}\) is any polynomially bounded rational upper bound. Then \(P_v=I-2vv^\top/(v^\top v)\) is exactly rational orthogonal. Use its first \(n\) columns. The physical normal \(-P_v e_{n+1}\) differs from \(u\) by at most \(8h\), by the normalization inequality and \(\|e_{n+1}+u\|\ge1\). The corresponding whitened normal is obtained by applying \(L^{-1}\) and normalizing. Its deviation from the exact whitened null direction is at most \(16\sqrt{\kappa(A)}h\), where \(\kappa\) is the spectral condition number. Since \(A\succeq I\) and \(\|C\|_{\rm op}\le1\), this gives \(\eta\le\epsilon/1000\). Clear denominators and use rational elimination with pivoting: intermediate entries are ratios of minors of polynomial-size integer matrices, hence have polynomial bit length by Hadamard's inequality. This applies to the normal computation and to the inverses in the saddle oracle. After rescaling the null vector to largest absolute entry one, approximating its normalized coordinates uses integer square roots at polynomial bit precision. The entries of \(P_v\) only have to be retained during this update.
+
+\paragraph{An exact rational retained space.}
+There is also a finite-precision implementation with zero tangent residual on every round. It yields the same regret, bit cost and storage bounds. Use rational elimination as above to obtain a nonzero physical normal \(a\) with \(a^\top A^{-1}J_*=0\). Permute a largest-magnitude entry to the last position and set \(b=a_{1:n}/a_{n+1}\). The matrix \(B=\begin{bmatrix}I_n\\-b^\top\end{bmatrix}\) spans \(a^\perp\), with \(B^\top B=I+bb^\top\). Write \(t=\sqrt{1+b^\top b}\), and take a dyadic \(s\) with \(t\le s\le t+\delta\), where \(\delta\) is the largest power of two at most \(1/(16T)\) for the epoch length \(T\). Use the rational basis
+\[
+ Q=B\left(I-\frac{bb^\top}{s(s+1)}\right)
+\]
+and undo the row permutation. All singular values on \(b^\perp\) are one. For \(b\ne0\) the singular value on its span is \(f=t(1-(t^2-1)/(s(s+1)))\). Since
+\[
+ f-1=\frac{(t-1)(s-t)(s+t+1)}{s(s+1)}\in[0,2\delta],
+\]
+the basis spans the exact hyperplane and satisfies \(I\preceq Q^\top Q\preceq (1+2\delta)^2 I\). When \(b=0\) its Gram matrix is the identity. Computing \(s\) requires one integer square root by rounding \(\sqrt{(1+b^\top b)/\delta^2}\) upwards on the integer grid.
+
+To check the change of basis in the analysis, write \(Q=UH\) with \(U\) orthonormal and \(H\) invertible. The inverse-metric Gram term for the restriction is invariant under this reparameterization: the reduced metric becomes \(H^\top(U^\top A U)H\) and the reduced mixed derivative \(H^\top U^\top J_*\). The quadratic and volume therefore equal their orthonormal-coordinate values at corresponding dual points, including along lines. Use the exact-contact payment with \(\eta=0\). The stored vertex lower bound survives because \(Q^\top Q\succeq I\); hence the metric unit ball after restriction still lies in the Euclidean unit ball used by the rounding proof. For the upper bound put \(c=(1+2\delta)^2,\ B_*=1+1/a_{\rm floor}\), where \(a_{\rm floor}=1/[d(T+1)]\). The rounded vertex norm obeys \(m_{j+1}\le c\max(m_j,B_*)+\theta\). Thus \(m_j\le c^j(B_*+j\theta)\) and \(c^T\le e^{4T\delta}\le e^{1/4}\). The two terminal quadratic bounds are preserved under every affine restriction. These estimates preserve the coefficient and saddle-oracle bounds of this section. The entries of the graph matrix \(B\) have magnitude at most one, their rational bit lengths are polynomial by the same elimination argument, and the basis is discarded after the rounded update.
+
+\paragraph{An exact determinant oracle.}
+The stopping tests can also be evaluated with determinants alone. Put \(W=\operatorname{diag}(w)\), let \(D\) be the simplex chart matrix, and write \(M=M(w)\), \(J=J(w,v)\). Define
+\[
+ C=\begin{pmatrix}
+ W^2&0&13D\\ 0&M&J\\ -13D^\top&-J^\top&0
+ \end{pmatrix}.
+\]
+Eliminating \(W^2\), then \(M\), gives \(\det C=(\prod_i w_i^2)\det M\det K\). Thus the joint objective equals
+\[
+ f-201\sum_i\log w_i+16(\log\det C-\log\det M).
+\]
+For a nonsingular \(A\) and velocity \(H\) write \(b(A,H)=\sum_j\det(A[j\leftarrow H_{:j}])/\det A\), where the bracket replaces column \(j\). Multilinearity gives the logarithmic derivative even if some replaced matrices are singular. For any joint direction, compute
+\[
+ L' = f'-201\sum_i w_i'/w_i+16\{b(C,C')-b(M,M')\}.
+\]
+Here \((W^2)'=2WW'\), \(M'=\sum_i w_i'M_i\), and \(J'\) follows from the affine dependence on \(v\). All operations are rational. The \(2n\) coordinate directions need \(O(d^5)\) arithmetic operations per gradient with ordinary elimination. The determinants and intermediate elimination entries have polynomial bit lengths by the same minor bounds as above. This oracle gives a second implementation of the finite-precision strategy. The faster trace formulas in Section~\ref{sec:cost} supply the stated real-arithmetic rate.
+
+Write \(g_x,g_v\) for the coordinate gradients and \(m=\min(0,\min_j(g_x)_j)\). The oracle accepts when
+\[
+ g_x^\top x-a\textstyle\sum_j(g_x)_j-(1-da)m\le\epsilon,\qquad
+ g_v^\top g_v\le\epsilon^2 .
+\]
+Indeed each floor-simplex weight consists of the floor \(a\) plus its share of mass \(1-da\). The last asset has chart coefficient zero. For every feasible displacement \(h\) the first test gives \(g_x^\top h\ge-\epsilon\). Since \(M\succeq I\), the second gives \(\lvert g_v^\top k\rvert\le\epsilon\sqrt{k^\top Mk}\) for every \(k\). Consequently the joint derivative along any such \((h,k)\) is at least \(-\epsilon-\epsilon\sqrt{k^\top Mk}\), including for boundary trades. Integrating the dual curvature bound of Lemma~\ref{lem:geometry} gives \(F(p)\le L(p,v)+\epsilon^2\).
+
+\paragraph{A rational stopping rule and ellipsoids.}
+Use a rational box \([-B,B]^n\) for the dual coordinates, with \(B\) strictly above the bound in Section~\ref{sec:cost}, using rational upper bounds on the norms. The product with the floor simplex has polynomial diameter and contains a ball of inverse polynomial radius. Both saddle gradients are rational at a rational center. Test primal linear feasibility, the box constraints, the primal gap and the squared dual residual by rational comparisons. Normalize a cutting normal to largest absolute entry one. Section~\ref{sec:cost} supplies the same preserved homothetic copy on every unsuccessful cut. We specify the bit precision needed to use the central-cut update from~\cite{gls}.
+
+Let \(m=2n\ge2\) and start with squared radius at least one. If \(S\) is the current ellipsoid shape and \(g\) the cutting normal, the ideal updated shape is
+\[
+ S'=\frac{m^2}{m^2-1}\left(S-\frac{2Sgg^\top S}{(m+1)g^\top Sg}\right).
+\]
+It satisfies \(S'\succeq (m/(m+1))^2S\). At cut \(k\), counting from zero, put \(l=4^{-(k+1)}\) and \(\gamma=1/(32m^2)\). Inductively \(S'\succeq l I\). Approximate the usual center shift \(-Sg/[(m+1)\sqrt{g^\top Sg}]\) and round the new center with combined Euclidean error at most \(\gamma\sqrt l\). The ellipsoid at this center with shape \((1+\gamma)^2S'\) contains the ideal update. Round that shape symmetrically with entry errors at most \(\Delta\), using the largest dyadic grid \(\Delta\le\gamma l/m\), then add \(m\Delta I\). The result lies between \((1+\gamma)^2S'\) and \((1+5\gamma)S'\). Each volume ratio is therefore at most
+\[
+ \exp\{-1/[2(m+1)]+5m\gamma/2\}\le \exp\{-1/(8m)\}.
+\]
+The preserved homothetic copy gives \(k=O(m^2\log(dT))\) by the argument of Section~\ref{sec:cost}. The largest shape eigenvalue grows by at most a factor three per cut. Center coordinates, center shifts and stored shape entries thus have polynomial bit length after grid rounding; a dyadic center grid of step at most \(\gamma\sqrt l/(4m)\) suffices. The radicand \(g^\top Sg\ge4^{-k}\), so the required center accuracy takes polynomially many bits and elementary bit operations. For instance, each shift component can be approximated by a signed integer square root after squaring the component and scaling by the center grid. All temporary denominators are polynomial in bit length because each cut starts from rounded data and uses a fixed number of matrix operations and solves. These bounds establish Theorem~\ref{thm:bits} by the same epoch schedule as Theorem~\ref{thm}; the extra input approximation fee is at most one per nonuniform epoch. \hfill\(\square\)
+
+\subsection*{A path-dependent bound and a fair-market consequence}
+For the finite-precision strategy let \(s_t=g_t^\top K_t^{-1}g_t\) use the quantized observed row and the pre-update stored metric at the trade. Put \(s_t=0\) on uniform epochs and when \(d=1\). There is a deterministic \(C(d,T)=O(d\log(1+T))\) such that, simultaneously for all horizons,
+\[
+ \mathcal R_T+\tfrac{13}{2}\sum_{t=1}^T s_t\le C(d,T),
+\]
+where \(\mathcal R_T\) uses the true returns. The anchor credit is \(16\log(1+s/2)\ge8s/(1+s/2)\ge159s/20\), since \(s\le1/169\). With \(u=\sqrt s\le1/13\), the motion coefficient in Section~\ref{sec:tolerance} satisfies \(\beta=u+32s/13\le6u/5\). Thus
+\[
+ (\beta+2\epsilon)^2\le(36/25)s+(24/65)\epsilon+4\epsilon^2 .
+\]
+Before dropping the anchor credit, the rounded payment is at most \(2\epsilon+\zeta+\epsilon^2+32\eta^2+(\beta+2\epsilon)^2-16\log(1+s/2)\). Using \(\zeta\le\epsilon,\ \eta\le\epsilon/1000,\ \epsilon\le1/256\), this is at most \(4\epsilon-(13/2)s\), since \(159/20-36/25=651/100\). Telescope this inequality over each epoch. For each nonuniform epoch use the right side of \eqref{eq:end} with \(4T_e\epsilon\) and \(dP_0\) in place of \(2T_e\epsilon\) and \(P_0\), using the planned length \(T_e\) for the epoch parameters. Add two for input quantization and comparator smoothing. For a uniform epoch prefix of length \(m\) charge \(m\log d\). Summing these deterministic fees gives the asserted \(C\) by the restart argument. The same argument applies to exact compression with \(\eta=\zeta=0\) and true rows.
+
+\begin{theorem}\label{thm:path}
+For the exact rational retained space of Section~\ref{sec:bits}, or the exact real-arithmetic strategy, the same deterministic \(C(d,T)\) satisfies
+\[
+ \mathcal R_T+\sum_{t=1}^T\Psi(s_t)\le C(d,T),\qquad
+ \Psi(s)=16\log(1+s/2)-\tfrac{10}{11}b(s)^2,\qquad
+ b(s)=\sqrt{\frac{s}{1+s/2}}+\frac{4\sqrt{53}}{13}s .
+\]
+Throughout \(0\le s\le1/169\) one has \(\Psi(s)\ge(337/50)s\), and \(\Psi(s)/s\to78/11\) as \(s\downarrow0\).
+\end{theorem}
+\begin{proof}
+Write \(z=g^\top h\) and \(r^2=h^\top Kh+z^2/2\) at the trade. Cauchy--Schwarz in \(K\) gives \(z^2\le s(r^2-z^2/2)\). The slope of the appended row on the lift is \(-z\). The sharp bound on the slope of the volume credit in Section~4, multiplied by \(32\), contributes at most \(4\sqrt{53}\,sr/13\). Thus the old stopping tests and exact tangent contact bound the initial joint derivative below by \(-\epsilon-(b(s)+\epsilon)r\).
+
+For \(r\le1\), integrate the lifted curvature and subtract the rounding error \(\zeta\) at its endpoint. This bounds the rounded envelope below by \(A_0-\epsilon-\zeta-(b(s)+\epsilon)r+11r^2/40\). At \(r=1\) it exceeds the rounded envelope at the trade, which is at most \(A_0+0.00312+\zeta\). Here \(b(s)<1/10\) and \(\zeta\le\epsilon\le1/256\). The same chord argument as in Section~4 covers all endpoints outside the unit ball. Completing the square retains the coefficient \(10/11\) on \((b(s)+\epsilon)^2\). Since \(\min F_{\rm old}+\ell(p)\le A_0+\epsilon^2-16\log(1+s/2)\), the rounded single-round fee after adding \(\Psi(s)\) is at most
+\[
+ \epsilon+\zeta+\tfrac{21}{11}\epsilon^2+\tfrac{20}{11}b(s)\epsilon\le \tfrac{11}{5}\epsilon .
+\]
+The earlier telescoping, price quantization and comparator estimates therefore give the stated \(C(d,T)\).
+
+To check the uniform constant, \(b(s)/\sqrt s=(1+u^2/2)^{-1/2}+4\sqrt{53}\,u/13\) increases on \(0\le u=\sqrt{s}\le1/13\), by differentiation. At \(u=1/13\) it is at most \(41/35\), using \((1+1/338)^{-1/2}\le999/1000\) and \(\sqrt{53}\le233/32\). Also \(\log(1+x)\ge2x/(2+x)\) for \(x\ge0\), by differentiation. For \(s>0\) this gives
+\[
+ \frac{\Psi(s)}s\ge\frac{5408}{677}-\frac{10}{11}\left(\frac{41}{35}\right)^2>\frac{337}{50}.
+\]
+At zero \(\Psi(0)=0\), and the limit follows from the displayed formula.
+\end{proof}
+
+For a probabilistic implication, write \(\bar r_t=d^{-1}\sum_i r_{t,i}>0\). Suppose the conditional mean of each \(r_{t,i}/\bar r_t\), given the past, is one. Then for every \(0<\delta<1\),
+\[
+ \Pr\!\left\{\exists T\ge1:\ \tfrac{13}{2}\sum_{t\le T}s_t\ge C(d,T)+\log(1/\delta)\right\}\le\delta .
+\]
+For either exact-retention strategy in Theorem~\ref{thm:path} the same crossing bound holds with \(\sum_{t\le T}\Psi(s_t)\) in the event.
+The strategy-to-equal-weight wealth ratio \(Z_T\) starts at one and is a nonnegative martingale because the trade is predictable. Comparison with equal weighting gives \((13/2)\sum_{t\le T}s_t\le C(d,T)+\log Z_T\). Stopping at the first crossing of \(1/\delta\) by \(Z\), capped at any finite horizon, bounds the crossing probability by \(\delta\); increasing the cap gives the result.
+
+\section{Numerical checks}
+The rational reflection implementation of Section~\ref{sec:bits} was run on rotating single-winner markets. Over four rounds in two assets it took 100, 103, 108 and 111 cuts. Over three rounds in three assets it took 480, 498 and 495. Every accepted trade passed the rational saddle tests and every retained basis passed exact orthogonality and residual tests. At the end of each run the largest bit length of any numerator or denominator in the stored arrays was 22 and 24, respectively. A separate exact test computed the global minima of 216 vertex rounding penalties and checked their slope bounds after translating the dual origin. Explicit rational and binary-prefix trades agreed across an epoch restart. For the exact-tangent implementation the same markets took 100, 113, 115 and 117 cuts in two assets, and 480, 493 and 497 cuts in three assets. The final coefficient widths were again 22 and 24 bits. On 36 rational block systems we checked equality of the lifted vectors and their Gram matrices before and after restriction, including 25 non-isometric bases. These short runs exercise the operations in the proof. Practical runtime at larger dimensions remains to be measured.
+
+For the positive-tolerance update we tested 160 matrices in primal dimensions one through eight, including zero and nearly dependent columns. Half of the tests used a larger residual budget of \(0.04\) to make the predicted quadratic volume loss visible in floating point. The largest ratio of residual to budget was \(0.651\). In 115 tests the residual exceeded \(10^{-12}\). The largest discrepancy between the observed half-log-determinant loss and \(-\log(1-\eta^2)/2\) was below \(1.8\times10^{-15}\). The derivative of the same loss, computed independently by differentiating the two metrics, agreed with the scalar formula within \(2.2\times10^{-15}\). A separate four-asset replay used the prescribed tolerance over 48 rounds, alternating an all-assets tie every third round with a single winner selected from the least-weighted assets. Both saddle residuals met \(\epsilon=1/(256\cdot48)\) throughout.
+
+We checked the volume identity and its first derivative on 160 synthetic matrix pencils in two to eight assets. Every eighth pencil had vanishing old mixed derivative by construction. The largest norm of a tangent component discarded by the computed basis was \(4.0\times10^{-15}\). A fourth-order finite difference of the joint log volume was also compared with the differentiated Gram formula. Three synthetic trading paths included a market paying only the least-weighted asset, a rotating single-industry winner, and dense lognormal returns. The two saddle residuals met \eqref{eq:gap} on every tested date. A separate implementation of the central-cut routine reached the same stopping criterion over five dates in each of two and three assets. The three-asset run used up to 352 cuts in one round.
+
+We also ran one known-horizon strategy on the 1,194 monthly value-weighted returns for the ten US industry portfolios in the Kenneth R. French Data Library, from July 1926 through December 2025~\cite{french}. Monthly percentage returns were converted to gross returns. Each month used only preceding observations to compute its trade. For this replay we used a numerical Newton solver and tested both residuals on each returned solution. Cumulative natural log wealth was \(10.393774\) for the strategy and \(10.393870\) for monthly equal weighting. The hindsight optimum was \(11.338209\), with a concavity-based optimality gap below \(3.1\times10^{-9}\). The largest absolute deviation of an asset weight from \(0.1\) was \(7.7\times10^{-5}\). The accumulated leverage was \(0.000744249\), giving a correction of \(0.004838\) in the path-dependent bound, compared with observed log-wealth regret \(0.944435038\). The nonlinear credit in Theorem~\ref{thm:path} was \(0.005273907\) on the same numerical trades. The theoretical parameter choice therefore kept the strategy close to equal weighting across this sample. The historical calculation uses gross returns before transaction costs. The worst-case bound concerns the growth of regret across arbitrary sequences. In this replay equal weighting earned slightly more.
+
+\paragraph{Scope of verification.}
+The bordered determinant identity and its column-replacement derivative are proved in Lean. In exact rational tests the resulting gradient agrees with the trace implementation along 48 coordinate and joint directions, including states with \(J=0\). The two oracles also produced the same exact portfolios through a restart. The Lean stopping theorem deduces the old dual supremum gap and joint directional lower bound from the finite tests on the determinants. For the observed row, it also bounds the pure-dual derivative of the augmented objective by \(\rho\) times its metric length.
+
+The Lean companion proves both directional bounds of Lemma~\ref{lem:geometry} starting from the vertex arrays and the ordinary log determinant. The statement allows the augmented and compressed states to have different dual dimensions. For the inverse-metric lift in Section~4 it gives the integrated lower bound along the unit segment with coefficient \(0.275\). For the observed return row, Lean derives the leverage cap, the rank-one formula from the augmented block metric, and its first directional log-volume derivative in the original coordinates. It proves the full-lift coefficient \(\sqrt{53}/8\), the pure-dual coefficient \(\sqrt{2+1/169}/4\), and the scalar accounting that retains \((13/2)s\). The exact-contact result also applies to rectangular, noncontracting coordinate maps of the stored vertex quadratics. It preserves the trade value and tangential derivative of the full objective in physical coordinates. Other modules cover scalar tolerance estimates, the signed rounding recursion, and the comparison with true wealth over any epoch prefix conditional on the one-step payment. The remaining proof obligations include connecting the selected saddle residuals and the rounded update to the one-step payment. The complete horizon-free regret and operation counts remain paper proofs.
+
+\paragraph{AI assistance.}
+OpenAI Codex assisted with developing the algorithm and proof, writing the manuscript, and producing the verification code. Shifan Zhang is the named human author.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{cover} T. M. Cover. Universal portfolios. \emph{Mathematical Finance} 1(1), 1--29, 1991. \href{https://doi.org/10.1111/j.1467-9965.1991.tb00002.x}{doi:10.1111/j.1467-9965.1991.tb00002.x}.
+\bibitem{open} T. Van Erven, D. Van der Hoeven, W. Kot{\l}owski and W. M. Koolen. Open problem: fast and optimal online portfolio selection. \emph{Proceedings of COLT}, PMLR 125, 3864--3869, 2020.
+\bibitem{jog} R. J\'ez\'equel, D. M. Ostrovskii and P. Gaillard. Efficient and near-optimal online portfolio selection. \emph{Mathematics of Operations Research} 51(2), 1350--1384, 2026. \href{https://doi.org/10.1287/moor.2023.0175}{doi:10.1287/moor.2023.0175}.
+\bibitem{dons} Z. Mhammedi and A. Rakhlin. Damped Online Newton Step for portfolio selection. \emph{Proceedings of COLT}, PMLR 178, 5561--5595, 2022.
+\bibitem{bisons} J. Zimmert, N. Agarwal and S. Kale. Pushing the efficiency-regret Pareto frontier for online learning of portfolios and quantum states. \emph{Proceedings of COLT}, PMLR 178, 182--226, 2022.
+\bibitem{gls} M. Gr\"otschel, L. Lov\'asz and A. Schrijver. \emph{Geometric Algorithms and Combinatorial Optimization}. Springer, 1988.
+\bibitem{french} K. R. French. Ten industry portfolios, monthly value-weighted returns. \emph{Data Library}, Dartmouth College. \href{https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/det_10_ind_port.html}{Data set description}.
+\end{thebibliography}
+\end{document}
+

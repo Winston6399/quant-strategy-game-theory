@@ -1,0 +1,334 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{hidelinks,pdfauthor={Shifan Zhang},
+  pdftitle={Quadratic Minorants and Repeated Low-Gain Returns in Online Portfolios}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\DeclareMathOperator{\argmin}{argmin}
+\title{Quadratic Minorants and Repeated Low-Gain Returns in Online Portfolios}
+\author{Shifan Zhang}\date{November 30, 2026}
+\begin{document}\maketitle
+\begin{abstract}
+We study online portfolio selection against the best constant rebalanced
+portfolio over $T$ rounds with $d$ assets. After normalizing the maximum
+return on each round to one, call a round low-gain if the played portfolio
+earns less than a fixed positive threshold. We give a deterministic
+algorithm with $O(d\log(1+T))$ regret and worst-round arithmetic cost
+polynomial in $d$ and $\log(1+T)$ whenever the low-gain rounds contain
+at most $O(d)$ distinct normalized return vectors. Their multiplicities
+and order are unrestricted. The algorithm accumulates quadratic loss
+minorants on ordinary rounds and retains exact logarithmic losses on
+low-gain rounds. We also construct a distribution on binary returns
+under which a polynomial-size library of convex minorants selected
+before each draw incurs linear expected cumulative approximation error
+along the predictions of any learner attaining the target regret, even
+when a template can be rescaled and shifted after the draw.
+\end{abstract}
+\section{Online portfolio selection}
+At time $t$ play $x_t$ before seeing a nonzero nonnegative return $r_t$,
+normalized to $\|r_t\|_\infty=1$. Regret compares log wealth to every
+fixed simplex portfolio. The question is whether logarithmic regret
+and fast worst-round updates are simultaneously possible
+\cite{cover,jog}. We give a trajectory-dependent sufficient condition
+and a counterexample for a natural bounded-memory update.
+Explicitly, writing $\Delta_d=\{w\ge0:\sum_i w_i=1\}$, the regret to
+$u\in\Delta_d$ is $\sum_t\log((r_t^\top u)/(r_t^\top x_t))$.
+The unrestricted simultaneous guarantee remains open.
+
+\begin{theorem}
+Fix $0<\beta<1$, a horizon $T\ge2$ and $2\le d\le T$.
+Call a round low-gain if $r_t^\top x_t<\beta$. Let $M$ count
+distinct normalized returns on low-gain rounds only and $n_j$ their
+multiplicities. There is a proper deterministic algorithm whose regret
+at every prefix is at most
+\[
+ 3+\frac{2d}{\beta}\log(1+T/\beta)
+ +M\log(d(T+1))+\sum_{j=1}^M\log n_j .
+\]
+Its worst-round time is polynomial in $d,1+M,\log(T+1)$ for fixed
+$\beta$, in the unit-cost real arithmetic model with elementary
+logarithms and square roots. Space for the loss representation is
+$O(d^2+Md)$. In particular, if $M=O(d)$ it achieves both requested
+bounds. This includes every stream interleaving arbitrarily many
+normalized rows in $[\beta,1]^d$ with rows from an unknown dictionary
+of $O(d)$ other vectors, in arbitrary order.
+\end{theorem}
+
+\paragraph{Update.} Put $a=1/(d(T+1))$ and $D=\{x\in\Delta_d:x_i\ge a\}$.
+Write $F_0(x)=\|x\|^2/2$, $v_t=\argmin_D F_{t-1}$.
+Play an approximate minimizer $x_t\in D$ at Euclidean distance at
+most $e=a/(4T\sqrt d)$ from $v_t$. For a low-gain round add
+$h_t(x)=-\log(r_t^\top x)$ to $F_{t-1}$. Otherwise set
+$g=r_t/(r_t^\top x_t)$, $z=g^\top(x-x_t)$ and add
+\[
+ h_t(x)=-\log(r_t^\top x_t)-z+\tfrac12\beta z^2.
+\]
+The Hessian and linear term of the quadratics are accumulated once.
+Store one row and a positive integer count per distinct low-gain row.
+All classifications take place after observing the return.
+
+\paragraph{Comparator and approximation.}
+On an ordinary round $0<1+z\le1/\beta$ for every $x\in D$.
+The remainder $z-\log(1+z)=\int_0^z s/(1+s)\,ds$ is at least
+$z^2/[2(1+\max(z,0))]$, by bounding the denominator along the
+segment (reverse the integral when $z<0$). Thus $h_t$ minorizes
+the actual loss everywhere on $D$ with
+equality at the played point. The gradient of every $h_t$ has norm
+at most $2\sqrt d/a$ on $D$: for the quadratic its scalar factor
+$-1+\beta z$ has modulus at most two. On ordinary rounds that
+gradient bound also holds with $a$ replaced by $\beta$.
+Consequently replacing played points by exact $v_t$ in the surrogate
+loss sum costs at most $1/2$. Mixing any comparator with uniform at
+weight $1/(T+1)$ puts it in $D$ at total log cost at most one.
+
+\paragraph{Potential increment.}
+Write $v=v_t$, $v'=v_{t+1}$ and $G_t=F_t(v)-F_t(v')$. Telescoping
+the minimum values yields, for each $u\in D$,
+\[
+ \sum_t (h_t(v_t)-h_t(u))\le F_0(u)-\min_D F_0+\sum_t G_t .
+\]
+For an ordinary round put
+$A_t=I+\beta\sum_{s\le t,\,s\ \mathrm{ordinary}}g_sg_s^\top$.
+The curvature of $F_t$ dominates $A_t$. The variational inequality
+at $v$ for $F_{t-1}$ and completion of the square give
+$G_t\le\frac12\|\nabla h_t(v)\|_{A_t^{-1}}^2\le2 g_t^\top A_t^{-1}g_t$.
+By the matrix determinant lemma this last quadratic form without the
+factor two, times $\beta$, equals $b/(1+b)$ where
+$b=\beta g_t^\top A_{t-1}^{-1}g_t$. It is at most $\log(1+b)$.
+Since $\beta\|g_t\|^2\le d/\beta$, the sum of ordinary increments is
+at most $2\log\det A_T/\beta\le(2d/\beta)\log(1+T/\beta)$.
+
+\begin{lemma}
+On an exact logarithmic update with $n$ preceding copies in the
+logarithmic part, put $s=r^\top v'/r^\top v$. Then $s\ge1$ and,
+if $n>0$, $n(s-1)\le1$.
+\end{lemma}
+\begin{proof}
+Since $F_{t-1}(v')\ge F_{t-1}(v)$ and $F_t(v')\le F_t(v)$,
+$0\le G_t\le\log s$. Write $F_{t-1}=J-n\log(r^\top x)$ with $J$
+convex. The two first-order optimality inequalities on $D$, added
+using direction $v'-v$ at $v$ and its negative at $v'$, and
+monotonicity of $\nabla J$, give
+\[
+ n(s-1)^2/s\le (s-1)/s.
+\]
+Cancel when $s>1$; equality of gains is immediate.
+\end{proof}
+The first occurrence costs at most $\log(1/a)$, since gains on $D$
+are in $[a,1]$. All later occurrences of that same row together cost
+at most $\sum_{n=1}^{n_j-1}\log(1+1/n)=\log n_j$. Intervening
+quadratic and other logarithmic updates do not affect this argument.
+Adding the comparator, optimization and initialization costs proves
+the stated regret bound.
+
+\paragraph{Worst-round implementation.}
+The dictionary can be searched by linear scan. With $M$ stored rows
+one value/gradient call costs $O(d^2+Md)$ arithmetic operations.
+An objective tolerance $e^2/2$ implies the required distance by
+unit strong convexity. For clarity, a central-cut ellipsoid in the
+affine simplex hull, initialized at the unit ball about uniform,
+uses $O(d^2\log(dT))$ calls for fixed $\beta$. Indeed all objectives
+are $L=1+2T\sqrt d/a$ Lipschitz on $D$. Even when an optimum $v$
+lies on the floor, the sublevel set of accuracy $e^2/4$ contains
+the image of $D$ by $y\mapsto(1-\theta)v+\theta y$ with
+$\theta=\min(1,e^2/(8L))$. This image contains an affine ball of
+radius $\theta(1/d-a)$; its diameter displacement from $v$ is at
+most $2\theta$. Feasibility cuts and feasible-center gradient cuts
+retain that ball until a center of accuracy $e^2/2$ is found.
+The usual volume decrease gives the call bound (interval bisection
+in dimension one). Keep the best feasible center. No knowledge of
+the number of types is needed for the growing dictionary.
+
+\paragraph{A globally optimal-regret variant.}
+Use at most $d$ types in the fast algorithm. On the first overflow
+round the decision is already known; charge its loss relative to any
+comparator by $\log(1/a)$ and switch on the following round to
+full-history VB-FTRL \cite{jog} initialized on the suffix alone.
+Each segment compares to the same fixed portfolio. Prefix and suffix
+bounds imply $O_\beta(d\log(1+T))$ regret on every stream. The
+fast worst-round guarantee holds through the overflow decision.
+The suffix algorithm still has horizon-dependent cost.
+
+\paragraph{Why a constant-cost overflow update fails.}
+Suppose instead the exact-leader implementation fills its $d$ slots
+and on every new low-gain type subsequently adds a constant to $F$.
+Choose fixed $d>2/\beta$. For each of the first $d+1$ rounds let
+$i$ be a minimum-weight asset and give it gain one, all others
+gain $\epsilon_t$, where $0<\epsilon_t<\beta/2$ are distinct.
+The learner gain is at most $1/d+\epsilon_t<\beta$. Hence the first
+$d$ rows fill the dictionary and the last row overflows. Repeat the
+overflow row forever. The exact leader then stays fixed, earns less
+than $\beta$ per round, and asset $i$ earns one on the suffix.
+Choose the first $d+1$ distinct $\epsilon_t$ in $[\beta/4,\beta/2)$;
+the prefix can offset at most $d\log(4/\beta)$ of suffix regret.
+This gives linear regret for this particular fast fallback, including
+when the floor depends on $T$. It gives no lower bound for the
+original online optimization problem.
+
+\section*{Optimistic templates on the realized trajectory}
+For a library of at most $d$ nonnegative nonzero rays, include
+$\mathbf1$ as one possible fallback ray (one extra slot is harmless).
+On an ordinary round keep the quadratic update. On a low-gain round
+one may record and use the exact return in a free slot, or select a
+stored $h$ and a scalar $c$ such that $ch\ge r$ coordinatewise.
+For a given ray the smallest feasible scalar is
+$\max_{i:r_i>0}r_i/h_i$; an uncovered positive coordinate makes
+that ray infeasible. Among available rays minimize the observed charge
+\[
+ e_t=\log\frac{c h^\top x_t}{r^\top x_t}.
+\]
+Use the surrogate $-\log(ch^\top x)$. Its constant offset has no
+effect on any leader or stability increment. For every comparator
+this surrogate minorizes the original loss, while its shortfall at
+the played point is exactly $e_t$. The preceding proof now gives an
+all-stream, polynomial worst-round algorithm with regret at most
+$O_\beta(d\log(1+T))+E_T$, where $E_T$ sums the charges. It also
+gives a universal optimal-regret version: switch to the suffix
+algorithm only after $E_t>d\log(1+T)$. The overshoot costs at most
+$\log(1/a)$ by the all-ones fallback. This can keep the fast mode
+active on streams with arbitrarily many distinct low-gain rays.
+
+\begin{theorem}[A trajectory obstruction for the optimistic charge]
+Take $d=k^2$, $k>6$, $3/(2k)<\beta$, and $T=d^5$. Independently
+each round draw a uniform $k$-subset $S$ of $[d]$ and set $r=1_S$.
+Consider any causal learner choosing a portfolio and at most $P$
+template rays before each draw, possibly at random. Let $R$ be
+its expected regret to the fixed uniform portfolio. Let $E$ sum
+the minimum optimistic charges on low-gain rounds using those
+pre-draw libraries (including any all-ones fallback in $P$).
+Then
+\[
+ \mathbb E E\ \ge\ (\log 2)\left[T\{1-P(6/k)^k\}
+       - \frac{8d^3(d-1)}{k(d-k)} R\right].
+\]
+In particular for $P=\operatorname{poly}(d,\log T)$, any learner
+with uniform $O(d\log(1+T))$ regret incurs expected charge
+$\Omega(T)$ along its own predictions on these streams.
+Allowing $J$ exceptional rounds on which a fresh ray is used
+after observing the outcome subtracts at most $(\log 2)\mathbb E J$
+from the displayed lower bound on the charge on the other rounds.
+\end{theorem}
+\begin{proof}
+Condition on the portfolio $x$ and the library just before the
+draw. Set $Y=x(S)$, $p=k/d$ and $u=\mathbf1/d$. Uniform sampling
+without replacement gives
+\[
+ \mathbb E Y=p,\qquad
+ \operatorname{Var}(Y)=\frac{k(d-k)}{d(d-1)}\|x-u\|_2^2.
+\]
+Indeed the single and joint inclusion probabilities are $k/d$
+and $k(k-1)/(d(d-1))$, respectively. On $(0,1]$, $-\log y$
+has second derivative at least one. The conditional expected log
+regret to $u$ is at least $\operatorname{Var}(Y)/2$, also for zero
+wealth by the extended loss convention. If some coordinate differs
+from $1/d$ by more than $1/(2d)$, this costs at least
+$k(d-k)/(8d^3(d-1))$. Summing bounds the expected count of such
+rounds by the coefficient of $R$ in the theorem.
+
+On the complementary rounds every draw has $Y\le3k/(2d)<\beta$.
+If some ray $h$ covers $1_S$ with charge at most $\log2$, then
+$m_S=\min_{i\in S}h_i>0$ and
+$\sum_i h_i\le 6k m_S$, by the lower bound on each $x_i$
+and the upper bound on $Y$. Hence all elements of $S$ lie among
+the $6k$ largest entries of $h$, with ties resolved in any fixed
+order: the total number of entries at least $m_S$ is at most $6k$.
+A particular ray therefore succeeds with probability at most
+$\binom{6k}{k}/\binom{d}{k}\le (6/k)^k$. A union bound gives
+the displayed result after summation. Exceptional updates can
+erase at most one counted failure each. For $k=\sqrt d$ the regret
+deduction is $O(d^{5/2}R)=o(T)$ under the stated rate.
+\end{proof}
+The lower bound concerns upper approximations by scaled nonnegative
+rays. It places no restriction on algorithms using signed sketches,
+nonlinear summaries or a direct stability analysis of their loss.
+It also permits unlimited revisions to the library between draws.
+
+\begin{theorem}[Convex loss templates with adjustable scale and offset]
+In the same experiment, suppose the learner plays in $D$ and the library contains $P$ finite convex
+functions on $D$, chosen before the draw but allowed to depend on $x$
+and all past observations. After seeing $S$, choose any one function
+$H$, scale $b\ge0$ and offset $c\in\mathbb R$ for which
+$bH(y)+c\le-\log y(S)$ on $D$. Its charge at the decision is
+$-\log x(S)-bH(x)-c$. Sum minimum charges over low-gain rounds,
+using $+\infty$ for an empty feasible set. With $k>40$,
+$5/(4k)<\beta$, the preceding trajectory lower bound holds
+with $\log2$ replaced by $\log(4/3)$, $6/k$ by $40/k$
+and the coefficient of $R$ multiplied by four.
+\end{theorem}
+\begin{proof}
+Call a portfolio near if $|x_i-1/d|\le1/(4d)$ for every $i$.
+The same variance calculation bounds the expected number of other
+rounds with four times the previous coefficient. Fix a near $x$,
+and select one subgradient of each library member there, before the
+draw. A subgradient in the affine hull exists since $x$ is in the
+relative interior of $D$. Write $v_i=(u+e_i)/2$ for smoothed
+vertices (here $e_i$ is a coordinate vector) and
+$\pi_i=2x_i-1/d\ge1/(2d)$. Then $\sum_i\pi_i v_i=x$.
+Let $Y=x(S)\le 5k/(4d)<1/8$. Suppose a template with subgradient
+$g$ achieves charge $e\le\log(4/3)$. For $z_i=b g^\top(v_i-x)$,
+the supporting hyperplane at $x$ gives, for every $0<t\le1$,
+\[
+ t z_i\le e-\log\big((1-t)+t v_i(S)/Y\big).
+\]
+At $t=1/2$, $z_i\le2\log(8/3)<2$ for every $i$. For $i\in S$
+take $t=2Y$. Then $v_i(S)\ge1/2$ implies a gain ratio at least
+$2-2Y\ge7/4$, so
+$z_i\le-\log(21/16)/(2Y)<-d/(10k)$, since
+$\log(21/16)>1/4$. In particular $b>0$. The $\pi$-weighted mean
+of $z_i$ vanishes, and the total weighted positive part is at most
+two. At most $40k$ coordinates can therefore have $z_i<-d/(10k)$.
+All indices of $S$ must be among the $40k$ smallest unscaled scores
+$g^\top(v_i-x)$, with a fixed tie order. This ordering was fixed
+before $S$ arrived, even though both $b$ and $c$ were chosen afterward.
+The union bound and the count of near rounds finish the proof.
+\end{proof}
+An outcome-dependent linear tilt can change the ordering of the
+scores. In particular the tangent plane of the true loss at the
+decision is an exact-touching convex minorant for every outcome.
+Its curvature is zero, so the determinant argument for the ordinary
+rounds provides no corresponding stability guarantee. This delineates
+the missing step for a method based on dynamically generated minorants.
+
+\paragraph{Even an outcome-dependent quadratic loses normalized curvature.}
+Let $x$ be interior relative to $D$, $r=1_S$ with nonempty proper $S$,
+and $Y=x(S)$. A convex quadratic globally minorizing $-\log w(S)$ on
+$D$ and touching it at $x$ must have the same tangent gradient there.
+Its tangent Hessian $B$ satisfies $0\preceq B\preceq gg^\top$,
+where $g$ is the tangent projection of $r/Y$, by taking second
+directional derivatives at contact. Consequently $B=\alpha gg^\top$
+for $0\le\alpha\le1$: every vector perpendicular to $g$ is in its
+kernel. For $i\in S$ the smoothed vertex $v_i$ above has gain at
+least $1/2$. At its normalized increment $z=v_i(S)/Y-1>0$,
+minorization gives $\alpha\le2(z-\log(1+z))/z^2\le2/z$ whenever
+$Y\le1/4$. Hence $\alpha\le8Y$. Conversely the integral bound
+above shows that $\alpha=Y$ always works for normalized returns.
+This constrains a single global minorant and leaves open a regret
+proof based on accumulated directional curvature.
+
+\paragraph{Formal verification.}
+The ancillary Lean sources check the leader-potential telescoping inequality,
+the directional algebra for repeated returns, the weighted bound for negative
+slopes, the finite-library union bound and its binomial ratio estimate.
+The second-moment identity is checked given the single- and pair-inclusion
+probabilities. Using the real logarithm in mathlib, Lean also checks the
+ordinary-round quadratic minorant, the sum of the logarithmic charges
+after a first occurrence, and the expected log-loss gap for a finite
+distribution of positive gains, and the scalar curvature cap obtained
+at a smoothed winning vertex. The regret theorem, its worst-round operation count, and the
+two trajectory theorems have paper proofs; their end-to-end formalization
+remains incomplete.
+
+\paragraph{Use of generative AI.}
+The author used OpenAI Codex as a research tool in developing the
+algorithm, deriving the proofs and counterexamples, drafting the manuscript,
+and writing the Lean and Python verification code. Responsibility for
+the content rests with the author.
+\begin{thebibliography}{2}
+\bibitem{cover} T. Cover, Universal portfolios, 1991.
+\href{https://doi.org/10.1111/j.1467-9965.1991.tb00002.x}{Mathematical Finance}.
+\bibitem{jog} R. J\'ez\'equel, D. Ostrovskii and P. Gaillard,
+Efficient and near-optimal online portfolio selection.
+\href{https://doi.org/10.1287/moor.2023.0175}{Mathematics of Operations Research}.
+\end{thebibliography}
+\end{document}

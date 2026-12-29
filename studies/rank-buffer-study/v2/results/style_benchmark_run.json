@@ -1,0 +1,30 @@
+{
+  "symbol": "510500",
+  "first": "2021-01",
+  "last": "2025-12",
+  "trading_days": 1212,
+  "quotes_url": "https://huggingface.co/datasets/neigezhu/china-etf-1min-ohlcv/resolve/4b7e48c1e8265cc7d25baee55879dd5bbb24f74d/data/etf_1m/SH/510500.parquet",
+  "quotes_sha256": "84c9af5007a9be475703bb265abccb6fb738f55eeca057eac215fe7ce203119a",
+  "calendar_url": "https://huggingface.co/datasets/neigezhu/china-etf-1min-ohlcv/resolve/4b7e48c1e8265cc7d25baee55879dd5bbb24f74d/metadata/market_calendar.csv",
+  "calendar_sha256": "8ea17cdde3140aa0151d74772c8a8a8517fe926383af4f53ef38e9503061d9ea",
+  "portfolio_sha256": "6dc24817e835902c7d0a031b09fdc0d1eb73dac014e67373250e068029be4f08",
+  "distributions": [
+    [
+      "2024-05-16",
+      "2024-05-17",
+      "2024-05-22",
+      0.087
+    ],
+    [
+      "2025-01-15",
+      "2025-01-16",
+      "2025-01-21",
+      0.091
+    ]
+  ],
+  "split_day": "2022-08-26",
+  "split_ratio": [
+    114539,
+    100000
+  ]
+}

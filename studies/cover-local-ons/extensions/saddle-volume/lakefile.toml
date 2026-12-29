@@ -1,0 +1,118 @@
+name = "saddle_volume"
+version = "0.1.0"
+defaultTargets = ["Tangent", "SaddleNormalized", "SaddleContact", "SaddleLocalization", "SaddleRates", "SaddleCredit", "SaddleRounding", "SaddleTrading", "SaddlePhysicalLift", "SaddleDualGap", "SaddleAffineContact", "SaddleStopping", "SaddleExactPayment"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "f897ebcf72cd16f89ab4577d0c826cd14afaafc7"
+
+[[lean_lib]]
+name = "Tangent"
+[[lean_lib]]
+name = "SaddleProjection"
+[[lean_lib]]
+name = "SaddleVolume"
+[[lean_lib]]
+name = "SaddleRates"
+[[lean_lib]]
+name = "SaddleLogDet"
+[[lean_lib]]
+name = "SaddleDeterminant"
+[[lean_lib]]
+name = "SaddleFrame"
+[[lean_lib]]
+name = "SaddleGram"
+[[lean_lib]]
+name = "SaddlePencil"
+[[lean_lib]]
+name = "SaddleNormalized"
+[[lean_lib]]
+name = "SaddleContact"
+[[lean_lib]]
+name = "SaddleLocalization"
+[[lean_lib]]
+name = "SaddleCredit"
+[[lean_lib]]
+name = "SaddleTolerance"
+[[lean_lib]]
+name = "SaddleRounding"
+
+[[lean_lib]]
+name = "SaddleHistory"
+
+[[lean_lib]]
+name = "SaddleTransport"
+
+[[lean_lib]]
+name = "SaddleEpoch"
+
+[[lean_lib]]
+name = "SaddleSpectral"
+
+[[lean_lib]]
+name = "SaddleCertificate"
+
+[[lean_lib]]
+name = "SaddleVertex"
+
+[[lean_lib]]
+name = "SaddleMetric"
+
+[[lean_lib]]
+name = "SaddleChart"
+
+[[lean_lib]]
+name = "SaddlePositive"
+
+[[lean_lib]]
+name = "SaddleTrading"
+
+[[lean_lib]]
+name = "SaddleLocalSlope"
+
+[[lean_lib]]
+name = "SaddleWhiten"
+
+[[lean_lib]]
+name = "SaddleBlockPencil"
+
+[[lean_lib]]
+name = "SaddleStateLine"
+
+[[lean_lib]]
+name = "SaddleMovingMetric"
+
+[[lean_lib]]
+name = "SaddleTradingCurvature"
+
+[[lean_lib]]
+name = "SaddleSmoothMetric"
+
+[[lean_lib]]
+name = "SaddleObjectiveLine"
+
+[[lean_lib]]
+name = "SaddlePhysicalLift"
+
+[[lean_lib]]
+name = "SaddleDualGap"
+
+[[lean_lib]]
+name = "SaddlePhysicalCredit"
+
+[[lean_lib]]
+name = "SaddleMetricSlope"
+
+[[lean_lib]]
+name = "SaddleAffineContact"
+
+[[lean_lib]]
+name = "SaddleBorder"
+
+[[lean_lib]]
+name = "SaddleStopping"
+
+[[lean_lib]]
+name = "SaddleExactPayment"
+

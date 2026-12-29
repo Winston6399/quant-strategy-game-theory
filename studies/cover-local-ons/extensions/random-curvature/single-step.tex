@@ -1,0 +1,101 @@
+\section{One linear solve per update}\label{fast}
+
+The inner ellipsoid loop can be eliminated. In this section a round
+uses a constant number of matrix factorizations and a single
+quasi-Newton step. A deterministic change of the input ensures that the
+trade is diversified even when the internal state approaches a face.
+
+\begin{theorem}
+There is a proper algorithm attaining the expected regret rate of
+Theorem~1, with worst-round time $O(d^3\log(1+T))$ and working
+memory $O(d^2\log(1+T))$ for $2\le d\le T$. The same realization-wise
+bounds apply to a prefix of a run with a known horizon bound $T$.
+\end{theorem}
+
+Put $\alpha=1/(T+1)$, $m=\mathbf1/d$. For internal state $p$, trade
+$(1-\alpha)p+\alpha m$ and supply the internal learner with
+$r'=r+(\alpha/(1-\alpha))(m^\top r)\mathbf1$. Internal payoff ratios
+are unchanged by normalizing $r'$ to maximum one. For each comparator
+$u$, the true regret is at most the internal regret to $u$ plus
+$T\log(1/(1-\alpha))\le1$. Every coordinate of normalized $r'$ is at
+least $a=1/[d(T+1)]$. This transformation uses only the current row
+after trading. Internally use the same $q,B,M,\lambda,\mu$ as above,
+start an epoch at uniform, and minimize conceptually over the
+\emph{open} simplex. Compute $s,q,I$ at the current $p$ exactly as
+before. After updating the state, take
+\[
+ h=-H_+(p)^{-1}\nabla F^+(p),\qquad p_{\rm next}=p+Uh
+\]
+in tangent coordinates, where $H_+$ includes the newly retained
+curvature. At a reset discard the step and start at uniform.
+
+\paragraph{Local tracking.}
+Write $e=\|\nabla F(p)\|_{H^{-1}}$, $b=\|\nabla F^+(p)\|_{H_+^{-1}}$
+and $v=\|\nabla(h_t+\mu\Delta V)(p)\|_{H^{-1}}$, where $h_t$ denotes
+the surrogate loss. The previous estimates give
+$v\le17/128$ and $\mathbb E v^2\le17s/8$. Because $H_+\succeq H$,
+$b\le e+v$. Inductively $e\le1/4$, so $b<1/2$ and the displacement
+has norm $b$ in $H_+(p)$. On the segment of this step every gain and
+coordinate changes by a relative factor in $[1-\rho,1+\rho]$,
+$\rho=b/\sqrt\lambda\le1/256$. In particular the step is feasible.
+
+At every point of the interior,
+$H_+\preceq\nabla^2 F^+\preceq(1+3\mu/\lambda)H_+$.
+For the upper bound, write $H_+=\sum_j c_j z_jz_j^\top$ with
+positive row weights and negative-log gradients. In direction $y$,
+$H_+''=6\sum_j c_j(z_j^\top y)^2 z_jz_j^\top$. The second derivative
+of $\frac12\log\det H_+$ is at most $\frac12\operatorname{tr}(H_+^{-1}H_+'')$.
+Every $z_j$ has squared dual norm at most $1/\lambda$. The lower
+bound uses the convexity of the volumetric regularizer. Thus, in the
+metric at the beginning of the step, the Hessian of $F^+$ on the
+segment has spectrum between $(1+\rho)^{-2}$ and
+$(1+3\mu/\lambda)(1-\rho)^{-2}$. Both endpoints are within $1/32$ of
+one. Integrating the Hessian and using $\nabla F^+(p)+H_+(p)h=0$
+shows that the next residual $e'$ is at most
+$(1+\rho)b/32\le b/16$. This also holds at resets, where $e'=0$.
+Symmetry initializes the induction with $e=0$.
+
+The barrier forces an interior minimizer in every finite state,
+as the affine term is bounded on the simplex and $V$ is bounded below.
+The gap $F^+(p)-\min F^+$ is at most $b^2$: for a feasible displacement
+of $H_+$-norm $D$, the log terms have Hessian at least
+$(1+tD)^{-2}H_+(p)$ along the segment at parameter $t$.
+Integration and convexity give the lower change $-bD+D-\log(1+D)$.
+Maximizing its negative gives $-b-\log(1-b)\le b^2$ for $b\le1/2$.
+
+\paragraph{Accounting.}
+Let $J=\ell(p)+\min F-\min F^+$ for the internal loss. The estimates
+above yield $J+4(e')^2\le(65/64)b^2-\mu\Delta V$.
+Using $b^2\le 3e^2+3v^2/2$ gives
+\[
+ \mathbb E[J+4(e')^2\mid{\cal F},r]\le
+ 4e^2+\tfrac{3315}{1024}s-4s\le 4e^2-\tfrac34s.
+\]
+The squared residual telescopes across actual trades and resets.
+Use a comparator with uniform admixture $1/(T+1)$ for the terminal
+barrier estimate. The unconstrained initial minimum is nonnegative.
+The previous bound $B$ on the terminal regularizer and the hit count
+bound still apply, and $B/M\le1/2$ leaves a negative coefficient of
+$\mathbb E\sum s_t$. Allowing one unit each for smoothing the
+comparator and for the change of input gives $\mathbb E R_T\le B+3$.
+Each gradient and metric uses at most $M$ retained rows and $d$
+coordinate rows. Factoring the metric and summing the leverages uses
+$O(d^3+d^2 M)$ operations. The reference implementation uses a fixed
+nonorthogonal chart, which gives the same affine displacement.
+
+\paragraph{Single-run certificate.}
+The confidence argument of the preceding section applies to the fast
+trader with the residual computed on $r'$ at the internal play.
+Indeed $v^2\le2s+(I/8)(s/(q+s))^2$ pathwise. After telescoping
+$4e^2$, the previous one-step upper increment $Y$ is valid with
+$2s$ replaced by $25s/8$ and the squared-fraction coefficient
+$1/8$ replaced by $1/4$. Use
+$q\log(1+s/q)\ge(\log2)s\ge2s/3$ by concavity. The resulting
+clipped drift is at most $-s+1/(2T)$, and the same $L=C+7$ bounds
+the centered increment coefficient. The internal losses are uniformly
+$1/a$-Lipschitz even when $p$ has no floor, since the transformation
+gives $\min_i r'_i\ge a\sum_i r'_i$. Hence the same net radius
+$a/(32T^2)$ suffices. The previously displayed confidence inequality
+then holds for all floored comparators with one additional unit for
+the change of input. This certificate still includes the retained-row
+tail.

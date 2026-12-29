@@ -1,0 +1,13 @@
+{
+  "first_month": "2021-01",
+  "last_month": "2025-12",
+  "holding_months": 60,
+  "inputs_sha256": {
+    "stock_panel": "004a9e2abe2491892ea09e22e70e2a411d52d634330aa1c21d14a1cd0b31c6d1",
+    "month_end_marks": "5b86dec808c53566acacb56e58af7948e5aa391aff5e98976eec2c4ac27bfdea",
+    "frozen_forecast": "2d990a3618acdabba476e68b2ac5049e48451d85582adcf296e352f07bc02851",
+    "etf_distribution_html": "bda05072f385b1a26e327445dc9f92f4d7c94c0ef705ba8a13104840b90e7e98",
+    "etf_monthly_panel": "559962b8d558038fcfd1740a33e14e58d322d7bb7a8fce8bed014ae093ed9744",
+    "etf_minute_bars": "a1503d8f91ef6f47524799b7126f30a7e3cbf3f2622cd813429cb7680eb112ec"
+  }
+}

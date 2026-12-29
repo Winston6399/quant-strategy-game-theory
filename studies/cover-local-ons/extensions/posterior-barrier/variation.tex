@@ -1,0 +1,41 @@
+\section{Relative variation determines sampling loss}
+For deterministic data let $\Delta_n$ be the realized log wealth of the exact posterior mean minus the log wealth of the sampled strategy through time $n$. Define the relative variation and its accumulated weighted value by
+\[
+ u_t=\chi^2(P_t\Vert P_{t-1})
+ =\E_{P_{t-1}}\!\left(\frac{r_t^\top X}{\mu_t}-1\right)^2,\qquad
+ G_n=\sum_{t=1}^n u_t\sum_i b_{ti}^2 .
+\]
+The identity follows from the density ratio in a posterior update. For equal fixed batches $G_n=m^{-1}\sum_{t=1}^n u_t$.
+
+\begin{theorem}\label{variation}
+For a log-concave prior with positive gains almost surely (in particular, the uniform prior), absolute constants $c,C>0$ satisfy
+\[
+ c\,\E G_N\le \E\Delta_N\le C\,\E G_N .
+\]
+With potentially different absolute constants and every $0<\delta<1$, with probability at least $1-\delta$, simultaneously for all $n\le N$,
+\[
+ cG_n-2\log(2/\delta)\le\Delta_n\le CG_n+4\log(2/\delta).
+\]
+\end{theorem}
+
+\begin{proof}
+The posterior is log-concave since a nonnegative affine gain is log-concave on the simplex. Pr\'ekopa's marginal theorem \cite{prekopa} shows that a nonconstant linear gain under this law has a log-concave density on the line, also when the law is supported on an affine subspace. The same holds for a sum of independent weighted gains by taking a linear image of the product measure. Condition on the past and on the chosen weights. The normalized sample gain $Z=\sum_i b_{ti}r_t^\top X_{ti}/\mu_t$ has mean one and variance $v=u_t\sum_i b_{ti}^2$. Its log wealth shortfall is $-\log Z$. A constant $Z$ incurs zero shortfall.
+
+We give the scalar estimates. Let $S(s)=\Pr(Z\ge s)$ for nonconstant $Z$. Integrating the density over a moving half-line shows by Pr\'ekopa's theorem that $S$ is log-concave. Since $S(0)=1$, concavity of $\log S$ on $[0,x+y]$ gives $S(x+y)\le S(x)S(y)$ for $x,y\ge0$. Integrating in both variables yields $\E Z^2/2\le(\E Z)^2$, hence $v\le1$. In particular $0\le u_t\le1$ by applying this calculation to one draw.
+
+For $0<s\le1/2$, put $h=-\log S(s)$. If $h=0$, the probability below $s$ vanishes. Otherwise $0<S(s)<1$ since $\E Z=1$, and $S(t)\le e^{-ht/s}$ for $t\ge s$. Integration gives $1\le s+s/h$, so $\Pr(Z\le s)\le h\le 2s$. With $\log^-z=\max(0,-\log z)$,
+\[
+ \E(\log^- Z)^2\le(\log2)^2+
+            4\int_{\log2}^\infty t e^{-t}\,dt<4.
+\]
+Put $X=Z-1$, $\sigma=\sqrt v$. By Chebyshev the survival function of $X$ is at least $3/4$ at $-2\sigma$ and at most $1/4$ at $2\sigma$. Log concavity of this function and of the survival function of $-X$ gives
+\[
+ \Pr(|X|\ge t)\le\tfrac12 e^{-(t-2\sigma)\log(3)/(4\sigma)}
+ \qquad(t\ge2\sigma).
+\]
+The bound $\exp(1/2-t/(4\sigma))$ then holds for all $t\ge0$. Integrating against $4t^3$ yields $\E X^4\le K v^2$ with $K=12288$.
+
+H\"older's inequality gives $\E|X|\ge\sqrt{v/K}$. Tilt the original law by the density $Z$. Its total variation distance from the original is $\E|Z-1|/2$. Pinsker's inequality, in the direction original relative to tilted, gives $\E[-\log Z]\ge v/(2K)$. For the upper bound use $\E[-\log Z]=\E[Z-1-\log Z]$. On $Z\ge1/2$ the integrand is at most $2(Z-1)^2$ by Taylor's theorem. On $Z<1/2$ it is bounded by $\log^-Z$. Cauchy--Schwarz and $\Pr(Z<1/2)\le16Kv^2$ bound that contribution by $8\sqrt K\,v$. Summing conditional expectations proves the first display.
+
+For the lower confidence bound, Cauchy--Schwarz gives $1-\E\sqrt Z=\E(\sqrt Z-1)^2/2\ge(\E|Z-1|)^2/8\ge v/(8K)$. Thus $\E[\sqrt Z\exp(v/(8K))]\le1$ conditionally. For the upper bound put $p=1/4$ and $B(z)=z^{-p}-1+p(z-1)$. On $z\ge1/2$, Taylor's theorem gives $0\le B(z)\le C_1(z-1)^2$ for an absolute $C_1$. On $0<z<1/2$, $0\le B(z)\le z^{-p}$. The small-ball bound above, extended to $\Pr(Z\le s)\le 2s$ for all $s>0$, implies $\E Z^{-1/2}\le1+\int_1^\infty 2s^{-2}\,ds=3$. Hence Cauchy--Schwarz gives $\E[B(Z)\mathbf1_{\{Z<1/2\}}]\le4\sqrt{3K}\,v$. We obtain $\E[Z^{-p}\exp(-C_2 v)]\le1$ for an absolute $C_2$. Products of both conditional factors over time are nonnegative supermartingales starting at one. Applying Ville's inequality to both at level $2/\delta$ and taking a union bound proves the second display.
+\end{proof}

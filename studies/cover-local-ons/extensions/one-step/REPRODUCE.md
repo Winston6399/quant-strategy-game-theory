@@ -1,0 +1,9 @@
+# One inexact quasi-Newton step
+
+The paper source is `main.tex`. Run `pdflatex -halt-on-error main.tex` twice. No bibliography service or external figures are needed. The source archive puts the verification companions in `anc/`.
+
+Run `python check.py` (or `python anc/check.py` from the unpacked source archive) with Python 3. The script uses the standard library. The three-asset replay includes three consecutive single-winner regimes with 15,600 rounds, 192 distinct crossing or dense observations, and 64 flat observations. It evaluates the historical fields in two-dimensional affine coordinates and injects direction errors of one eighth in rotating directions. Across 15,856 rounds the largest ratio of the new residual to the preceding post-return decrement was 0.13074 for decrements exceeding 1e−9. The theorem bounds this by 0.25. The largest error in the log-determinant increment was 3.83e−15. Finite differences of the raw potential on selected rounds gave maximum scaled gradient discrepancy 4.91e−9. The code tests arithmetic and local inequalities. Timing is outside its scope.
+
+The Lean companion is `anc/OneStepVB.lean` in the archive and `OneStepVB.lean` in the development checkout. From a Mathlib v4.24.0 checkout with the matching Lean installation, run `lake env lean /absolute/path/to/OneStepVB.lean`. All six printed declarations use only `propext`, `Classical.choice`, and `Quot.sound`. They check the invariant from the increment bound, the scalar contraction constants, the logarithmic lower bound, the residual payment, the one-round scalar budget and finite-horizon telescoping. The geometric increment bound, matrix curvature, local suboptimality, computational cost and complete theorem have written proofs.
+
+Shifan Zhang is the sole named author. The paper acknowledges AI assistance with the derivation, prose, implementation and formalization.

@@ -1,0 +1,143 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=.86in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\dd}{\mathrm d}
+\title{Online portfolios on unknown hierarchies of asset groups}
+\author{Shifan Zhang}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study markets in which each return is supported on an unknown tree node and can pay two different rates on its children. We give a deterministic algorithm that discovers the required splits online, achieves $O(d\log(dT))$ regret and uses $O(d^3+d\log(2T))$ operations per round for a known horizon. For markets paying one unit on a revealed set and zero elsewhere, a second algorithm gives regret at most
+$\log {T+d-1\choose d-1}+2k\log(T+d)$ against the best constant portfolio, where $k$ is the minimum number of rounds whose removal makes the winning sets laminar. The algorithm knows neither the family nor $k$. It keeps at most $2d-1$ distinct sets, and a direct implementation takes $O(d^3)$ arithmetic and coordinate operations on every round. The prediction agrees exactly with the uniform-prior universal portfolio when $k=0$. We extend the comparison to unequal returns inside each support by charging their realized discrepancy from the indicator prediction. The proof pairs crossing observations and bounds the wealth cost of reversing a Bayesian update.
+\end{abstract}
+
+\section{Setting and result}
+At time $t$ a learner plays $w_t$ in the probability simplex on $[d]$, then observes a nonnegative, nonzero vector $r_t$. Scaling each row to have maximum one preserves regret. Write $g_t=w_t^\top r_t$ and
+\[
+ R_T=\log\frac{\max_{u\in\Delta_d}\prod_t u^\top r_t}{\prod_t g_t}.
+\]
+For a nonempty set $S$ put $x(S)=\sum_{i\in S}x_i$. Two sets cross if they intersect and neither contains the other. A laminar family has no crossing pair. Repetitions are allowed. Deletion always counts individual rounds, even when supports repeat.
+
+\begin{theorem}\label{thm}
+On $r_t=\mathbf1_{S_t}$ let $k$ be the minimum number of deletions to a laminar family. The algorithm below satisfies
+\[
+ R_T\le \log {T+d-1\choose d-1}+2k\log(T+d).
+\]
+Its worst-round cost is $O(d^3)$ arithmetic operations and coordinate tests with $O(d^2)$ stored entries, independent of $k$. The algorithm uses no horizon. In particular $k=O(d)$ gives $O(d\log(1+T))$ regret for $d\le T$.
+\end{theorem}
+
+The best fixed portfolio may lie on the boundary. For example, all subtree leaf sets of an unknown hierarchy may recur in any order. An additional set that crosses a subtree can also recur. Its multiplicity matters only to the extent that occurrences on both sides must be removed to restore compatibility. For $d=3$, two equally frequent crossing supports already give $k$ of order $T$. The theorem gives no logarithmic worst-case regret bound for this example.
+
+Cover's mixture controls regret for arbitrary returns \cite{cover}. J\'ez\'equel, Ostrovskii and Gaillard obtain a comparable general regret rate with a per-round cost nearly linear in the horizon \cite{jog}. Nested reported sets have long been known to give closed-form Bayesian predictions in censored categorical models \cite{dickey}. We use that inference formula with an online rule that deletes paired conflicting observations. On streams with few distinct rows one can also aggregate repeated losses in history-based optimization. Our bound distinguishes exact prediction of the Cover mixture on clean streams and caps the maintained state even on streams with arbitrarily many distinct supports.
+
+\section{Prediction and conflict handling}
+Maintain a multiset $H$ of supports, initially empty, with laminar distinct members. Define the potential and prediction under the uniform probability distribution $\pi$ on the simplex by
+\[
+ Z(H)=\int\prod_{S\in H}x(S)\,\dd\pi(x),\qquad
+ w_i(H)=\frac{\int x_i\prod_{S\in H}x(S)\,\dd\pi(x)}{Z(H)}.
+\]
+Play $w(H)$ before observing the new support $S$. If $S$ crosses no member, insert one occurrence of $S$. Otherwise choose a crossing member $A$ by a fixed deterministic tie order, remove one occurrence of $A$, and discard $S$. Remove a stored type when its count reaches zero. This preserves laminarity. The conflict pairs are disjoint pairs of round indices: an occurrence can be removed only once, and a discarded arrival is never inserted. Every deletion set that restores laminarity must meet every pair, so their number $p$ satisfies $p\le k$. The learner need not compute $k$.
+
+\paragraph{Computing the prediction.}
+Adjoin the full set and the singletons to the distinct supports, suppressing duplicates. The inclusion tree has at most $2d-1$ nodes since each internal node has at least two children. For each child $C$ of $B$, let $h_C$ count the retained occurrences contained in $C$, including occurrences equal to $C$, and set
+\[
+ m_{C\mid B}=\frac{|C|+h_C}{\sum_{D\text{ child of }B}(|D|+h_D)} .
+\]
+The predicted leaf mass is the product of these fractions along its root path. To prove this, normalize independent unit-rate gamma variables of shape one at the leaves. At every split the child proportions are Dirichlet with shapes $|C|$ and independent of the total mass of the node. Induction using independent disjoint subtrees gives independence of the split vectors. Each $x(S)$ is the product of the branch proportions on its path. Multiplication by all likelihood factors therefore changes the parameter for child $C$ by $h_C$, preserving split independence. An occurrence of the full set has unit likelihood and changes no split.
+
+Using $d$-bit incidence vectors, test all node pairs for inclusion in $O(d^3)$ coordinate operations. Pick the smallest strict superset of each node as its parent. One bottom-up and one top-down pass then suffice. Each branch numerator and denominator is at most $T+d$. A leaf fraction can be represented by two integers with $O(d\log(T+d))$ bits by multiplying along its path without reduction. This gives polynomial bit complexity in $d,\log(T+d)$ for indicator inputs and exact rational outputs. For real inputs below we count real arithmetic, including input normalization. When $d=1$ the prediction is always one.
+
+\section{The potential under a deletion}
+\begin{lemma}\label{floor}
+For any retained multiset $H$ of size $n$, every coordinate of $w(H)$ is at least $1/(d+n)$. Also,
+\[
+ \max_{u\in\Delta_d}\prod_{S\in H}u(S)\le {n+d-1\choose d-1}Z(H).
+\]
+\end{lemma}
+\begin{proof}
+Expand the likelihood into monomials $x^\alpha$ of degree $n$ with nonnegative coefficients. The tilted distribution is a mixture of Dirichlet laws with parameters $1+\alpha_i$, each with mean $(1+\alpha_i)/(d+n)$ in coordinate $i$. For the second claim use
+$u^\alpha {n\choose\alpha}\le1$ and
+$\int x^\alpha\,\dd\pi=1/[{n+d-1\choose d-1}{n\choose\alpha}]$. Sum with the original coefficients. These expansions are used only in the proof.
+\end{proof}
+
+Put $D=T+d$. On an insertion $H\to H'$ the support prediction $w(H)(S)$ is exactly $Z(H')/Z(H)$. On a deletion $H'=H-\{A\}$ one has $Z(H)/Z(H')=w(H')(A)\ge1/D$. Also $g_t\ge1/D$ because at least one asset pays one. Thus
+\[
+ g_t\ \ge\ D^{-2} Z(H')/Z(H)
+\]
+on each conflict. Multiplication over rounds gives final wealth at least $D^{-2p} Z(H_T)$ for indicator returns. Discarding factors bounded by one only increases a comparator's wealth. Lemma~\ref{floor} applied to $H_T$, monotonicity of the binomial coefficient and $p\le k$ prove Theorem~\ref{thm}.
+
+\section{Unequal positive returns}
+Use the same algorithm on the positive supports $S_t=\{i:r_{t,i}>0\}$ of normalized returns. Let $I$ be the insertion rounds, including earlier insertions ultimately removed. Define
+\[
+ c_t=\log\frac{w_t(S_t)}{g_t},\qquad
+ \kappa_t=1/\min_{i\in S_t}r_{t,i}.
+\]
+\begin{theorem}\label{real}
+For arbitrary normalized rows,
+\[
+ R_T\le \log {T+d-1\choose d-1}+2p\log D+\sum_{t\in I}c_t .
+\]
+In particular, for every set $E$ of rounds whose removal leaves laminar supports,
+\[
+ R_T\le \log {T+d-1\choose d-1}
+          +3|E|\log D +\sum_{t\notin E}\log\kappa_t .
+\]
+\end{theorem}
+\begin{proof}
+An insertion earns the potential ratio times $\exp(-c_t)$. On conflicts the same lower bounds on $g_t$ and $w(H')(A)$ apply. Every comparator's gain is at most its support mass. The previous telescope gives the first bound. We have $0\le c_t\le\min(\log D,\log\kappa_t)$ because $g_t\ge1/D$ and $g_t\ge w_t(S_t)/\kappa_t$. Use $p\le |E|$ and split the sum on $I$ to obtain the second bound.
+\end{proof}
+This includes streams with a different return vector on every round, for instance bounded total within-support log spread and $O(d)$ exceptional rounds. A small positive payoff outside a former support can change the support discontinuously. The bound does not control arbitrary dense markets with large cumulative within-support spread.
+
+\section{Arbitrary contrasts on an unknown binary hierarchy}
+There is a rooted binary tree with the assets as leaves. A return may be constant on a node $U$ and zero outside, or pay $a,b>0$ on its two children $H,L$ and zero outside, with $a\ne b$. Prices and nodes may change adversarially. Only the return is observed. In the second case its support and positive level sets reveal $U,H,L$. A row with one positive level is simply a constant node observation. The common tree is an existence assumption. The algorithm sees no tree in advance.
+
+\begin{theorem}\label{two}
+For known $T$ there is a deterministic algorithm with regret $O(d\log(d(T+1)))$ on these streams, using $O(d^3+d\log(2T))$ worst-round operations. For $2\le d\le T$ this is $O(d\log T)$ regret. For $d>T$ the uniform portfolio alone has regret at most $T\log d=O(d\log(1+T))$.
+\end{theorem}
+
+\paragraph{Algorithm.}
+Conditional probability trees also reduce prediction to binary problems \cite{cpt}. Here a single observation may terminate at an internal node with a graded payoff, and the corresponding split becomes known only after the portfolio was played.
+Maintain the support-only posterior tree from Section 2, now with prior shape $1/d$ at each leaf. Include every revealed support and both level sets of every contrast in the tree. Only supports carry observation counts. The first contrast at $U$ activates its split \emph{after} that play. At every active split replace the posterior branch probabilities by an independent two-asset learner. The played leaf weights are the resulting path products. Update each previously active strict ancestor of the observed support with the categorical outcome of the child containing the support. At the support itself give an already active split its two positive returns if a contrast occurred. A first contrast starts a fresh learner for subsequent rounds. A constant return on the support gives the split at that support no feedback. Unvisited splits receive no update.
+
+\begin{proof}
+Fix a compatible binary tree only for analysis, refining nodes not revealed to the algorithm. Without overrides, predictions computed on the revealed and completed trees agree on all leaf masses by the support-only posterior formula. Every revealed active split is present with exactly its two children in both trees. Replacing its two branch probabilities multiplies every leaf weight below a given child by the same ratio of new to old probability. Thus predictions still agree after all overrides, including before a new node is revealed.
+
+On a round supported on $U$, both the algorithm's gain and the comparator's gain factor into one categorical factor at each strict ancestor and one local gain at $U$ (a constant for a one-level row). This follows by summing path products inside each constant-payoff subtree. Each local comparator is the conditional mass of a child given its parent, fixed over time. It suffices to treat strictly positive comparators and then take continuity of wealth on the closed simplex. Summing local log ratios therefore gives precisely the global log ratio.
+
+At a split prior to its first contrast all its informative factors are categorical. Its conditional prediction is the add-count rule with initial counts $\alpha=|H|/d$ and $\beta=|L|/d$. Indeed, exactly the previous strict-descendant supports contribute to those two counts. Put $m=h+l$ for the local numbers of outcomes. With $(a)_j$ the rising factorial, the wealth on this prefix is $(\alpha)_h(\beta)_l/(\alpha+\beta)_m$. The denominator is at most $m!$ since $\alpha+\beta\le1$. A nonempty side contributes at least its prior shape times $(j-1)!$ for $j$ observations. The maximum comparator wealth is at most $1/{m\choose h}$. Using $\alpha,\beta\ge1/d$ gives prefix regret at most $2\log(d(T+1))$, including empty sides. At the first contrast each child has conditional probability at least $1/[d(T+1)]$, so the loss relative to any comparator costs at most $\log(d(T+1))$. This charge is paid once per activated node. Thereafter the split receives ordinary two-asset returns, categorical or soft, and its local learner incurs $O(\log(2T))$ regret by the lemma below. Sum over at most $d-1$ internal nodes. Rebuilding the revealed inclusion tree costs $O(d^3)$ as before. At most $d-1$ binary learners are updated per round.
+\end{proof}
+
+\begin{lemma}
+A two-asset learner for arbitrary nonnegative, nonzero returns and known upper horizon $T$ has $O(\log(2T))$ regret and $O(\log(2T))$ arithmetic cost per round.
+\end{lemma}
+\begin{proof}
+Let $K=\lceil\log_2(2T+2)\rceil$. Use the dyadic intervals $[2^{-j-1},2^{-j}]$, $1\le j<K$, and their reflections about $1/2$. When necessary include $[2^{-K},2^{-K+1}]$ only once per side. Mixing any comparator with the uniform point with mixing weight $1/(T+1)$ places it in this cover at cumulative loss cost at most $T\log(1+1/T)\le1$. On each interval write the weight as an affine function of $y\in[0,1]$. Each coordinate changes by a factor at most two across the interval. For the loss $f=-\log g(y)$, with $g$ the affine gain, the derivative $s=f'(y)$ satisfies $|s|\le1$ (the gain range is at most its minimum). For any $v$ write $z=s(y-v)$. Then $1+z=g(v)/g(y)\in[1/2,2]$, so $\log(1+z)\le z-z^2/8$. Start $A_0=1$ and update $A_t=A_{t-1}+s^2$, $y'=\mathrm{clip}_{[0,1]}(y-4s/A_t)$. Nonexpansiveness gives
+\[
+ z-z^2/8\le [A_{t-1}(y-v)^2-A_t(y'-v)^2]/8+2s^2/A_t .
+\]
+Telescope and use $s^2/A_t\le\log(A_t/A_{t-1})$ to bound the interval regret by $1/8+2\log(1+T)$. Allocate equal initial wealth to the interval learners and weight their portfolios by current wealth. Mixing adds at most $\log(2K)$ to regret. This uses an ordinary one-dimensional online Newton update \cite{ons} on each interval.
+\end{proof}
+
+For example, both children of a deeply nested node may receive different positive prices at every visit, with arbitrarily large within-support ratios. Theorem~\ref{two} covers this case without a spread term. For three assets, arbitrary alternation between crossing two-element supports already violates its hypothesis. Theorems~\ref{thm} and~\ref{two} use different algorithms.
+
+\paragraph{Arbitrary exceptional rows.}
+The continuous-return algorithm has a simple robust version. On every round mix its proposed portfolio with uniform mass of weight $1/(T+1)$, keeping its internal updates unchanged. After observing the return, check whether adding its support and positive level sets to the current family preserves laminarity and has at most two positive levels. If either check fails, omit the row and start an empty epoch on the next round. This compatibility test is exact: the inclusion tree of all required sets can be refined to a binary tree, and two prescribed children partitioning their parent leave no room for an intervening node. Each closed epoch together with its failure row certifies incompatibility. These certificates are disjoint. If the entire stream can be made compatible by removing $k$ arbitrary rounds, there are at most $k$ failures. Each compatible prefix costs $O(d\log(d(T+1)))$ relative to the same comparator. Mixing costs at most one over all successful rounds, and each failure costs at most $\log(d(T+1))$. This yields $O((k+1)d\log(d(T+1)))$ regret with the same worst-round cost, including the resets. The factor $d$ multiplying the number of failures is absent from the sharper indicator guarantee.
+
+\paragraph{Unknown horizon.}
+Inside each activated split run the binary learner in local phases of lengths $2,4,16,256,\ldots$, restarting after each completed phase. If at most $T$ updates have occurred, the largest started phase has length at most $\max(2,T^2)$, and the sum of the logarithms of all started phase lengths is at most twice the logarithm of the last. The local regret and worst-round cost therefore retain their orders. In the exceptional-row algorithm use uniform mixing weight $(t+1)^{-2}$: the total log cost on successful rounds is bounded by $\log 2$ from the product of $1-(t+1)^{-2}$, and any failed round costs at most $\log(d(T+1)^2)$. A master assigning half its initial wealth to the uniform constant portfolio and half to this strategy pays at most $\log 2$ above the better one's regret. This also handles $d>T$ without advance knowledge of $T$.
+
+\paragraph{Verification and use of AI.}
+The companion implementation checks posterior predictions and deletion accounting on small streams with exact rational arithmetic. Selected scalar and telescoping steps are formalized in Lean. The tree posterior, matching argument and running-time analysis have mathematical proofs above. The author used OpenAI Codex to develop and check arguments, draft text, and prepare verification code. Responsibility for the manuscript rests with the author.
+
+\begin{thebibliography}{9}
+\bibitem{cover} T. M. Cover. Universal portfolios. \emph{Mathematical Finance}, 1991. \href{https://doi.org/10.1111/j.1467-9965.1991.tb00002.x}{doi:10.1111/j.1467-9965.1991.tb00002.x}.
+\bibitem{dickey} J. M. Dickey, J.-M. Jiang and J. B. Kadane. Bayesian methods for censored categorical data. \emph{JASA}, 82, 773--781, 1987. \href{https://doi.org/10.1080/01621459.1987.10478498}{doi:10.1080/01621459.1987.10478498}.
+\bibitem{ons} E. Hazan, A. Agarwal and S. Kale. Logarithmic regret algorithms for online convex optimization. \emph{Machine Learning}, 69, 169--192, 2007.
+\bibitem{cpt} A. Beygelzimer, J. Langford, Y. Lifshits, G. Sorkin and A. Strehl. Conditional probability tree estimation analysis and algorithms. \href{https://arxiv.org/abs/0903.4217}{arXiv:0903.4217}, 2009.
+\bibitem{jog} R. J\'ez\'equel, D. Ostrovskii and P. Gaillard. Efficient and near-optimal online portfolio selection. \emph{Mathematics of Operations Research}, 51, 1350--1384, 2026. \href{https://doi.org/10.1287/moor.2023.0175}{doi:10.1287/moor.2023.0175}.
+\end{thebibliography}
+\end{document}

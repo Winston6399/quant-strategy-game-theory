@@ -1,0 +1,34 @@
+Verification and reproduction
+
+Use Lean 4.24.0. From this ancillary directory run:
+  lake build
+  lake env lean HybridPath.lean
+  lake env lean HybridAccounting.lean
+  python check_hybrid_path.py
+The core Lake project uses only the Lean distribution.
+
+HybridLog.lean uses mathlib at tag v4.24.0, commit
+f897ebcf72cd16f89ab4577d0c826cd14afaafc7.
+To check that file, use a separate checkout:
+  git clone --depth 1 --branch v4.24.0 https://github.com/leanprover-community/mathlib4.git
+  cd mathlib4
+  lake exe cache get Mathlib.Analysis.SpecialFunctions.Log.Deriv Mathlib.Analysis.Calculus.Deriv.MeanValue Mathlib.Tactic.Linarith Mathlib.Tactic.FieldSimp Mathlib.Tactic.Ring
+  lake env lean /absolute/path/to/anc/HybridLog.lean
+Replace the path in the last command by the path of the extracted file.
+
+Scope of the formal statements:
+- HybridLog.quadratic_minorant: real-log quadratic lower bound over the relative gain domain.
+- HybridAccounting.leader_regret: finite-horizon telescope given the update, surrogate comparisons, approximation at play, and final optimality.
+- HybridPath.repeated_gain: gain ratio from the directional optimality hypotheses.
+- HybridLog.repeat_log_sum: exact sum of log charges following the first occurrence.
+- HybridLog.mean_log_gap: finite positive-gain expectation gap lower bound by half the variance.
+- HybridAccounting.indicator_second_moment: second moment from specified diagonal and pair moments of indicators.
+- HybridAccounting.library_cover and binom_fraction: exact finite covering count and its binomial-ratio bound.
+- HybridPath.negative_set_mass: marked-coordinate weight bound under the slope hypotheses.
+- HybridLog.curvature_cap: scalar upper bound from minorization at a smoothed winning vertex.
+
+The three main paper theorems have not been formally verified end to end.
+The algorithm-to-hypothesis connection, determinant stability, ellipsoid cost,
+uniform-subset inclusion probabilities and adaptive probability argument,
+and the supporting-plane-to-ordering argument still rely on paper proofs.
+The Python script tests finite identities separately from the Lean checks.

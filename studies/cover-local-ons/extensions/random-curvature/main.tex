@@ -1,0 +1,206 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Fast Online Portfolios with Optimal Log-Wealth Regret at Prescribed Confidence}
+\author{Shifan Zhang}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+We construct a randomized online portfolio algorithm for unrestricted nonnegative returns. On each fixed price sequence its expected log-wealth regret against the best constant rebalanced portfolio is $O(d\log(1+T))$. One quasi-Newton step per observation gives worst-round time $O(d^3\log(1+T))$ for $d\le T$ and space $O(d^2\log(1+T))$ on every realization. For rational inputs a rounded implementation uses polynomial bit time per trade in the dimension, log horizon and input precision. The algorithm keeps the gradient of every loss and retains its curvature with a probability determined by its local leverage. The expected increase of a volumetric regularizer pays for stability and for restarting whenever the stored rows reach a prescribed cap. A second trader uses independently randomized copies and a common portfolio on dyadic intervals. With prescribed confidence it attains regret of optimal order simultaneously at all prefixes against the realized hindsight comparator, including on adaptive markets. Its worst-round resources are polynomial in dimension, log horizon and log inverse failure probability.
+\end{abstract}
+\section{The guarantee}
+An investor chooses $p_t$ in the probability simplex on $d$ assets before observing a nonnegative, nonzero vector $r_t$ of gross returns. Trading and rebalancing are frictionless. Write $W_n(u)=\prod_{t\le n}u^\top r_t$, $W_n^{\rm alg}=\prod_{t\le n}p_t^\top r_t$ and $R_n(u)=\log(W_n(u)/W_n^{\rm alg})$. All stated operation counts use unit-cost real arithmetic, comparisons, square roots and logarithms.
+Our main confidence result (Theorem~\ref{thm:boost}) attains
+$C d\log(1+T)$ regret simultaneously at all prefixes with prescribed
+probability $1-\delta$. The computational cost grows polynomially in
+$\log(1/\delta)$; the regret constant is independent of $\delta$.
+The confidence amplification uses the following expected-regret
+learner as its base.
+\begin{theorem}
+For every fixed sequence of length $T$, the same randomized algorithm has
+\[
+ {\mathbb E}\max_{u\in\Delta_d}R_T(u)=O(d\log(1+T)).
+\]
+For $2\le d\le T$ its worst-round operation count is $O(d^5\log^2(1+T))$, its working memory is $O(d^2\log(1+T))$ real registers, and at most $\lceil\log_2T\rceil$ fair random bits are used per round. The algorithm takes a horizon bound as input.
+\end{theorem}
+Cover's universal portfolio controls regret on each individual market path \cite{cover}. J\'ez\'equel, Ostrovskii and Gaillard \cite{jog} obtain a deterministic bound of optimal order using a volumetric regularizer with $\widetilde O(d^2(T+d))$ arithmetic operations per round. BISONS and damped online Newton methods give further time--regret tradeoffs \cite{bisons,dons}. We use the volumetric regularizer of \cite{jog}. The sampling is applied to a loss's Bregman divergence after the trade. This keeps the gradient exact at that point while representing the objective by a bounded number of weighted logarithms and one affine function.
+The theorem permits zero entries in any row. On a fixed sequence the maximizer depends only on the returns, so it is deterministic even though the algorithm's wealth is random. The proof therefore concerns expected logarithmic wealth itself. It leaves the deterministic regret question open.
+\section{State and update}
+
+Assume \(2\le d\le T,\ T\ge2\), put \(a=1/[d(T+1)]\), use \(D=\{x\in\Delta_d:x_i\ge a\}\), and use orthonormal tangent coordinates. Let \(\lambda=16384,\ \mu=16\).
+In each epoch initialize \(L=-\lambda\sum_i\log x_i\), an affine term \(A=0\), and maintain \(H=\nabla^2 L,\ V=\tfrac12\log\det H,\ F=L+A+\mu V\). For data row \(r\), \(\ell(x)=-\log(r^\top x)\). All projected derivatives below are in the affine chart. Play \(p\in D\) with variational gap \(\sup_{x\in D}\nabla F(p)^\top(p-x)\le\epsilon=1/(16T)\), before observing \(r\). After observing \(r\), set \(g=\nabla\ell(p),\ s=g^\top H(p)^{-1}g,\ K=2^{\lceil\log_2 T\rceil},\ q=\max(1,\lceil Ks\rceil)/K\). Draw \(I\sim\mathrm{Bernoulli}(q)\), privately after observing the return. The dyadic threshold can be found by binary search and sampled with exactly \(\log_2 K\) fair bits. Thus \(s\le q\le s+1/T\) and \(1/q\le K<2T\). Use the loss
+\[
+ h(x)=\ell(p)+g^\top(x-p)+\frac Iq[\ell(x)-\ell(p)-g^\top(x-p)].
+\]
+Insert \((I/q)\ell\) into \(L\) only on success, add \((1-I/q)[\ell(p)+g^\top(x-p)]\) to \(A\), and update \(V\). The point and first derivative of \(h\) at the trade equal those of \(\ell\) for both coin outcomes. Conditional on the past and row, \(E h(x)=\ell(x)\) for each fixed comparator \(x\). Affine constants can be dropped in the implementation. Normalize returns by their maximum.
+
+Define
+\[
+ B=\lambda d\log(1/a)+\tfrac\mu2(d-1)\log((2T^2+\lambda)/a^2).
+\]
+Immediately after the \(M=\lceil2B\rceil\)-th successful insertion in one epoch, clear its state for the next round. The final updated objective on the closing round is included in the accounting. No iterations depend on the waiting time between stored rows.
+
+\section{Conditional cost of one update}
+
+Let \(H=H(p)\) refer to the old epoch, \(\|y\|_H^2=y^\top Hy\). Each old or incoming log row \(b\), including coordinate barriers, has
+\[
+ |D_y\log(b^\top p)|\le \max_i |(Uy)_i|/p_i\le \|y\|_H/\sqrt\lambda .
+\]
+Here \(U\) is the orthonormal tangent embedding and the first inequality is a weighted average. Hence \(0\le s\le1/\lambda\), so \(0<q\le1\). For old \(H\) at \(p\),
+\(|v^\top (D_y H)v|\le 2\|y\|_H(v^\top Hv)/\sqrt\lambda\) by differentiating its sum of positive rank-one terms. With the probability \(q\) held fixed when differentiating the \emph{updated objective}, the determinant increment at the played point is
+\[
+ \Delta V=\tfrac I2\log(1+s/q),\qquad
+ \|\nabla\Delta V\|_{H^{-1}}\le\frac{2I}{\sqrt\lambda}\frac{s}{q+s}.
+\]
+Indeed \(D_y g=(g^\top y)g\) for the negative log gradient and differentiate \(s=g^\top H^{-1}g\). This computation treats \(s(x)\) as the new row leverage evaluated at a generic \(x\) in the old metric at \(x\).
+
+Let \(F^+\) be the new objective, and \(b=\|\nabla(h+\mu\Delta V)(p)\|_{H^{-1}}\). Then, pointwise and conditionally in mean square,
+\[
+ b\le\sqrt s+\tfrac{2\mu I}{\sqrt\lambda}\tfrac{s}{q+s}
+ \le1/128+1/8,\qquad E b^2\le(2+8\mu^2/\lambda)s=\tfrac{17}8s .
+\]
+For the first bound use \(s\le q\). For the second use \(E I=q\) and \(q(s/(q+s))^2\le s\). Cauchy--Binet makes the \emph{new} \(V\) convex, since its determinant is a positive sum of products of inverse squared affine gains. The added loss is convex since \(I/q\ge0\). Linearize every part of \(F^+\) except for the old \(L\). Throughout a segment of old metric length at most one, every old positive affine gain increases by a factor at most \(1+1/\sqrt\lambda\). Integration gives, for \(D_p=\|y\|_H\le1\) and feasible \(p+Uy\),
+\[
+ F^+(p+Uy)-F^+(p)\ \ge-\epsilon-bD_p+\tfrac12(128/129)^2D_p^2.
+\]
+At \(D_p=1\) the lower bound is positive. Convexity on rays puts any minimizer within radius one, even if \(p\) is on the floor. Completing the square gives \(F^+(p)-\min_D F^+\le\epsilon+b^2\). Also
+\(\mu E\Delta V=8q\log(1+s/q)\ge4s\), using \(\log(1+x)\ge x/2\) for \(0\le x\le1\). Since \(h(p)=\ell(p)\), the one-round inequality is
+\[
+ E[\ell(p)+\min F-\min F^+\mid{\cal F},r]\le \epsilon-s.
+\]
+The discarded constant is at least \(7s/8\). This bound applies without any sign assumption on an individual path's regret.
+
+\section{Restart accounting and quantifiers}
+
+Fix \(u\in D\). At the end of every epoch, including truncated ones, \(\min F_{\rm end}\le\sum_{\rm epoch}h_j(u)-\lambda\sum_i\log u_i+\mu V_{\rm end}(u)\); the initial minimum is nonnegative. The coordinate part of \(H_{\rm end}(u)\) has operator norm at most \(\lambda/a^2\) and each retained observation has weight at most \(2T\) and row gradient norm at most \(1/a\). Therefore the regularizer difference costs at most \(B\) per epoch pathwise. If \(N\) is the number of nonempty epochs, then \(N\le 1+\sum I_t/M\) pathwise, and \(E\sum I_t=E\sum q_t\le1+E\sum s_t\). Telescoping over the epochs (or summing the per-round inequalities with their realized before/after states) gives
+\[
+ E\sum_t[\ell_t(p_t)-\ell_t(u)]
+ \le T\epsilon+B(1+1/M)+(B/M-1)E\sum_t s_t .
+\]
+Here \(E\sum h_t(u)=E\sum\ell_t(u)\) follows round by round without conditioning on an epoch endpoint. This avoids bias from evaluating a randomly chosen comparator or conditioning a coin on the closing of an epoch. For a fixed price path choose the best fixed portfolio in hindsight, then give it a uniform admixture \(1/(T+1)\) to enter \(D\), at a total log-wealth cost at most \(T\log(1+1/T)\le1\). This proves \(E R_T\le B+2\). For \(d>T\ge2\), uniform trading gives \(T\log d=O(d\log(1+T))\) (e.g. \(\log(d/T)\le d/T\)); for \(d=1\) regret vanishes. The proof also gives expected regret to any predetermined fixed comparator against a nonanticipating adaptive market. Its best comparator chosen from the random realized trajectory requires a separate argument.
+
+\paragraph{A potential on the finite coin tree.}
+For a fixed $u\in D$ write $m_0=\min F_0$ and let $k$ be the number of
+retained rows since the last reset. At each decision node put
+\[
+ Z=\min F-m_0-\sum_{j\ \mathrm{in\ current\ epoch}}h_j(u)-(B/M)k.
+\]
+Its initial value is zero and its value at any leaf is at most $B$.
+If a hit closes an epoch, its provisional value is at most $B-(B/M)M=0$.
+Replacing it by zero for the fresh epoch increases the child potential.
+Thus the local bound and comparator unbiasedness give
+\[
+ \ell_t(p_t)-\ell_t(u)+ Z-\mathbb E[Z_{\rm child}\mid{\cal F},r_t]
+ \le \epsilon-s+(B/M)q\le\epsilon+1/(2T).
+\]
+Induction on the remaining tree depth proves the total bound with
+actual regret on every edge. The ancillary Lean proof of the induction
+takes the local drift and leaf bounds as hypotheses.
+
+\section{Computation}
+
+Only the \(M\) retained rows, their weights, a vector of accumulated affine coefficients and a counter are needed. Each potential/gradient evaluation uses \(O(d^2(M+d)+d^3)\) arithmetic operations (tangent chart \(e_i-e_d\) can implement fixed-coordinate projections in linear time per row; alternatively precompute the orthonormal projection once per stored row). Factor \(H\) once and evaluate the row leverages in \(\nabla V\). All comparisons and derivative claims use an orthonormal chart; a fixed chart change shifts the log determinant by a state-independent constant. The following cold-start routine gives a worst-round bound independent of the realized history length. On \(D\), \(\|\nabla F\|\) and \(\|\nabla^2F\|\) are polynomial in \(d,T\). For instance the weights total at most \(2T^2\), every normalized row gradient has norm at most \(1/a\), and the affine coefficient has norm at most \(T(1+2T)/a\). Each Cauchy--Binet log summand has gradient norm at most \(2d/a\) and Hessian at most \(2d/a^2\). The Hessian of their log-sum-exp is the mean Hessian plus a covariance. Thus bounds \(G,J=[2^{18}d(T+2)]^{8}\) suffice for both derivatives. Also \(\nabla^2F\succeq\lambda I\) since the barrier provides this lower bound and all remaining curved terms are convex.
+
+Set \(\eta=\epsilon/(4J+2G)\). At a feasible \(p\) within distance \(\eta\) of the true constrained minimizer \(v\), its variational gap is at most \((2J+G)\eta\) by the optimality inequality at \(v\). Seek objective gap at most \(\lambda\eta^2/2\) using exact-gradient central-cut ellipsoid in the affine hull from a unit ball centered at uniform. A homothetic copy of \(D\) centered towards \(v\), of scale \(\theta=\min(1/2,\lambda\eta^2/(16G))\), lies within objective gap \(2G\theta\) and contains a ball of radius \(\theta(1/d-a)\). Every feasibility or gradient cut preserves this ball until a feasible center of the desired accuracy occurs. Return the best feasible center. This costs \(O(d^2\log(dT))\) cuts, including one-dimensional bisection, and strong convexity implies the claimed distance. The input and output are in the unit-cost real arithmetic model. No storage or iteration bound here is in expectation.
+\section{A simultaneous confidence bound}
+Let the market choose its row after seeing the current trade and before the fresh retention bit. Fix \(C\ge0\) before trading and put \(L=C+7\). Write \(D_t(u)=\ell_t(u)-\ell_t(p_t)-g_t^\top(u-p_t)\ge0\). With probability at least \(1-\delta\), simultaneously for all prefixes \(n\le T\) and all \(u\) in the floored simplex, the algorithm satisfies
+\[
+ R_n(u)\le B+3+L^2\{\log(1/\delta)+(d-1)\log(1+2/\rho)\}
+ +\sum_{t\le n}(I_t/q_t-1)_+[D_t(u)-Cq_t]_+,\qquad
+ \rho=a/[32T^2].
+\]
+For a single predetermined \(u\), omit the covering-number term and replace 3 by 2. The same bit controls retention, the volume increment and the cost of a restart. On any realized prefix the residual only charges retained dates. The remainder may be large on an unrestricted market.
+
+\paragraph{Accounting.} Before taking expectations in the epoch telescope, use the old-norm stability estimate in PROOF.md. It bounds the miss by \(\epsilon+2s+I(s/(q+s))^2/8\). Charge \(B/M\le1/2\) per hit for all restarts and \(B\) initially. Thus the excess after subtracting \(B+n\epsilon\) is bounded by a sum of
+\[
+ Y=2s + I[(s/(q+s))^2/8-8\log(1+s/q)+B/M]+(I/q-1)D_t(u).
+\]
+Replace \(D_t(u)\) by \(d_t=\min(D_t(u),Cq)\) and charge the displayed positive tail. Denote the clipped increment by \(Y'\). Its conditional mean is at most \(2s+s/8-4s+(s+1/T)/2=-11s/8+1/(2T)\). The centered increment is \((I-q)c_t\) with
+\[
+ c_t=(s/(q+s))^2/8-8\log(1+s/q)+B/M+d_t/q,\qquad |c_t|\le L .
+\]
+It has conditional variance at most \(L^2q\). For \(\eta=L^{-2}\), apply \(e^z\le1+z+z^2\) for \(|z|\le1\), then \(1+x\le e^x\). It follows that
+\(\mathbb E[e^{\eta(Y'-3/(2T))}\mid\mathrm{past},r_t]\le1\) since \(q\le s+1/T\). Multiplication and the maximal inequality for a nonnegative supermartingale prove the fixed-comparator statement.
+
+\paragraph{Hindsight and continuity.} A deterministic Euclidean \(\rho\)-net with centers in the floored simplex can be chosen of size at most \((1+2/\rho)^{d-1}\), by packing disjoint balls in the affine hull about a set in the unit ball around uniform. Union bound at those centers. The regret is \(T/a\)-Lipschitz in \(u\), and each \(D_t\) is \(2/a\)-Lipschitz. The tail sum is at most \(4T^2/a\)-Lipschitz because \(q^{-1}<2T\). Moving to the nearest center therefore costs less than one. Smoothing an arbitrary boundary comparator costs at most one in its actual regret; the tail must be evaluated at the smoothed comparator. Since the event is uniform it applies to a comparator selected after the adaptive market is realized.
+\paragraph{A realization with linear regret.}
+Consider exact leaders on two assets and let $x$ be the first weight.
+Until the first retention the nonlinear objective stays equal to
+$F_0(x)=-\lambda\log[x(1-x)]+(\mu/2)\log\{\lambda[x^{-2}+(1-x)^{-2}]\}$
+up to a chart constant. Symmetry and strict convexity give a unique
+$x_*>1/2$ with $F_0'(x_*)=2$. It lies above the lower floor and below
+the upper floor for all sufficiently large $T$. Set $b=2/(1+2x_*)$
+and repeat $(1,0),(1-b,1)$. On an all-miss path the first loss at
+uniform adds slope $-2$. The next play is $x_*$, where the second
+loss has slope $b/(1-bx_*)=2$, restoring the original leader.
+Uniform gains a factor $(1-b/2)/(1-bx_*)=2x_*>1$ relative to the
+learner in each pair. The all-miss event has positive probability at
+every finite horizon. Its probability can decay with $T$.
+
+\input{single-step}
+\input{bit-model}
+\paragraph{An all-miss path for the one-step implementation.}
+In two assets precompute the sequence by simulating the all-miss
+branch with categorical rows. Put $\tau=1/(1000\lambda)$ and let
+$x$ be the first internal weight. When $|x-1/2|>\tau$ choose the
+lower-weight asset as winner, giving regret to uniform at least
+$2(1-\alpha)|x-1/2|$. Otherwise choose the winner maximizing tomorrow's
+distance from uniform on that branch. Today's regret is at least
+$-2\tau$. The buffered gradients are $-1/(x+c)$ and $1/(1-x+c)$
+with $c=1/(2T)$, so they differ by at least $4/(1+2c)\ge8/3$.
+The all-miss step metric is $\lambda[x^{-2}+(1-x)^{-2}]\le9\lambda$
+near uniform. The two possible next positions differ by at least
+$8/(27\lambda)$ before rounding. With grid rounding the separation
+loses at most $1/(NH)+1/N$, where $H$ is the scalar metric.
+Thus one next position is farther than $10\tau$ from uniform. Pair
+each near-uniform day with its far successor if present. Each pair
+earns regret greater than $2\tau$, and each unpaired far day at
+least $\tau$. Only the last day might lack a successor. This proves
+regret at least $(T-3)\tau$ on a positive-probability realization
+of the fixed market, for both one-step variants.
+\paragraph{Unknown terminal date.}
+Run successive fresh copies with announced lengths $H_j=2^{2^j}$ for
+$j=0,1,\ldots$. A stage with $d>H_j$ plays uniform throughout.
+For every prefix of a stage the expectation proof with horizon bound
+$H_j$ costs $O(d\log(1+H_j))$ against the same fixed comparator.
+For a uniform stage use $H_j\log d\le d(\log H_j+1)$.
+If day $n$ belongs to stage $k>0$, then $n>H_{k-1}$ and
+$\log H_k=2\log H_{k-1}$. The geometric sum of the logarithms of all
+announced horizons through that day is $O(\log(1+n))$. Thus the
+resulting single strategy has expected regret $O(d\log(1+n))$ at
+every fixed horizon $n$, with worst-round arithmetic complexity
+$O(d^3\log(1+n))$. The same schedule works in the rational bit model.
+This assertion takes expectations at each fixed horizon.
+\input{insurance}
+\input{insurance-bits}
+\paragraph{A single event for an unbounded horizon.}
+Apply the prescribed-confidence theorem in successive stages of
+length $H_j=2^{2^j}$ at failure probabilities $\delta\,2^{-j-1}$.
+Every stage guarantee holds conditional on the earlier market history.
+The countable union bound gives one event of probability $1-\delta$.
+On this event the stage bounds hold for all comparators and every
+prefix, so they can be summed for the same hindsight portfolio.
+The geometric sum of $\log H_j$ through date $n$ is $O(\log(1+n))$.
+Hence the regret is $O(d\log(1+n))$ simultaneously at all finite
+dates, with worst-round resources polynomial in $d,\log(1+n)$ and
+$\log(1/\delta)$ (and the input bit length in the rational model).
+\subsection{One strategy without a confidence input}
+Fix an integer \(k\ge1\). There is a single algorithm independent of both the horizon and the requested confidence, with worst-round real arithmetic cost polynomial in \(d,\log(1+n)\) (the polynomial depends on \(k\)), such that for every adaptive market and every \(z\ge1\),
+\[
+ \Pr\{\exists n\ge1:\ R_n^\star>C d\log(1+n)+2z\}\le2e^{-z^k}.
+\]
+Here \(R_n^\star\) uses the comparator selected at date \(n\) in hindsight. In particular the optimal rate holds almost surely eventually with a deterministic leading constant. The finite additive excess is random and need not be bounded on every coin path.
+
+\paragraph{Construction.} Use successive stage lengths \(H_j=2^{2^j}\). In each stage split initial wealth equally between the interval-start deterministic PAE+DONS algorithm (or uniform for \(d>H_j\)) and the prescribed-confidence strategy for failure probability \(\exp(-G_j^k)\). Let \(G_j=D d^2[\log(2H_j)]^6\) with an absolute \(D\ge1\) chosen to dominate the deterministic stage-prefix regret including the mixing cost \(\log 2\). Theorem 17 of \cite{dons} gives such a \(D\) for nontrivial horizons; flat padding gives the prefix guarantee. For a uniform stage with \(d>H_j\), its regret is at most \(H_j\log d\le d(\log H_j+1)\). The stage loss to any comparator is always at most \(G_j\) in regret; on a successful stage it is at most \(C_0 d\log(1+H_j)+\log 2\). All statements concern comparator-relative log wealth, invariant under allocation of initial stage wealth. Setting the amplification budget using \(G_j^k\) costs polynomially many operations in \(d,\log H_j\) with no runtime dependence on \(z\).
+
+\paragraph{Proof.} The \(G_j\)'s grow by at least a factor two since \(\log(2H_{j+1})/\log(2H_j)\ge3/2\). Stages with \(G_j\le z\) together cost at most \(2z\) regardless of their outcome. For all later stages together the probability of even one failure is at most \(\sum_{r\ge0}\exp[-(2^r z)^k]\le2e^{-z^k}\) for \(z\ge1\). On the complementary event, sum all optimal-order stage bounds through the current date, using the same comparator throughout; geometric summation of log horizons gives the result uniformly in \(n\). Letting \(z\) grow proves finiteness of the maximal excess almost surely. This corollary uses a published deterministic fallback. The separate self-contained confidence-input construction does not need that subroutine.
+\section{Verification and limitations}
+For a numerical check, the ancillary program enumerates all 256 bit outcomes for eight two-asset returns, both with no effective restart and with a two-row cap to exercise the restart logic. The latter cap serves only as a test. Independent three-asset calculations compare direct and incremental volume gradients. These finite tests address the update identities. The scalar accounting lemmas are supplied in Lean. The matrix geometry, probability argument and optimization complexity have mathematical proofs above. The dyadic wealth calculations were tested against literal switch-date accounts on adaptive categorical or dense returns. With three diagnostic copies per node the 23-date floating-point replay differed by at most $1.2\cdot10^{-15}$ in relative wealth. The separate 17-date rational replay met the predicted componentwise wealth lower bound after rounding. These checks used reduced replication counts. For $d=3$, padded horizon 32 and failure probability $0.05$, the real-arithmetic count from the proof is already 19,139 copies per active non-leaf node. The constants in the theorem are conservative and the numerical checks do not establish a practical speed advantage. The author used OpenAI Codex for mathematical development, literature searches, programming, verification and drafting.
+\begin{thebibliography}{9}
+\bibitem{cover} T. M. Cover. Universal portfolios. \emph{Mathematical Finance} 1 (1991), 1--29. \href{https://doi.org/10.1111/j.1467-9965.1991.tb00002.x}{Publisher}.
+\bibitem{jog} R. J\'ez\'equel, D. Ostrovskii and P. Gaillard. Efficient and near-optimal online portfolio selection. \emph{Mathematics of Operations Research}. \href{https://doi.org/10.1287/moor.2023.0175}{Publisher}.
+\bibitem{bisons} J. Zimmert, N. Agarwal and S. Kale. Pushing the efficiency-regret Pareto frontier for online learning of portfolios and quantum states. \emph{COLT}, 2022.
+\bibitem{dons} Z. Mhammedi and A. Rakhlin. Damped online Newton step for portfolio selection. \emph{COLT}, 2022.
+\end{thebibliography}
+\end{document}

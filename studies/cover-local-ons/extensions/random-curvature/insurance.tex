@@ -1,0 +1,133 @@
+\section{Optimal regret with prescribed confidence}\label{sec:boost}
+
+\begin{theorem}\label{thm:boost}
+For $0<\delta<1$ and $T\ge2$, a randomized proper trader has, with
+probability at least $1-\delta$, simultaneously at every $n\le T$,
+\[
+ \max_{u\in\Delta_d}R_n(u)\le C d\log(1+T)
+\]
+for an absolute $C$ independent of $\delta$. The market may use the
+joint past and current portfolios to choose its return before the
+fresh private update bits. Worst-round time and working space are
+polynomial in $d,\log(1+T),\log(1/\delta)$ on every realization in
+the real-arithmetic model.
+\end{theorem}
+
+We give the construction for $2\le d\le T$; otherwise uniform suffices.
+There are three ingredients: a deterministic portfolio with a coarse
+interval guarantee, the local drift inequality at the actual trades,
+and a wealth allocation that preserves prefix gains of randomized copies.
+
+\paragraph{A deterministic portfolio for the remaining dates.}
+Use the algorithm of Mhammedi and Rakhlin \cite[Theorem 17]{dons}
+as a fresh expert in every dyadic interval of a binary tree padded to
+the next power of two. Its full-interval regret is bounded by
+$g=O(d^2\log^5(2T))$ with polynomial worst-round computation and space.
+Flat padding extends a prefix guarantee from a full-horizon one. If a
+block horizon is shorter than $d$, uniform suffices on that block,
+since its loss relative to any comparator is at most $d\log d$.
+Give each of the fewer than $4T$ intervals an equal initial mass.
+The bank plays the mass-weighted mean of active experts. Multiply each
+active mass by its gain divided by the bank gain. The sum stays one;
+inactive future experts can be instantiated at their common initial mass.
+Each active dyadic expert gains at most a factor $4T$ over the bank
+within its block. Every interval is a union of at most
+$2(1+\lceil\log_2T\rceil)$ disjoint dyadic blocks, by taking maximal
+contained blocks (at most two of each length). Thus the bank's
+regret over every interval is at most
+$G=2(1+\lceil\log_2T\rceil)(g+\log(4T))$. Only one expert per
+depth is active. This use of sleeping experts is related to the
+geometric interval aggregation in \cite[Section 4]{dons}.
+
+\paragraph{Capturing prefix gains.}
+Run $K$ independently randomized copies of the portfolio learner.
+For each copy $i$ and $h\in\{0,\ldots,T\}$ allocate
+$1/[K(T+1)]$ initially to following $i$ through $h$ and the same bank
+afterwards. Initializing the bank with $1/(T+1)$ and transferring the
+fraction $1/(T-t+1)$ of each live balance after day $t<T$ implements
+all switches with $O(K)$ balances. Mix by invested wealth in the
+original assets.
+
+Fix a comparator $u$ of coordinate floor $a=1/[d(T+1)]$. If a
+copy has regret $R_i(h,u)\le-G$ by some date $h\le n$, its account
+switching at $h$ earns at least the comparator wealth at $n$ times
+its initial allocation. If $R_i(n,u)\le D$, its never-switched account
+earns at least $e^{-D}$ times the same quantity. Call a copy good at
+$n$ if either condition holds. These tests only enter the proof.
+
+\paragraph{Stopping and multiplying the certificates.}
+For the constrained base use the potential $Z$ of Section 4.
+For the one-step base use the same epoch expression for the internal
+losses minus $4e^2$. In both cases $Z_{i,0}=0$, $Z_{i,t}\le B$,
+and conditional on the joint past, current plays and return,
+\[
+ \ell_t(w_{i,t})-\ell_t(u)+Z_{i,t-1}-\mathbb E Z_{i,t}\le\gamma,
+ \qquad\gamma=2/T.
+\]
+For the one-step base the squared residual term uses the tracking
+inequality above; subtracting it preserves the terminal upper bound.
+A closing hit has provisional potential at most zero, so resetting to
+zero is allowed. The counter costs at most $(s+1/T)/2$ in
+expectation and transforming the input costs at most $1/T$ per
+date. Here $w_{i,t}$ is the portfolio actually traded.
+
+Stop each analytical process when its regret first reaches $-G$ or
+below, at $\sigma_i$. Set $j=t\wedge\sigma_i$ and $L=\log(1/a)$.
+Since the comparator gain is at least $a$ times the maximum asset
+gain, the regret at the crossing is at least $-G-L$. Define
+\[
+ S_i(t)=R_i(j,u)-Z_{i,j}+B+G+L+\gamma(T-j),\quad
+ A=B+G+L+\gamma T .
+\]
+This is a nonnegative supermartingale starting at $A$. Conditional on
+the joint past and the day's row, the next values of the stopped
+processes are functions of separate fresh bits. The crossing on that
+day is determined by gains before those bits are drawn. Consequently
+$\prod_i(1+S_i/A)/2^K$, meaning $2^{-K}\prod_i(1+S_i/A)$,
+is a nonnegative supermartingale starting at one.
+
+Set $H=B+\gamma T$, $D=2H$, $x=H/A$ and $\theta=x/16$.
+For a bad copy at $n$ its factor $(1+S_i/A)/2$ exceeds $1+x/2$.
+Every factor is at least $1/2$. With at most $\theta K$ good copies,
+the log product is at least
+$K[\log(1+x/2)-\theta\log(2+x)]\ge Kx/8$, since $0<x\le1$.
+Use a fixed Euclidean net of radius $a/T$ in the floored simplex
+with at most $N=(1+2T/a)^{d-1}$ centers. For
+\[
+ K=\left\lceil 8[\log N+\log(1/\delta)]/x\right\rceil ,
+\]
+the maximal inequality for the product and a union bound ensure that
+more than $\theta K$ copies are good for every center at every prefix
+on one event of probability at least $1-\delta$. Each contributes a
+distinct funded account. Hence master regret is at most
+$D+\log[(T+1)/\theta]$ at all centers. Moving to a floored comparator
+costs at most one by $T/a$-Lipschitzness, and smoothing a simplex
+comparator costs at most one more. This proves the theorem since
+$1/x$ is polynomial in $d,\log(1+T)$.
+
+On every realization the bank account present from the start bounds
+regret by $G+\log(T+1)$. Taking $\delta=1/[T^2(1+G)]$ thus gives
+optimal expected regret to the realized hindsight optimum even when
+the market adapts to the current portfolios. Theorem~\ref{thm:boost}
+uses confidence-dependent replication; it does not assert an
+all-realizations optimum or a fixed-precision bit bound for the bank.
+
+\subsection{An implementation using only the single-step learner}
+Let \(P\) be the smallest power of two at least \(T\). Analyze the complete binary tree on \(P<2T\) dates, padding the market with flat returns if necessary. Use the base learner with horizon \(P\) everywhere, its floor \(a=1/[d(P+1)]\), its budget \(B\), \(\gamma=2/P\), \(H=B+2\) and \(L=\log(1/a)\). Suppose \(2\le d\le T\); use uniform otherwise. Set
+\[
+ h=1+\log_2P,\quad C=8H,\quad
+ G=2h[C+\log(4P)],\quad A=H+G+L,\quad x=H/A.
+\]
+Every non-leaf node runs a new confidence master from Theorem~\ref{thm:boost} over its own interval. Its \(K\) base traders start at uniform with independent bits. The switch-date prior uses its interval length instead of \(P\). The interval bank consists of sleeping experts indexed by \emph{all its proper dyadic descendants}. Each expert uses the unique master already trading at that descendant. A leaf simply trades uniform. Thus current portfolios are computed bottom-up, and each active descendant's portfolio is computed once and reused by all its ancestors. Suffix and prefix regret always refer to the original asset returns.
+
+The stopped-product argument for the base copies at a node uses the deterministic number \(G\) as its crossing threshold. The assertion that enough copies either cross or end with small regret does not depend on whether that node's bank is successful. The one-step master may therefore use arbitrary causal descendants in its bank while proving the product bound. Let \(N=(1+2P/a)^{d-1}\), and use
+\[
+ K=\left\lceil 8x^{-1}[\log N+\log(2P/\delta)]\right\rceil .
+\]
+After union over at most \(2P-1\) nodes and \(N\) net centers, with probability at least \(1-\delta\) every node has more than \(xK/16\) good base copies at every prefix for every net comparator. All factors at a single node have conditionally independent fresh updates given the joint past and the announced row. The union over nodes does not condition on future child success.
+
+\emph{Deterministic induction on this event.} For every leaf, regret at its single date against any comparator is at most \(\log d<C\). Assume the proper descendants all have prefix regret at most \(C\) against all simplex comparators. On any interval within the node, use maximal contained dyadic blocks. If this selects the entire node, replace it by its two children. The number of proper blocks is at most \(2h\). The sleeping-expert bank loses at most \(\log(4P)\) to each block's already running descendant, giving suffix regret at most \(G\). Hence the good copies at the current node pay at least \((x/16)e^{-2H}/(P+1)\) of each net comparator's wealth. The net and smoothing cost at most two. This proves regret at most \(2H+\log[16(P+1)/x]+2\le C\), closing the induction. For explicit elementary bounds, \(H\ge16\log(4P)\), \(L\le H\), \(h\le P\) and \(1/x\le2+18h\le20P\); then \(\log[320P(P+1)]+2\le6H\). This bound applies to the root and to each node on the same event.
+
+\emph{Cost.} At most \(h\) nodes are active. Only the ancestors' currently active descendant masses need to be stored, at most \(h^2\) entries. At a new interval its experts are given the fixed initial masses per block without visiting future nodes. Expiration releases the old node's state at its right endpoint, and an entire active chain can be created or released in work polynomial in \(h,d,K\). Prefix accounts per node need \(O(K)\) balances. There are \(O(h K)\) base trajectories, with \(K=O(\log(2T)[d\log(2T)+\log(1/\delta)])\). Time per date using the one-step base is \(O(d^3\log(2T)hK+d h^2)\); space is \(O(d^2\log(2T)hK+h^2)\) real registers. No independent recursion occurs inside each individual base trajectory. This proves the confidence theorem using only the paper's own portfolio routine and elementary wealth mixtures.
+
+All real portfolios are convex combinations of base trades with a positive floor (or uniform). Thus root regret is at most \(T\log(1/a)\) on any path. Choosing \(\delta=(2T)^{-3}\) additionally bounds expected hindsight regret in an adaptive market by \(O(d\log(1+T))\). The root does not have a deterministic optimal-regret guarantee.

@@ -1,0 +1,192 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=.9in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\one}{\mathbf1}
+\newcommand{\R}{\mathbb R}
+\title{Fast Universal Portfolios for Returns in Unlabeled Unions of Planes}
+\author{Shifan Zhang}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study adversarial online portfolio selection when the return vectors belong to a union of at most $K$ two-dimensional linear subspaces. The subspaces, their labels, and the assets' exposures are unknown. We give a deterministic algorithm with regret at most $30(d-1)\log(T+16d)+1$ against the best constant rebalanced portfolio, using $\operatorname{poly}(d,K,\log(T+2))$ operations on every round in the real arithmetic model. The construction includes arbitrary weighted edges of a graph on the assets and dense returns with time-varying two-factor loadings in each of several regimes. It implements the joint volumetric portfolio objective by collecting function values in one scalar coordinate for each discovered plane. A greedy independence test needs at most $2K$ observed anchors. For noisy unit-sum directions, a doubling argument bounds the number of anchors needed to obtain an observable approximation certificate. A conditional calibration theorem transfers the signal guarantee to full-rank realized returns with high probability. The general problem with unbounded intrinsic row complexity remains open.
+\end{abstract}
+
+\section{A joint regret and running-time bound}
+At round $t$ the investor plays $w_t\in\Delta_d$ before seeing a nonnegative nonzero return $r_t$. Regret is the logarithm of the ratio of the wealth of the best fixed weight to $\prod_t w_t^\top r_t$. Individual rows can be rescaled without changing regret. A plane means a linear subspace through the origin of dimension at most two. We count real arithmetic operations, comparisons, square roots and logarithms. We use a known upper horizon $T\ge2$.
+
+\begin{theorem}\label{main}
+For $2\le d\le T$ there is a deterministic online algorithm with regret at most
+\[
+ 30(d-1)\log(T+16d)+1
+\]
+on every sequence. If the rows seen so far lie in a union of $K$ planes, the time for that round and the number of stored real registers are polynomial in $d,K,\log(T+2)$. Neither $K$ nor the planes are inputs. A version with a prescribed cap on the number of anchors has a polynomial worst-round time on all inputs and pays an additional $\log(1/a)$ per skipped round, where $a=8/(T+16d+7(d-1))$.
+\end{theorem}
+Two nonzero entries per row suffice, even if all asset pairs occur with different payoff ratios on every visit: take $K\le {d\choose2}$. A single subspace may instead contain dense rows with all $d$ entries different. For instance $r_t=b_t v_j+c_t z_j$ with arbitrary positive asset exposure vectors $v_j,z_j$ and changing loadings lies in the model whenever the realized row is nonnegative. The $K$ pairs may have unrelated exposures. Unlike a collection of independent two-asset traders, the method keeps a common comparator and a single portfolio on the original simplex.
+
+Cover established logarithmic regret for the universal portfolio \cite{cover}. We use the regret theorem of J\'ez\'equel, Ostrovskii and Gaillard (JOG) \cite{jog}. Our contribution concerns evaluation of their history-dependent objective. Unions of subspaces also occur in subspace segmentation \cite{gpca}. Here a row need only be assigned to a tractable span; even a span joining observations from different underlying regimes is admissible. We do not need to recover the generating partition. The numerical check uses barycentric polynomial evaluation \cite{bt}. Scalar interpolation, the ellipsoid method and the volumetric regularizer are established tools. All precision and complexity claims below concern an arithmetic model; they give no wall-clock speedup or finite-precision stability guarantee.
+
+\section{Discovering two nonnegative generators}
+Normalize incoming directions to sum one. An anchor is a previously observed normalized vector. If a new direction equals an anchor or belongs to the linear span of a pair of distinct anchors, assign it to that singleton or pair, using deterministic tie breaking. Otherwise make it an anchor and put its own observation in a singleton group. Old assignments are never changed. Within each of the $K$ covering planes the first two distinct anchor directions span it, so at most two anchors can belong to it. This argument holds for intersecting planes too, by assigning each anchor to any covering plane containing it. There are at most $2K$ anchors and $O(1+K^2)$ groups. Proportionality, span tests and identification of a line parameter require $O(d)$ work per tested pair using a nonzero coordinate difference and direct verification.
+
+For distinct anchors $p,q$ the intersection of their span with the probability simplex is the interval of points $p+s(q-p)$ whose coordinates are nonnegative. Find its endpoints by taking the largest lower and smallest upper bound among the $d$ affine inequalities. Normalize each endpoint to have maximum one and denote the resulting rays by $u,v$. They generate the entire nonnegative part of the span. Thus each assigned row is proportional to $\alpha u+\beta v$ with $\alpha,\beta\ge0$ and $\alpha+\beta=1$. Retain this latter scaling for the loss oracle. Its objective differs from that using the original returns only by a constant independent of the portfolio. Singleton groups may take $u=v$ and $\alpha=1$. Endpoints need only be computed once per group.
+
+\section{Four univariate functions per group}
+Let $U$ have orthonormal columns spanning $\one^\perp$. Set $\lambda=16$, $\mu=7$, $n=d-1$, $D=64(T+d+2)$, and use the floor $a$ from Theorem~\ref{main}. Let $L$ be the cumulative negative log gain plus $-\lambda\sum_i\log w_i$, let $H=U^\top\nabla^2 L\,U$, and put $P=L+(\mu/2)\log\det H$. Exact VB-FTRL plays the minimizer of $P$ at each prefix. At a query point in the simplex with coordinates at least $a/2$, define
+\[
+ A=w^\top u,\quad B=w^\top v,\quad c=A+B,\quad z=A/c,\quad
+ g_s(z)=\alpha_s z+\beta_s(1-z).
+\]
+Then $a\le c\le2$ and $\min(z,1-z)\ge a/4$. A group of size $h$ contributes $-h\log c+F(z)$ to $L$, with $F=-\sum_s\log g_s$. Its Hessian on the tangent space is
+\[
+ c^{-2}\{Q_2\,ee^\top+Q_1(ef^\top+fe^\top)+Q_0\,ff^\top\},\quad
+ Q_j=\sum_s\frac{\alpha_s^j\beta_s^{2-j}}{g_s(z)^2},\quad e=U^\top u,\ f=U^\top v .
+\]
+Use the convention $0^0=1$. Neither the original rows nor monomial moments of increasing degree are required in a group.
+
+\begin{lemma}\label{interp}
+On $[a/4,1-a/4]$ each group supports uniform absolute error at most $D^{-100}$ for all four functions. A row insertion takes $O(\log^2 D)$ arithmetic operations once its group is known. Space is $O(\log^2 D)$ per group, in addition to its two rays.
+\end{lemma}
+\begin{proof}
+Starting at $a/4$, increase the left endpoint by a factor $5/4$ up to $1/2$, truncating the last cell, and reflect the cells about $1/2$. Each width is at most one fourth of the minimum distance of the cell to $\{0,1\}$; write this minimum as $b$. At each of $m+1$ equally spaced nodes in each cell store the running values of the four sums. Use $m=\lceil 160\log_2 D\rceil$. Nodes and tables are created when a group first appears. Interpolate within the queried cell. A direct Lagrange evaluation costs $O(m^2)$, including a check for an exact node.
+
+Every $g_s\ge b$ and $|g'_s|\le1$. With $j=m+1$, the order-$j$ derivative divided by $j!$ of $-\log g_s$ is bounded in modulus by $b^{-j}/j$. For the rational summands in $Q$ the corresponding bound is $(j+1)b^{-2-j}$. The interpolation remainder has an additional factor bounded by the cell width to power $j$. Thus the total error is at most $T(j+1)b^{-2}4^{-j}$. Since $a>1/D$ this is less than $D^{-100}$. No numerical claim about equispaced interpolation in machine arithmetic is used here.
+\end{proof}
+
+\section{From value queries to online wealth}
+For clarity we supply the tolerances used in simulating exact decisions. All gradients and smoothness bounds in the optimization step use tangent coordinates. Add the barrier terms exactly. On the enlarged simplex with floor $a/2$, $H\succeq16I$. There are at most $T$ nonempty groups, $\|e\|,\|f\|\le\sqrt d$, and $c\ge a$. Lemma~\ref{interp} therefore gives an operator error at most $4Td a^{-2} D^{-100}$ in $H$ and a scalar error at most $T D^{-100}$ in $L$. The approximate Hessian is positive definite. Integrating the derivative of the log determinant on the segment between the two matrices bounds its discrepancy by $n$ times the operator error, since all matrices on that segment dominate $I$. The resulting value oracle $\widetilde P$ has absolute error at most $D^{-90}$. An additive constant from row rescaling is fixed within each prefix.
+
+The following estimates recall why cold-start optimization needs only a polynomial in $d,\log D$ number of calls. In the Cauchy--Binet expansion of $\det H$, a nonzero summand is a positive constant times a product of $n$ squared inverse gains. Its logarithm is convex. Hence $\log\det H$ is convex as a log-sum-exp and $P$ is $\lambda$-strongly convex. Its minimizer $v$ is interior. Its coordinates obey $v_i\ge2a$: in the ambient positive orthant all summands of the log determinant are coordinatewise nonincreasing, while $-\partial_i L\ge\lambda/w_i$. The homogeneity derivative gives $-w^\top\nabla P=h_{\rm all}+\lambda d+\mu n$ for $h_{\rm all}$ observations, and all partials agree at the simplex minimizer.
+
+On the enlarged floor, each row's normalized gradient has norm at most $2/a$, since $r^\top w\ge(a/2)\|r\|_1$. Each Cauchy--Binet log summand therefore has gradient norm at most $4n/a$ and Hessian norm at most $8n/a^2$. The Hessian of a log-sum-exp is the weighted mean of the Hessians plus the covariance of the gradients. Adding $L$ and the regularizer coefficient gives the conservative bounds $\|\nabla P\|\le D^4$ and $\|\nabla^2P\|\le D^5$ throughout the enlarged floor. These also follow for artificial coordinate observations with weight $\lambda$ included in $L$.
+
+At feasible centers of the smaller simplex with floor $a$, take one-sided finite differences of $\widetilde P$ in the $n$ orthonormal tangent directions with step $D^{-18}$. The queries lie on the enlarged floor. The Euclidean gradient error is bounded by
+\[
+ \sqrt n\,[D^5D^{-18}/2+2D^{-90}D^{18}]<D^{-12}.
+\]
+Let $\epsilon=D^{-8}$. Run central-cut ellipsoid optimization in the affine hull, starting with the unit ball centered at uniform. Cut infeasible centers by a violated floor. At feasible centers use the approximate gradient as the cut normal and return the feasible center of smallest approximate value. A zero normal can return its center immediately since its true objective gap is at most $2D^{-12}$ by convexity. A ball of radius $D^{-15}$ about $v$ is feasible and throughout has gap below $\epsilon/4$. If a feasible center has true gap greater than $\epsilon$, all points of this ball have strictly smaller inner product with the cut normal than the center, by convexity, the gradient error and the diameter bound two. Thus unless a good center has occurred every cut retains this ball. The central-cut volume reduction factor $\exp[-1/(2(n+1))]$ (bisection in dimension one) gives a good center within $O(d^2\log D)$ cuts. Selection by approximate value costs at most another $2D^{-90}$. Hence the returned point is within $\sqrt{4\epsilon/\lambda}$ of $v$. On the smaller floor the next log loss is $1/a$-Lipschitz, so the cumulative discrepancy from exact VB-FTRL is less than one.
+
+JOG's Theorem 2.1 \cite{jog} bounds the exact regret by $30(d-1)\log(T+16d)$. This proves the regret and complexity claims. With a predetermined anchor cap, skip the update on any round requiring an anchor beyond the cap. Apply the identical comparison on the subsequence of retained rounds. On a skipped round any portfolio on the smaller floor earns at least $a\|r\|_\infty$, proving the stated additive charge. Equivalently, a clean sequence in $K$ planes with $k$ arbitrary inserted rows needs at most $2K+k$ anchors. For $d>T$ uniform alone has regret at most $T\log d=O(d\log(1+T))$.
+
+\section{Fixed higher rank and sparse returns}
+\begin{theorem}
+For each fixed integer $s\ge2$, Theorem~\ref{main}'s regret bound is achievable on a union of $K$ unknown subspaces of dimension at most $s$ with worst-round cost $\operatorname{poly}_s(d,K,\log(T+2))$. In particular, every return can have an arbitrary set of at most $s$ positive coordinates. The polynomial degree depends on $s$.
+\end{theorem}
+\begin{proof}
+Add an anchor only if it is outside the span of every subset of at most $s$ previous anchors. At most $s$ anchors can lie in each covering subspace, by linear independence, so enumeration costs polynomial time for fixed $s$. For any observed group span of rank $q\le s$, intersect it with the unit-sum simplex. In coordinates of an independent row basis this compact polytope has one unit-sum equality and $d$ nonnegativity inequalities. At a vertex the active constraints have full rank, or a nontrivial line segment would pass through it. Enumerating $q-1$ active inequalities yields all vertices (including degenerate ones), in $d^{O(s)}$ operations. By Carath\'eodory each row is a convex combination of at most $q$ vertices. Find one by enumerating vertex subsets and solving their small linear systems, keeping an affinely independent feasible subset. Normalize the participating rays to maximum one and renormalize the coefficients as before. Use separate tables for each chosen subset. There are at most $(1+sK)^{O(s)}d^{O(s^2)}$ groups, so this enumeration is polynomial in $d,K$ for fixed $s$. In the sparse case one can directly group by support and take coordinate rays, avoiding discovery.
+
+For $b\le s$ rays $v_i$, use $y_i=w^\top v_i\in[a/2,1]$. A normalized row has gain $\alpha^\top y$ with $\alpha$ nonnegative of sum one. Store the log-loss sum and the $b(b+1)/2$ sums of $\alpha_i\alpha_j/(\alpha^\top y)^2$ on tensor grids. These give $L,H$ directly by linearity. Along coordinate $i$ the relative logarithmic derivative of a single gain is at most $1/y_i$. Use cells in each coordinate of width at most $16^{-s}$ times the left endpoint. There are $O_s(\log D)$ cells per axis. Univariate interpolation at $m+1$ equally spaced points has uniform operator norm at most $(2e)^m$: the sum of the absolute Lagrange basis functions on the rescaled unit interval is bounded by $\sum_{j=0}^m m^m/[j!(m-j)!]\le(2e)^m$. With the other coordinates held fixed, the error is bounded as in Lemma~\ref{interp} by $T(m+2)(2/a)^2\,16^{-s(m+1)}$. Telescoping the difference between the identity and the product of the $b$ interpolation operators multiplies this bound by at most $b(2e)^{m(b-1)}$. Choosing $m=C_s\lceil\log D\rceil$ gives uniform oracle accuracy $D^{-100}$ for each nonempty group. Only groups with assigned data need tables. Summing Hessian errors over at most $T$ such groups and $O(s^2)$ entries preserves the prescribed accuracy after increasing $C_s$ if necessary. The number of scalar entries and work per update are $O_s((\log D)^{2s})$ per table. The same value-oracle and optimization proof applies.
+\end{proof}
+
+\section{A lower bound with dense, distinct returns}
+The dimension factor cannot in general be removed even when all returns are strictly positive and lie on $d$ planes. Fix $v\in(0,1)^d$ with distinct entries and maximum less than one. At time $t$ offer the $d$ possible outcomes $r_t(i)=e_i+\delta_t v$, with distinct $\delta_t>0$ and $\sum_t d\delta_t\le1$. Every trajectory consists of distinct rows. For $d\ge3$ these directions are distinct even after normalization. Given any strategy, normalize its possible next gains across the $d$ outcomes to make conditional probabilities. Their normalizer is $1+d\delta_t w_t^\top v\le1+d\delta_t$. On every path its wealth is therefore at most $e$ times the probability assigned to that path. A constant portfolio of categorical empirical frequencies earns at least $\prod_i(n_i/T)^{n_i}$ when the counts are $n_i$. Summing over paths, some path has regret at least
+\[
+ \log\sum_{n_1+\cdots+n_d=T}{T\choose n_1,\ldots,n_d}
+ \prod_i(n_i/T)^{n_i}-1.
+\]
+For $T\ge4d$ restrict each of the first $d-1$ counts to the integers in $[T/(2d),T/d]$ and use the remaining count for $n_d$. This gives at least $(T/(4d))^{d-1}$ types. Stirling's bounds and $\prod_i n_i\le(T/d)^d$ lower-bound each summand by $c^d\sqrt{T}(d/T)^{d/2}$ with a numerical $c>0$. Hence worst-case regret is at least $\frac{d-1}{2}\log(T/d)-O(d)$. The categorical sum is the classical normalized maximum likelihood normalizer \cite{sht}; the small continuous perturbation embeds it in these dense factor streams. This is a rate comparison in the regime where the lower bound is positive, not a claim of matching leading constants.
+
+\section{Approximate exposures}
+When a finite set of candidate ray pairs is supplied, include the constant vector as a singleton. After playing $w_t$ choose among all cones a majorant $s_t=A u+B v\ge r_t$, $A,B\ge0$, minimizing $w_t^\top s_t$. Each cone requires a linear program in two variables with $d$ constraints, solvable by enumerating intersections of boundary lines including the coordinate axes. A constant majorant always exists. Feed $s_t$ to the grouped algorithm; its positive rescaling is immaterial. For every comparator the actual regret is bounded by the grouped algorithm's regret plus
+\[
+ \sum_t\log\frac{w_t^\top s_t}{w_t^\top r_t}.
+\]
+Indeed $u_0^\top r_t\le u_0^\top s_t$ for each fixed comparator $u_0$. The sum is observable online and vanishes for exact cone membership. If $r_t\le s'_t\le e^{\delta_t}r_t$ for any candidate majorant, that round costs at most $\delta_t$. This variant gives an error certificate for calibrated factor exposures; the theorem for exact planes above requires no calibration.
+
+\subsection{Learning noisy, unlabeled directions}
+Normalize each observed return to a unit-sum vector $x_t$. In this normalization a plane cuts the simplex in a line segment. We now permit absolute errors in the normalized coordinates; an error in these units can be significant if the traded gain is small.
+
+\begin{theorem}\label{noisyplanes}
+Fix $T^{-2}\le\eta\le1$ and let $\tau=6\eta$. Suppose that after deleting $k$ rows the $x_t$ are within sup-norm distance $\eta$ of a union of $K$ unknown affine lines. A causal algorithm has worst-round cost $\operatorname{poly}(d,K+k,\log T)$ and regret at most
+\[
+ 30(d-1)\log(T+16d)+1+
+ \sum_t\log\!\left(1+\frac{2\tau}{w_t^\top x_t}\right).
+\]
+The excess is more tightly bounded by the observable sum of actual log gain discrepancies in Section 7. Neither labels, $K$, nor $k$ are inputs. New anchors incur zero discrepancy.
+\end{theorem}
+\begin{proof}
+Keep a separate list of observed unit-sum anchors. After playing $w_t$, check whether $x_t$ lies within $\tau$ of any anchor or any affine line through two anchors. For a pair $p,q$ this requires intersecting $d$ closed intervals of admissible real $s$ in $|p_i+s(q_i-p_i)-x_{t,i}|\le\tau$; constant coordinates give feasibility checks. If a match exists, let $y$ be the corresponding anchor or point on the line. Feed the coordinatewise majorant $s_t=y+\tau\one$ to the portfolio oracle. Otherwise insert $x_t$ as a new anchor and feed $s_t=x_t$. In both cases $x_t\le s_t\le x_t+2\tau\one$ coordinatewise. The accepted surrogates of one anchor pair lie in the linear span of $p+\tau\one,q+\tau\one$, including when $y$ itself has negative coordinates. Singletons and new-anchor rows require at most two additional rays per anchor. Thus for $A$ anchors the signal stream is covered by $O(1+A^2)$ planes. Apply Theorem~\ref{main} to this stream. Its scaling invariance and the majorant inequality prove the regret statement, including boundary comparators.
+
+To bound $A$, assign each clean anchor $p$ to a witnessing point $\bar p$ on one true line, with $\|p-\bar p\|_\infty\le\eta$. The first two anchors assigned to one line are more than $\tau$ apart because singleton matches were tested. Their witnesses thus have distance $R>4\eta$. For a later candidate take two previously assigned witnesses at maximal distance $R$. Write its witness as $\bar p+s(\bar q-\bar p)$. When $|s|\le2$, its observed point is within $(1+|1-s|+|s|)\eta\le6\eta$ of $p+s(q-p)$. It cannot become an anchor. Consequently each additional anchor on this line more than doubles the diameter of its witness set. The diameter never exceeds $1+2\eta$, since all observations lie in the unit simplex. This bounds the clean anchors by $O(K[1+\log(1/\eta)])$. At most $k$ others can enter. The assumed numerical floor on $\eta$ gives the claimed cost.
+\end{proof}
+
+One may fix an anchor cap in this outer algorithm and use the constant majorant $\|x_t\|_\infty\one$ on an unmatched overflow row without changing existing state. The regret certificate with the actual log discrepancy still holds on all streams. With deterministic caps, a mixture weighted by actual earned wealth over $O(\log T)$ dyadic tolerances costs only $O(\log\log(3T))$ extra log wealth relative to the best tolerance. For example, choose a target budget of $K_0$ lines and $k_0$ exceptions and cap each list at $k_0+K_0(4+2\lceil\log_2(T+1)\rceil)$. For the first dyadic tolerance at or above the true error (including endpoints $T^{-2}$ and 1), the diameter argument prevents overflow whenever $K\le K_0$ and $k\le k_0$. This produces a joint computation guarantee without access to the approximation error. Even on this class, a fixed nonvanishing $\eta$ can yield linear cumulative discrepancy. The theorem charges the actual directional gain error and does not turn a fixed factor-model residual into a logarithmic bound.
+
+\section{A stochastic extension to full-rank realized returns}
+Suppose a signal $s_t$ is available at the end of the round along with the actual return $r_t$. The portfolio $w_t$ is played before either is seen and the learner updates on the signals. Signals and rows are nonnegative and nonzero. Write $\mathcal F_{t-1}$ for the entire past. A sufficient conditional calibration property in units of the traded portfolio is
+\[
+ {\mathbb E}\!\left[\frac{r_{t,i}}{w_t^\top r_t}\,\middle|\,\mathcal F_{t-1},s_t\right]
+ \le e^{\gamma_t}\frac{s_{t,i}}{w_t^\top s_t}\quad(1\le i\le d),
+\]
+where $\gamma_t\ge0$ is measurable given the conditioning information. This property concerns relative gains, not ordinary conditional expected returns. It can be checked structurally in the sector example below.
+
+\begin{theorem}\label{noise}
+Suppose the signal strategy plays strictly positive portfolios and has a pathwise signal regret bound $B_t$ at each prefix. For $0<\delta<1$, with probability at least $1-\delta$, simultaneously at those horizons $t\ge1$,
+\[
+ R_t^{\rm actual}\le B_t+\sum_{j\le t}\gamma_j+
+ \log\frac{\Gamma(t+d/2)e^t}{\Gamma(d/2)t^t}+\log(1/\delta).
+\]
+For fixed $d$ the gamma term in logs is $\frac{d-1}{2}\log t+O_d(1)$. Neither individual return magnitudes nor the rank of the realized matrix enter the transfer.
+\end{theorem}
+\begin{proof}
+For a fixed interior comparator $q$, write $G_t(q,r)=q^\top r/(w_t^\top r)$. Conditional calibration gives a nonnegative supermartingale, starting at one, by multiplying $e^{-\gamma_t}G_t(q,r_t)/G_t(q,s_t)$ over time. Integrate these processes with respect to the Dirichlet-half prior $\pi$ on $q$. By conditional Tonelli the mixture is again a nonnegative supermartingale. Ville's inequality bounds its running supremum by $1/\delta$ except on an event of probability at most $\delta$. On every path and for every $q$, the cumulative signal gain ratio is at most $e^{B_t}$. The mixture of actual gain ratios $\int\prod_{j\le t}G_j(q,r_j)\,\mathrm d\pi(q)$ is therefore at most $e^{B_t+\sum_{j\le t}\gamma_j}/\delta$ on the same event.
+
+To compare this integral to its maximum over $q$, expand the actual wealth in monomials with nonnegative coefficients. A monomial $q^n$ of total degree $t$ has maximum $\prod_i(n_i/t)^{n_i}$ and integral $\Gamma(d/2)\prod_i(1/2)_{n_i}/\Gamma(t+d/2)$, where $(a)_n$ is the rising factorial. On each interval $[j-1,j]$ the midpoint value of $\log x$ is at least its integral by concavity, including the improper integral at zero. Consequently $(1/2)_n\ge(n/e)^n$, with the usual empty-product convention. Sum the resulting monomial bounds and use Stirling's formula to finish. This integration is only an argument about probability, and incurs no algorithmic cost.
+\end{proof}
+
+For example, fix known asset groups and trade equal weights \emph{within} each group. Observe the arithmetic mean gross return in each group after trading and lift these group means to a vector $s_t$ constant within groups. A group-level trader's actual and signal gains then coincide identically. If conditional on the past and on the group means the law within each group is permutation invariant, each member's conditional mean equals its group mean (or apply the same argument to gains in the traded numeraire). Thus calibration holds with $\gamma_t=0$. A group trader can use Theorem~\ref{main} in the number of groups whenever the group-mean return vectors lie in few planes. The best fixed signal portfolio only depends on group masses; the comparator on actual returns can choose all individual weights in hindsight. Residuals can have full dimension on the original assets. This probabilistic extension does not infer conditional symmetry from sector names.
+
+\paragraph{Sharpness of the stochastic transfer.}
+For fixed $d$ take $2m$ rounds. On odd rounds the signal is $\one$, the learner uses add-half predictive frequencies $w$ of the previous odd outcomes and the outcome is $e_i$ with conditional probability $w_i$. On the following even round give actual return and signal $\one+\varepsilon_j e_i$ with $\varepsilon_j>0$ and $\sum_j\varepsilon_j\le1$. These signals reveal the previous odd index; even plays may be uniform. The trader therefore needs only past signals. Calibration holds with $\gamma_t=0$ and actual signal regret is at most one on every path. On the odd rounds the learner earns exactly the Dirichlet-half mixture of the categorical sequence. Stirling's bounds also give $(1/2)_k\le C(k/e)^k$ uniformly in integers $k\ge0$ with an absolute constant $C$. Comparing the mixture to the empirical-frequency comparator therefore gives a log gap at least $(d-1)\log m/2-O_d(1)$ on every path. Even rounds reduce this gap by at most one. Thus the leading dimension surcharge in a transfer based solely on calibration and realized signal regret is necessary. The construction specifies one calibrated trader and market; it is not a minimax lower bound over arbitrary signal-learning rules.
+
+\paragraph{Uniform computational budget.}
+One may invest equal initial wealth in the capped algorithm and BISONS \cite{bisons}, mixing by current wealth. On every stream this master has regret at most $\log 2$ plus the better regret bound, so a fixed cap polynomial in $d,\log T$ retains both the structural guarantee and a general polylogarithmic-regret fallback with worst-round polynomial computation. The unrestricted bound of this combination still contains extra dimension and logarithm factors.
+
+\paragraph{A single plane.}
+For $K=1$ a simpler approach mixes over all pairs of assets. In two factor coordinates, constant portfolios map to a planar convex hull of asset exposures. If this hull is full dimensional, move from any exposure along the projected uniform portfolio until reaching the boundary; every historical return increases since the uniform portfolio has strictly positive gain on each row. A boundary exposure is a mixture of two vertices. If the hull has lower dimension every exposure already has this representation. Thus it suffices to compete with asset pairs, e.g.\ using binary learners and a wealth mixture. Subset mixtures were studied by Qiu and Barron \cite{subsets}. For several planes the same sparse portfolio need not work on all of them: even $d$ distinct categorical outcomes can require full support. It is this shared-comparator case that motivates joint optimization.
+
+\input{selective}
+
+\section{Numerical and market scope checks}
+The scalar tables were compared with direct evaluation from every historical row on a six-asset stream with three generating planes, intersections and highly unequal coefficients. In binary64 arithmetic, degree-ten interpolation at Chebyshev extrema gave maximum absolute discrepancy $4.55\cdot10^{-13}$ in the full VB objective over 192 queries at 96 prefixes. A separate 64-round three-asset replay used all three overlapping pairs. A warm-start finite-difference Newton solver with the grouped objective and the same solver with the full history differed by at most $7.6\cdot10^{-12}$ per portfolio coordinate. Their cumulative log-wealth difference was below $4.4\cdot10^{-11}$. An independent analytic full-history gradient gave a maximum convex tangent optimality gap below $1.2\cdot10^{-6}$ for the two runs. These are numerical checks of decisions and oracle identities. The theorem uses conservative interpolation degrees and ellipsoid optimization instead.
+
+We also tested the exact plane assumption on the monthly value-weighted ten-industry returns in the Kenneth French Data Library \cite{french}. There were 954 monthly rows from July 1946 through December 2025 in the September 2026 CRSP vintage. Project each row of gross returns to the first three published columns (nondurables, durables and manufacturing). The quoted precision permits scaling by 10000 to integers. For each projected point, normalize its cross products with all earlier points by the integer gcd and a fixed sign. All such cross products were nonzero and no two at the same point agreed. Hence every three projected rows are linearly independent. This is an exact certificate that at least 477 planes are needed in the original space; arbitrary pairing attains 477. In contrast, the root mean squared Euclidean distance of the unit-normalized ten-dimensional rows to their best single plane in hindsight was 0.02579. This distance does not bound the wealth penalty without additional control of directional gains.
+
+For the noisy-line construction we used at most ten anchors. Within matching shifted spans the diagnostic minimized the worst-coordinate ratio over the feasible interval, allowing a positive scalar rescaling. It used a constant majorant on overflow and the actual return on a new anchor. Table~\ref{diag} reports sums of upper bounds on proxy discrepancies. Eliminating overflow did not minimize this charge. Always using the constant majorant cost 90.00.
+\begin{center}
+\begin{tabular}{lrrrrr}
+\hline
+Tolerance & $2^{-14}$ & $2^{-12}$ & $2^{-10}$ & $2^{-8}$ & $2^{-6}$ \\
+\hline
+Matches & 0 & 62 & 900 & 952 & 953 \\
+Overflow rows & 944 & 882 & 44 & 0 & 0 \\
+Cumulative charge & 89.22 & 87.65 & 61.40 & 93.87 & 94.59 \\
+\hline
+\end{tabular}
+\refstepcounter{table}\label{diag}
+
+\smallskip
+Table \thetable. Causal approximation diagnostics, 954 months.
+\end{center}
+The panel gives no evidence of a small exact plane cover or a trading advantage from our algorithm. The statistical calibration in Theorem~\ref{noise} is a separate hypothesis which these checks do not test.
+
+\paragraph{Limits and verification.}
+For general rows $K$ may grow with $T$. Worst-round complexity uniform over unrestricted markets remains open. The result concerns log wealth before transaction costs, and does not assume a statistical factor model or assert empirical profitability. The companion checks address scalar oracle formulas and geometric discovery. The full theorem has a mathematical proof here; it has not been formally verified end to end. The author used OpenAI Codex for mathematical development, literature checks, code and drafting, and takes responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{cover} T.~M. Cover. Universal portfolios. \emph{Mathematical Finance} 1 (1991), 1--29.
+\href{https://doi.org/10.1111/j.1467-9965.1991.tb00002.x}{doi:10.1111/j.1467-9965.1991.tb00002.x}.
+\bibitem{jog} R. J\'ez\'equel, D. Ostrovskii and P. Gaillard. Efficient and near-optimal online portfolio selection. \emph{Mathematics of Operations Research} 51 (2026), 1350--1384.
+\href{https://doi.org/10.1287/moor.2023.0175}{doi:10.1287/moor.2023.0175}.
+\bibitem{bisons} J. Zimmert, N. Agarwal and S. Kale. Pushing the efficiency-regret Pareto frontier for online learning of portfolios and quantum states. \emph{COLT}, 2022.
+\bibitem{putta} S. R. Putta and S. Agrawal. Data dependent regret bounds for online portfolio selection with predicted returns. \emph{ALT}, 2025. \href{https://proceedings.mlr.press/v272/putta25a.html}{PMLR 272}.
+\bibitem{subsets} W. Qiu and A. R. Barron. A maximum wealth asset index and mixture strategies for universal portfolios on subsets of stocks. \href{https://www.stat.yale.edu/~arb4/publications_files/BarronQiu.pdf}{Author manuscript}.
+\bibitem{sht} Y. M. Shtarkov. Universal sequential coding of single messages. \emph{Problems of Information Transmission} 23, 1987.
+\bibitem{gpca} R. Vidal, Y. Ma and S. Sastry. Generalized principal component analysis (GPCA). \emph{IEEE TPAMI} 27 (2005), 1945--1959.
+\bibitem{bt} J.-P. Berrut and L. N. Trefethen. Barycentric Lagrange interpolation. \emph{SIAM Review} 46 (2004), 501--517.
+\bibitem{french} K. R. French. \href{https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/det_10_ind_port.html}{Description of ten industry portfolios}. Kenneth R. French Data Library.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,197 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\KL}{\mathop{\rm KL}}
+\title{Posterior Variation and the Sample Complexity of Universal Portfolios}
+\author{Shifan Zhang}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Cover's universal portfolio invests in the mean of a wealth-weighted distribution on the simplex. For an empirical mean of independent exact posterior draws, we characterize the expected shortfall in log wealth up to universal constants by the sum of the chi-square divergences between consecutive posteriors divided by the batch sizes. The comparison also holds uniformly over time with high probability up to an additive confidence term. A transfer from log-barrier follow-the-regularized-leader gives deterministic markets where any sample budget polynomial in the dimension $d$ and the logarithm of the horizon fails to attain $O(d\log T)$ expected regret. The hard markets for the uniform prior can have strictly positive rational prices with logarithmic bit length. Conversely, one exact draw per round suffices for logarithmic expected regret when the posterior mean portfolio captures a fixed fraction of each round's best asset gain.
+\end{abstract}
+
+\section{The estimator and its regret}
+At round $t$ the investor selects $w_t$ in the simplex $\Delta_d$ and observes a nonnegative nonzero return vector $r_t$. Let $W_N(w)=\prod_{t=1}^N r_t^\top w_t$. For a constant portfolio $u$ use $W_N(u)=\prod_t r_t^\top u$. Regret is $R_N=\log(\max_{u\in\Delta_d} W_N(u)/W_N(w))$. All logarithms are natural. Each return may be normalized by its largest coordinate.
+
+For a prior $\pi$, the Cover posterior $P_{t-1}$ has density with respect to $\pi$ proportional to $\prod_{s<t}r_s^\top x$. Its mean earns one-step gain $\mu_t=\int r_t^\top x\,dP_{t-1}(x)$. The product of the $\mu_t$ equals the mixture wealth $\int W_N(x)\,d\pi(x)$. For uniform $\pi$ this strategy has $O(d\log(N+1))$ regret \cite{cover}. Kalai and Vempala \cite{kv} give a polynomial-time randomized approximation using sampling. J\'ez\'equel, Ostrovskii and Gaillard \cite{jog} obtain an essentially optimal regret rate by optimizing a volumetric objective.
+
+We consider a particular use of samples. Before drawing at round $t$, select $1\le k_t\le m$ and nonnegative weights $b_{ti}$ summing to one. They may depend on past observations and past randomization. Conditional on that information and these choices, draw $X_{ti}$ independently from $P_{t-1}$ and play $\sum_i b_{ti} X_{ti}$. A fresh batch of size $m$ with equal weights is the principal example. The result concerns this conditional sampling model. It leaves open estimators that exploit dependence between samples, analytic corrections using the observations, or other computations of a portfolio.
+
+For one draw the expected loss difference is the Bayesian mixability gap studied in sequential log-loss prediction by Gr\"unwald \cite{safe}. For a batch average it is also a log importance-average gap, as in the variational-inference setting of Domke and Sheldon \cite{ds}. The statements here concern fixed market sequences, finite batch sizes and a matching sample lower bound within Cover's portfolio model.
+
+\input{variation}
+\section{A lower bound via the posterior mode}
+On a deterministic $T$-round sequence define $R_{\rm LB}$ as the regret of the strategy playing $x_t=\arg\min_x F_t(x)$ with
+\[
+ F_t(x)=-\sum_{j=1}^d\log x_j-\sum_{s<t}\log(r_s^\top x).
+\]
+The minimization is over the relative interior of the simplex. The coordinate barrier makes the minimum interior and unique.
+
+\begin{theorem}\label{transfer}
+For $d\ge2$ prepend $e_1,\ldots,e_d$ to any deterministic sequence of $T\ge1$ returns. The sampled portfolio with uniform prior satisfies
+\[
+ \E R_{T+d}\ \ge\
+ \frac{\big[R_{\rm LB}-d\log(1+T/d)-d\big]_+}
+      {24576\,m d^2}.
+\]
+Here $R_{\rm LB}$ uses the original $T$ observations without the prefix. The left side compares wealth on the entire augmented sequence to its own best fixed portfolio.
+\end{theorem}
+
+\begin{corollary}\label{hard}
+There are absolute constants $C,c>0$ such that for all sufficiently large $d$, at $T=\lceil e^{Cd}\rceil$ and $N=T+d$, a deterministic $N$-round market satisfies, for every such sampling rule,
+\[
+ \E R_N\ \ge\ c\frac{2^d\log T\log\log T}{m d^2}.
+\]
+For fixed $C_0$, a regret guarantee of $C_0d\log N$ thus requires
+\[
+ m=\Omega\!\left(\frac{2^d\log\log T}{d^3}\right).
+\]
+The same market works for all choices of the predictable weights and batch sizes.
+\end{corollary}
+\begin{proof}
+We use the lower bound for the unit log-barrier strategy proved in \cite[Theorem 9]{zak}. It gives regret of order at least $2^d\log T\log\log T$ once $T$ exceeds a polynomial in $2^d$. Choose $C$ large enough for this threshold. Their construction uses the states of a deterministic FTRL rule, hence its return sequence can be fixed before the sampling rule starts. Apply Theorem~\ref{transfer} and absorb the additive comparator term. Since $\log N=\Theta(d)$ here, every fixed polynomial in $d$ and $\log N$ falls below the required budget for large enough $d$.
+\end{proof}
+
+\section{A one-round dispersion bound}
+After the coordinate prefix, the density of the Cover posterior at the start of suffix round $t$, relative to simplex volume, is proportional to $\exp(-F_t)$. Write $F=F_t$, $x_*=x_t$, and use orthonormal coordinates on the $(d-1)$-dimensional affine hull. Let $H=\nabla^2 F(x_*)$, $Y(x)=r_t^\top x/(r_t^\top x_*)$, $\mu=\E_P Y$, and $\lambda=\|\nabla Y\|_{H^{-1}}$. Write $p$ for the posterior density.
+
+\begin{lemma}\label{disp}
+$0\le\lambda\le1$ and $\E_P|Y-\mu|\ge\mu\lambda/(8d)$.
+\end{lemma}
+\begin{proof}
+For a tangent displacement $v$ and each affine factor $l$ in $\exp(-F)$, write $s_l=(l(x_*+v)-l(x_*))/l(x_*)$. Counting repeated factors with multiplicity, stationarity and the Hessian identity give
+\[
+ \sum_l s_l=0,\qquad \sum_l s_l^2=\|v\|_H^2.
+\]
+The increment of $Y$ is a convex combination of $v_i/x_{*,i}$ with weights proportional to $r_{t,i}x_{*,i}$. The coordinate factors occur in $F$, so the increment has magnitude at most $\|v\|_H$. This proves $\lambda\le1$.
+
+For $\|v\|_H\le1/2$, all factors remain positive and $x_*+v$ belongs to the simplex. On this ellipsoid
+\[
+ F(x_*+v)-F(x_*)=\sum_l[s_l-\log(1+s_l)]\le \sum_l s_l^2\le1/4,
+\]
+using the integral of $u/(1+u)$ on the segment from zero to $s_l$. The extreme values of $Y$ on the ellipsoid are $1\pm\lambda/2$. The farther endpoint $y$ in gain from $\mu$ satisfies
+\[
+ |Y(y)-\mu|=|1-\mu|+\lambda/2\ge\mu\lambda/2 .
+\]
+This follows separately for $\mu\le1$ and $\mu\ge1$. For $\theta=1/d$, the map $S(x)=(1-\theta)x+\theta y$ has Jacobian $(1-\theta)^{d-1}\ge e^{-1}$. By log concavity,
+$p(S(x))\ge e^{-\theta/4}p(x)$ since $p(y)\ge e^{-1/4}\sup p$. Integrate over $S(\Delta_d)$ and then apply Jensen's inequality:
+\[
+ \E_P |Y-\mu| \ \ge\ \tfrac14 \E_P |Y(S(X))-\mu|
+ \ \ge\ \tfrac{\theta}{4}|Y(y)-\mu|.
+\]
+Here $e^{-1-1/4}>1/4$. The case $\lambda=0$ is immediate.
+\end{proof}
+
+\begin{lemma}\label{batch}
+For independent $Y_i$ with law $Y\ge0$ and mean $\mu>0$, and fixed convex weights $b_i$, set $V=\sum_i b_iY_i$. Then
+\[
+ \log\mu-\E\log V
+ \ \ge\ \frac{\sum_i b_i^2}{24}
+           \left(\frac{\E|Y-\mu|}{\mu}\right)^2 .
+\]
+\end{lemma}
+\begin{proof}
+With independent copies $Y'_i$, $2\E|V-\mu|\ge \E|\sum_i b_i(Y_i-Y'_i)|$. The differences are independent and symmetric. For independent fair signs and real coefficients $a_i$, the signed sum has second moment $A=\sum_i a_i^2$ and fourth moment at most $3A^2$. H\"older's inequality yields mean absolute value at least $\sqrt{A/3}$. Apply this conditional on the differences and use convexity of the Euclidean norm on the vector with coordinates $b_i|Y_i-Y'_i|$. The result is
+\[
+ 2\E |V-\mu|\ge \|b\|_2\,\E|Y-Y'|/\sqrt3
+                 \ge \|b\|_2\,\E|Y-\mu|/\sqrt3 .
+\]
+Tilt the product law by the density $V/\mu$. Its KL divergence from the original law, taken in the order original relative to tilted, equals $\log\mu-\E\log V$. Their total variation distance is $\E|V-\mu|/(2\mu)$. Pinsker's inequality gives the result, also when the divergence is infinite.
+\end{proof}
+
+The logarithm of an empirical average and its Jensen gap also occur in importance-weighted bounds \cite{burda}. Here we need a lower bound on the sum of those gaps for an individual market sequence. Conditioning on the chosen batch sizes and weights, Lemmas~\ref{disp} and~\ref{batch} show that the expected loss in log wealth versus the posterior mean on each suffix round is at least $\lambda_t^2/(1536\,m d^2)$, since $\sum_i b_{ti}^2\ge1/m$. On each prefix round Jensen gives a nonnegative gap. The maximum wealth of a fixed portfolio on the augmented sequence dominates mixture wealth. Therefore
+\begin{equation}\label{sample}
+ \E R_{T+d}\ge\frac{1}{1536\,m d^2}\sum_{t=1}^T\lambda_t^2 .
+\end{equation}
+For one sample the one-step gap is precisely $\KL(P_{t-1}\Vert P_t)$. In contrast, expected \emph{wealth} equals the exact mixture wealth on deterministic data by conditional unbiasedness and iteration. The logarithm in the regret criterion is essential.
+
+\section{The stability comparison}
+Define $\Delta_t=F_{t+1}(x_t)-\min F_{t+1}$. We bound the mode strategy's regret above by the same sum of local quantities appearing in \eqref{sample}. For any feasible interior displacement write $z=\|v\|_H$. The scalar bound $s-\log(1+s)\ge s^2/[2(1+|s|)]$ follows by integration for $s>-1$. Hence $F_t(x_t+v)-F_t(x_t)\ge z^2/[2(1+z)]$. The new normalized gain is at most $1+\lambda_t z$, yielding
+\[
+ \Delta_t\le\sup_{z\ge0}\left[\log(1+\lambda_t z)
+                   -\frac{z^2}{2(1+z)}\right]\le16\lambda_t^2 .
+\]
+For $\lambda_t\le1/4$ the expression is nonpositive if $z\ge1$ and bounded by $\lambda_t z-z^2/4\le\lambda_t^2$ otherwise. For $\lambda_t>1/4$ it is at most $\log(1+z)-(z-1)/2\le\log2$.
+
+Telescoping the minimum values gives
+\[
+ \sum_t-\log(r_t^\top x_t)=\min F_{T+1}-\min F_1+\sum_t\Delta_t .
+\]
+For a best fixed $u$ on the suffix, compare the final minimum to the point $(Tu+\mathbf1)/(T+d)$. Smoothing costs at most $T\log(1+d/T)\le d$ and the barrier difference from uniform is at most $d\log(1+T/d)$. Thus $R_{\rm LB}\le d+d\log(1+T/d)+16\sum_t\lambda_t^2$. Combining with \eqref{sample} proves Theorem~\ref{transfer}.
+
+\paragraph{Fixed symmetric priors.}
+For a Dirichlet prior with fixed per-coordinate parameter $\gamma>0$, prepend $j$ copies of each coordinate return, with $j$ a fixed nonnegative integer such that $B=\gamma+j-1\ge1$. The suffix posterior has barrier coefficient $B$. In the Hessian and first-order identities the coordinate factors now have weight $B$. Since $B\ge1$, the same ellipsoid, dispersion and stability proofs apply with these weighted sums. The barrier comparator term becomes $Bd\log(1+T/d)$. The cited FTRL lower bound applies at the fixed learning rate $1/B$, with constants permitted to depend on $B$. This proves the same sample-budget obstruction for each such prior, including $\gamma=1/2$.
+
+\section{Strictly positive rational returns}
+We now use the uniform prior. Normalize each row of the augmented market to have maximum one. Put $N=T+d$, $D=N+d$, $L=16D^3$ and $\epsilon=1/L$. Write $B$ for the right side of Theorem~\ref{transfer} on this unperturbed market. Both perturbations below are made before the algorithm starts, including on the coordinate prefix.
+
+\begin{corollary}
+Replacing every $r$ by $r+\epsilon\mathbf1$ gives $\E R_N\ge (25/144)B$. Rounding instead to the grid
+\[
+ r'_i=\frac{\lfloor Lr_i\rfloor+1}{L+1}
+\]
+gives $\E R_N\ge (25/288)B - N(D/L)^2/(24m)$. In particular the order of the lower bound in Corollary~\ref{hard} persists with a common positive price grid, gross-return ratio at most $L+1$, and $O(\log(N+d))$ bits per coordinate.
+\end{corollary}
+\begin{proof}
+For any ordered subhistory $H$ of $n$ original rows let $Z(H)$ be its mixture wealth. Under the uniform prior every posterior coordinate has mean at least $1/(d+n)$: the product of gains expands as a nonnegative combination of monomials $x^\alpha$ of total degree $n$, each of which produces a Dirichlet posterior with mean $(1+\alpha_i)/(d+n)$ in coordinate $i$. This holds for every subhistory obtained by deletions. Removing one factor multiplies $Z$ by at most $D$, since the deleted row, of maximum coordinate one, had mean gain at least $1/D$ under the reduced posterior.
+
+Work with unscaled perturbed rows $q$ satisfying $r_i\le q_i\le r_i+\epsilon$. In the rounded case use $q_i=(\lfloor Lr_i\rfloor+1)/L$. Common row scaling leaves the posterior and regret invariant. Each perturbed factor is bounded by $r^\top x+\epsilon$. Expanding the product over an $n$-round history and applying the deletion bound to each term proves $Z_q/Z\le(1+\epsilon D)^n$. Since the perturbed likelihood dominates the original pointwise, its posterior $Q$ dominates the original posterior $P$ with weight $\alpha=Z/Z_q$. In particular
+\[
+ \alpha\ge (1+\epsilon D)^{-n}\ge 1-n\epsilon D\ge15/16 .
+\]
+Let $Y=r^\top X$, $Y'=q^\top X$, $\mu=\E_P Y$ and $\nu=\E_Q Y'$. Then $\mu\ge1/D$ and $\nu\le\mu+(1-\alpha)+\epsilon\le(9/8)\mu$. The last inequality uses $1-\alpha\le N\epsilon D\le1/(16D)$. Write $\rho=\E_P|Y-\mu|/\mu$. For any real $c$, $\E_P|Y-c|\ge\rho\mu/2$ by the triangle inequality.
+
+For the constant shift, $Y'=Y+\epsilon$, so the last inequality at $c=\nu-\epsilon$ gives $\E_Q|Y'-\nu|/\nu\ge (5/12)\rho$. In the rounded case,
+\[
+ \frac{\E_Q|Y'-\nu|}{\nu}
+ \ \ge\ \frac{\alpha\mu}{\nu}\left[\frac{\rho}{2}-\frac{\epsilon}{\mu}\right]_+
+ \ \ge\ \left[\frac5{12}\rho-D\epsilon\right]_+ .
+\]
+The first inequality uses $|Y'-Y|\le\epsilon$. Squaring the final bound gives at least $25\rho^2/288-(D\epsilon)^2$, since $[a-b]_+^2\ge a^2/2-b^2$ for $a,b\ge0$. Apply Lemma~\ref{batch} at each perturbed suffix round, using $\sum_i b_{ti}^2\ge1/m$ when its squared-deviation bound is positive and the nonnegative Jensen gap otherwise. The unperturbed $\rho$ equals the relative deviation in Lemma~\ref{disp}, which is invariant to the mode normalization. Sum as in \eqref{sample} and use the unperturbed FTRL comparison. The rounded case loses at most $N(D/L)^2/(24m)$ in addition to the stated factor. The perturbed comparison uses its own posterior mean and its own best constant portfolio throughout.
+\end{proof}
+
+\section{When one sample suffices}
+We return to the uniform prior and dispense with the prefix. Normalize the largest coordinate of each row to one. Use orthonormal tangent coordinates with origin at the uniform portfolio. Let $v_t$ denote the gradient of $x\mapsto r_t^\top x$ in these coordinates, and put
+\[
+ A_{t-1}=I+\sum_{s<t}v_sv_s^\top,\qquad h_t=v_t^\top A_{t-1}^{-1}v_t .
+\]
+For $m$ equal-weight independent draws we have $u_t\le\min(1,e^{1/2}h_t/\mu_t^2)$. In particular, even with zero coordinates, if the posterior mean portfolio earns at least $\beta>0$ every round, the extra expected regret is $O(d\log(1+N)/(m\beta^2))$. More generally if just $k$ rounds have $\mu_t<\beta$, the extra cost is $O((k+d\log(1+N)/\beta^2)/m)$. An exact batch of size $m$ also satisfies the following bound when $a_t=\min_i r_{t,i}>0$:
+\begin{equation}\label{bounded}
+ \E R_N\le R_{\rm Cover}+
+ \frac{e^{1/2}}{2m}\sum_{t=1}^N \frac{\min(1,h_t)}{a_t^2}.
+\end{equation}
+Here $R_{\rm Cover}$ is the regret of the exact posterior mean on the same sequence. In particular, if $a_t\ge a>0$, the additional expected regret is bounded by
+\[
+ \frac{e^{1/2}(d-1)}{2m a^2\log2}\log(1+2N).
+\]
+With $m=1$ this is logarithmic in the horizon for fixed $a$. The statement controls the number of exact draws. It imposes no bound on the work to generate a draw.
+
+\begin{proof}[Proof of \eqref{bounded}]
+For the current posterior $P$, tilt its density by $\exp(-\|x\|^2/2)$ in tangent coordinates to obtain $Q$. The simplex is contained in the unit ball about the uniform portfolio, hence $dP/dQ\le e^{1/2}$. Inside the simplex the Hessian of $-\log q$ dominates $A_{t-1}$ because every past gain is at most one. Writing $A=A_{t-1}$ and extending by zero outside the simplex, the density is proportional to $\exp(-x^\top A x/2-V(x))$ with an extended-real convex $V$. We give the variance argument to include the simplex boundary.
+
+For $v=v_t$, the function $\log\E_Q e^{s v^\top X}-s^2 v^\top A^{-1}v/2$ is concave in $s$. Indeed, completing the square expresses it up to a constant as the log integral of $\exp(-\|x-sA^{-1}v\|_A^2/2-V(x))$, which is jointly log-concave. Apply Pr\'ekopa's marginal theorem \cite{prekopa}. The support is compact, so differentiation at zero gives $\operatorname{Var}_Q(v^\top X)\le h_t$. Centering instead at the $Q$-mean in the variance under $P$ yields $\operatorname{Var}_P(r_t^\top X)\le e^{1/2}h_t$. The variance is also at most one by bounded support.
+
+Dividing the variance bound by $\mu_t^2$ and using $u_t\le1$ proves the claim on relative variation. For $a_t>0$ the empirical mean gain lies in $[a_t,1]$, on which the second derivative of the negative logarithm is at most $a_t^{-2}$. Its one-step expected excess loss over the mean gain is at most $\operatorname{Var}_P(r_t^\top X)/(2m a_t^2)$. This proves \eqref{bounded}. Finally $\min(1,h)\le\log(1+h)/\log 2$ for $h\ge0$. The rank-one determinant identity telescopes the logarithms. Since $\|v_t\|^2\le d$ and $d/(d-1)\le2$, the trace bound on the final determinant gives $\log\det A_N\le(d-1)\log(1+2N)$. On the $k$ low-mean rounds use $u_t\le1$ and sum the remaining rounds by the determinant bound. Theorem~\ref{variation} yields the claimed expected excess.
+\end{proof}
+
+\paragraph{Verification and disclosure.}
+The ancillary Lean 4.24 file checks the endpoint inequality in Lemma~\ref{disp} and the scalar supremum bound used in the stability comparison. The integral, probabilistic, and cumulative arguments have paper proofs. The author used OpenAI Codex in developing proofs, inspecting sources, drafting the manuscript and preparing the Lean checks. Responsibility for the manuscript rests with the author.
+
+\begin{thebibliography}{9}
+\bibitem{cover} T. M. Cover. Universal portfolios. \emph{Mathematical Finance} 1 (1991), 1--29. \href{https://doi.org/10.1111/j.1467-9965.1991.tb00002.x}{doi:10.1111/j.1467-9965.1991.tb00002.x}.
+\bibitem{kv} A. Kalai and S. Vempala. Efficient algorithms for universal portfolios. \emph{Journal of Machine Learning Research} 3 (2002), 423--440. \href{https://jmlr.csail.mit.edu/papers/v3/kalai02a.html}{Publisher page}.
+\bibitem{zak} J. Zimmert, N. Agarwal and S. Kale. Pushing the efficiency-regret Pareto frontier for online learning of portfolios and quantum states. \emph{Proceedings of COLT}, PMLR 178 (2022), 182--226. \href{https://proceedings.mlr.press/v178/zimmert22a.html}{Publisher page}.
+\bibitem{jog} R. J\'ez\'equel, D. Ostrovskii and P. Gaillard. Efficient and near-optimal online portfolio selection. \emph{Mathematics of Operations Research} 51 (2026), 1350--1384. \href{https://doi.org/10.1287/moor.2023.0175}{doi:10.1287/moor.2023.0175}.
+\bibitem{burda} Y. Burda, R. Grosse and R. Salakhutdinov. Importance weighted autoencoders. \emph{ICLR} (2016). \href{https://arxiv.org/abs/1509.00519}{arXiv:1509.00519}.
+\bibitem{prekopa} A. Pr\'ekopa. On logarithmic concave measures and functions. \emph{Acta Scientiarum Mathematicarum (Szeged)} 34 (1973), 335--343. \href{https://rutcor.rutgers.edu/Prekopa/pdf/SCIENT2.pdf}{Author's copy}.
+\bibitem{safe} P. Gr\"unwald. The safe Bayesian: learning the learning rate via the mixability gap. Algorithmic Learning Theory, 2012. \href{https://homepages.cwi.nl/~pdg/ftp/alt12longer.pdf}{Author manuscript}.
+\bibitem{ds} J. Domke and D. Sheldon. Importance weighting and variational inference. NeurIPS, 2018. \href{https://arxiv.org/abs/1808.09034}{Author manuscript}.
+\end{thebibliography}
+\end{document}

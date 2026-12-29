@@ -1,0 +1,126 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,hyperref}
+\hypersetup{hidelinks,pdfauthor={Shifan Zhang},pdftitle={One Inexact Quasi-Newton Step for Volumetric Portfolio Selection}}
+\newtheorem{theorem}{Theorem}
+\title{One Inexact Quasi-Newton Step for\\ Volumetric Portfolio Selection}
+\author{Shifan Zhang}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+In online portfolio selection, volumetric follow-the-regularized-leader achieves optimal-order regret on arbitrary nonnegative returns. Its published implementation proves this bound using a logarithmic number of quasi-Newton steps per round. We show that one step suffices, including when its direction incurs a relative error of up to one eighth in the local Hessian norm. The proof charges the residual remaining after the step against the volumetric gain on adjacent rounds. The same horizon-independent algorithm has \(O(d\log(1+T))\) regret for all \(d,T\) and a direct implementation using \(O(d^2t+d^3)\) real arithmetic operations on round \(t\). Evaluating the direction still requires access to historical returns.
+\end{abstract}
+
+\section{Introduction}
+On round \(t\), a learner selects \(x_t\) in the simplex \(\Delta_d\), observes a nonzero vector \(r_t\in\mathbb R_+^d\), and earns the gross return \(r_t^\top x_t\). For \(T\ge1\) define the log-wealth regret
+\[
+ R_T=\max_{u\in\Delta_d}\sum_{t=1}^T\log(r_t^\top u)
+          -\sum_{t=1}^T\log(r_t^\top x_t).
+\]
+We allow zeros, with \(\log 0=-\infty\). Uniform has finite log wealth on this class. We treat \(d\ge2\), since the unique allocation has zero regret when \(d=1\).
+
+Cover obtained logarithmic regret by integrating wealth over the simplex \cite{cover}. J\'ez\'equel, Ostrovskii and Gaillard (JOG) gave a deterministic volumetric regularization method with \(O(d\log(T+d))\) regret and per-round time nearly linear in the history length \cite{jog}. Their Theorem~4.1 bounds the optimization error after \(O(\log(T+d))\) quasi-Newton steps at each round. Mhammedi and Rakhlin obtain \(O(d^2\log^5 T)\) regret with per-round time polynomial in \(d\) and \(\log T\) \cite{dons}. Simultaneous optimal-order regret and polylogarithmic dependence on history in the worst-round cost remain open.
+
+We work with JOG's potential and the same loss-Hessian preconditioner. We estimate the effect of optimization error at the actual trade. The determinant increment from the new row pays for the residual carried into the next round. This yields a single-step guarantee allowing fixed relative error in the computed direction.
+\section{Setup and algorithm}
+
+In orthonormal affine coordinates on the simplex interior, let \(f_j(x)=-\log(r_j^\top x)\). Include the \(d\) artificial rows \(e_i\) with weight \(\lambda=4096\), and give observed rows weight one. Write \(L_t=\sum_{j}^{+}\alpha_j f_j\), \(H_t=\nabla^2L_t\), \(V_t=\frac12\log\det H_t\), \(P_t=L_t+\mu V_t\), with \(\mu=16\). All gradients, Hessians, and displacements below are tangent-coordinate quantities. Start at the uniform portfolio \(x_1\). After observing row \(t\), form \(H=H_t(x_t)\), \(u=\nabla P_t(x_t)\), and update \(x_{t+1}=x_t+h_t\), with
+
+\[
+ \|h_t+H^{-1}u\|_H\le\tfrac18\|u\|_{H^{-1}}. \tag{1}
+\]
+
+Define the incoming leverage and the terminal bias by
+\[
+ s_t=\|\nabla f_t(x_t)\|_{H_{t-1}(x_t)^{-1}}^2,\qquad
+ B_T=\min P_T-\min\sum_{t=1}^T f_t-\min P_0 .
+\]
+\begin{theorem} Every trajectory satisfying (1) stays in the simplex interior and obeys
+\[
+ R_T\le B_T-4\sum_{t=1}^T s_t,\qquad
+ B_T\le 1+\left[\lambda d+\tfrac32\mu(d-1)\right]\log(1+T).
+\]
+\end{theorem}
+The rule is independent of the horizon and covers all dimensions with the same constants.
+
+\section{Geometry of the increment}
+
+At any interior \(x\), write \(z_j=\nabla f_j(x)\), \(H_0=H_{t-1}(x)\), \(g=\nabla f_t(x)\), \(s=g^\top H_0^{-1}g\), \(H_1=H_0+gg^\top\). For every nonnegative nonzero row and tangent displacement \(v\), its relative gain change is a weighted average of the relative coordinate changes, with weights \(r_i x_i/(r^\top x)\). Weighted Cauchy--Schwarz and the barrier therefore give
+\[
+ |z_j^\top v|\le \Big(\sum_i(v_i/x_i)^2\Big)^{1/2}
+ \le \|v\|_{H_0}/\sqrt\lambda .
+\]
+Here \(v_i\) denotes the corresponding ambient displacement. This bound includes the artificial rows and the incoming row. In particular \(s\le1/\lambda\).
+
+The determinant lemma gives \(V_t-V_{t-1}=\frac12\log(1+s)\). Differentiating \(s\), using \(\nabla^2 f_j=z_jz_j^\top\), gives
+\[
+ \tfrac12\nabla s=sg-\sum_{j<t}^{+}\alpha_j(z_j^\top H_0^{-1}g)^2z_j .
+\]
+The coefficients in the sum have total \(s\). Thus its norm in the dual \(H_0\) metric is at most \(s/\sqrt\lambda\), and the same bound holds for \(sg\). With \(\beta=1+2\mu/\lambda=129/128\), this proves
+\[
+ \|\nabla(P_t-P_{t-1})(x)\|_{H_1^{-1}}\le\beta\sqrt{s}.
+ \tag{2}
+\]
+
+For any prefix, at the same point write \(H=\sum^+\alpha_jz_jz_j^\top\). The log-determinant is convex here by Cauchy--Binet, since it is the log of a sum of exponentials of convex sums of log losses. In direction \(v\), put \(q_j=z_j^\top v\). Differentiating twice gives \(H''=6\sum^+\alpha_jq_j^2z_jz_j^\top\). Hence
+\[
+ 0\le V''[v,v]\le\tfrac12\operatorname{tr}(H^{-1}H'')
+ \le (3/\lambda)\|v\|_H^2,\qquad
+ H\preceq\nabla^2 P\preceq(1+3\mu/\lambda)H .\tag{3}
+\]
+The omitted term in the upper bound is minus one half the squared Frobenius norm of \(H^{-1/2}H'H^{-1/2}\).
+
+\section{Regret at the actual trades}
+
+Define \(e_t=\|\nabla P_{t-1}(x_t)\|_{H_{t-1}(x_t)^{-1}}\), \(b_t=\|\nabla P_t(x_t)\|_{H_t(x_t)^{-1}}\). By (2), \(b_t\le e_t+\beta\sqrt{s_t}\). Whenever \(e_t\le1/4\), we have \(b_t<1/2\).
+
+For \(x=x_t\), \(P_t(x)-\min P_t\le b_t^2\). To verify this directly, use convexity of \(V_t\) and observe that on an interior segment \(x+\tau v\) of local length \(D=\|v\|_{H_t(x)}\), each gain is at most \(1+\tau D\) times its value at \(x\). Thus \(H_t(x+\tau v)\succeq(1+\tau D)^{-2}H_t(x)\). Twice integrating along the segment gives
+\[
+ P_t(x+v)-P_t(x)\ge -b_tD+D-\log(1+D).
+\]
+Maximizing the negative of this lower bound over \(D\ge0\) gives \(-b_t-\log(1-b_t)\le b_t^2\) for \(0\le b_t\le1/2\).
+
+For each round,
+\[
+ f_t(x_t)+\min P_{t-1}-\min P_t
+ \le b_t^2-\tfrac\mu2\log(1+s_t)
+ \le 2e_t^2-5s_t. \tag{4}
+\]
+Indeed, \(b_t^2\le2e_t^2+2\beta^2s_t\) and \(\log(1+s_t)\ge s_t/(1+1/\lambda)\). Summing gives a sufficient condition for optimal regret even for trajectories generated by other methods: \(e_t\le1/4\) and \(2\sum_t e_t^2\le5\sum_t s_t+O(d\log(d+T))\).
+
+\section{Error contraction from a single inexact step}
+
+At \(x=x_t\), use the post-return metric \(H=H_t(x)\), and put \(D=\|h_t\|_H\le9b_t/8\). Suppose \(b_t\le1/2\). Then \(D\le9/16\), \(\rho=D/\sqrt\lambda<1/100\), and every coordinate stays positive throughout the update. Each gain ratio on the segment is between \(1-\rho\) and \(1+\rho\). By (3), the eigenvalues of \(H^{-1/2}\nabla^2P_t(x+\tau h_t)H^{-1/2}\) lie in
+\[
+ [(1+\rho)^{-2},(1+3\mu/\lambda)(1-\rho)^{-2}]\subset [1-1/25,1+1/25].
+\]
+The fundamental theorem of calculus and (1) now yield
+\[
+ e_{t+1}\le (1+\rho)\big(b_t/8+D/25\big)\le b_t/4
+ \le (e_t+\beta\sqrt{s_t})/4. \tag{5}
+\]
+Here the factor \(1+\rho\) converts the dual norm at \(x\) into that at \(x+h_t\). Symmetry gives \(e_1=0\). Equations (2) and (5) give \(e_t\le1/4\) at every prefix by induction. Squaring (5) and using \((a+b)^2\le2a^2+2b^2\) gives
+\[
+ 3e_{t+1}^2\le e_t^2+s_t.
+\]
+Adding this to (4) telescopes with the potential \(3e_t^2\) and leaves a deduction of \(4s_t\) each round.
+
+For a self-contained bias bound, mix a best comparator with uniform at weight \(1/(T+1)\), giving floor \(a=1/[d(T+1)]\) and comparator loss excess at most one. Relative to the uniform initial point the barrier cost is at most \(\lambda d\log(1+T)\). At the smoothed comparator each observed row gradient has Euclidean norm at most \(1/a\), and the full coordinate barrier Hessian is bounded above by \(\lambda I/a^2\). Thus \(\|H_T\|_{\rm op}\le(T+\lambda)/a^2\). The initial uniform point is a minimizer of \(P_0\) by convexity and symmetry, and its Hessian \(H_0=\lambda d^2 I\) in the orthonormal chart. Therefore the terminal-to-initial determinant ratio is at most \([(1+T/\lambda)(T+1)^2]^{d-1}\). This proves the claimed estimate uniformly over \(d,T\), including boundary comparators.
+
+\section{Cost and relation to prior work}
+
+One explicit implementation uses \(h_t=-H^{-1}u\). Assemble \(H\) from past normalized rows, factor it once, and evaluate \(\nabla V_t=\sum^+\alpha_j(z_j^\top H^{-1}z_j)z_j\) with the same factorization. Computing both the Hessian and all leverages costs \(O(d^2(t+d))\) arithmetic operations with \(O(dt+d^2)\) space. One sufficiently accurate direction per round is the only optimization requirement in the theorem. A spectral Hessian approximation alone does not imply (1), since the gradient of the accumulated losses may have large cancellations. No implementation attaining the target worst-round history cost is known from this proof.
+
+
+The numerical companion checks the direction error, the local residual contraction, and the determinant increment on synthetic return sequences. The Lean companion formalizes the scalar logarithmic estimate, residual accounting, and the telescope over every finite horizon. The geometry of the volumetric potential and its relation to the implemented update have the analytic proofs above.
+
+\paragraph{AI assistance.} OpenAI's Codex assisted with mathematical derivation, drafting, implementation and formalization.
+\begin{thebibliography}{9}
+\bibitem{cover} T.~M. Cover. Universal portfolios. \emph{Mathematical Finance} 1(1), 1--29, 1991. \href{https://doi.org/10.1111/j.1467-9965.1991.tb00002.x}{doi:10.1111/j.1467-9965.1991.tb00002.x}.
+\bibitem{jog} R.~J\'ez\'equel, D.~M. Ostrovskii and P.~Gaillard. Efficient and near-optimal online portfolio selection. \emph{Mathematics of Operations Research} 51(2), 1350--1384, 2026. Published online 2025. \href{https://doi.org/10.1287/moor.2023.0175}{doi:10.1287/moor.2023.0175}.
+\bibitem{dons} Z.~Mhammedi and A.~Rakhlin. Damped online Newton step for portfolio selection. \emph{Proceedings of Machine Learning Research} 178, 5561--5595, 2022.
+\end{thebibliography}
+\end{document}
+
