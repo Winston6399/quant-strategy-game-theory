@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+type: software
+message: "引用本研究合集时，请使用以下信息。若只使用其中一篇论文，请引用该论文及其署名作者。"
+title: "金融量化、交易策略与博弈论"
+authors:
+  - name: "Winston6399"
+    website: "https://github.com/Winston6399"
+date-released: "2026-12-29"
+repository-code: "https://github.com/Winston6399/quant-strategy-game-theory"
+commit: "f21a006493f83d40c92260f834325a251d27b629"
+url: "https://github.com/Winston6399/quant-strategy-game-theory/tree/f21a006493f83d40c92260f834325a251d27b629"
+keywords:
+  - "quantitative finance"
+  - "trading strategies"
+  - "portfolio selection"
+  - "game theory"
